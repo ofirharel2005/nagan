@@ -42,6 +42,7 @@ public class PlayerActivity extends Activity {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final JSONObject positions = new JSONObject();
     private ExoPlayer player;
+    private int hideMs; // from the page's request; 0 keeps the player's own time
     private PlayerView view;
     private TextView title, errorText, skipIntro;
     private final Runnable tick = this::checkIntro;
@@ -61,6 +62,7 @@ public class PlayerActivity extends Activity {
             items = r.getJSONArray("items");
             index = state != null ? state.getInt("index") : r.getInt("index");
             live = r.optBoolean("live");
+            hideMs = r.optInt("hide", 0);
             start = state != null ? state.getLong("start") : items.getJSONObject(index).optLong("start");
         } catch (JSONException | NullPointerException e) {
             items = null;
@@ -83,8 +85,8 @@ public class PlayerActivity extends Activity {
         view.setControllerVisibilityListener((PlayerView.ControllerVisibilityListener) title::setVisibility);
         view.setShowRewindButton(!live);
         view.setShowFastForwardButton(!live);
-        /* the same as the Windows player: the controls hide sooner */
-        view.setControllerShowTimeoutMs(1200);
+        /* how long the controls stay on screen: set by the page, so it changes with an update of the page */
+        if (hideMs > 0) view.setControllerShowTimeoutMs(hideMs);
         hideBars();
     }
 
