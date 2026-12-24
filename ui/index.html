@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="68">
+<meta name="ui-version" content="69">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -624,6 +624,28 @@ async function tmdb(key,path,params=""){
  if(!r.ok)throw new Error("HTTP "+r.status);
  return r.json();
 }
+/* only for an episode with no Hebrew name or description at all: the English text is translated to Hebrew.
+   Any failure leaves the episode with its number only. */
+async function toHebrew(lines){
+ if(!lines.length)return[];
+ const r=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=he&dt=t&q="+encodeURIComponent(lines.join("\n")));
+ if(!r.ok)throw new Error("tr");
+ const out=((await r.json())[0]||[]).map(x=>x[0]||"").join("").split("\n");
+ return out.length==lines.length?out.map(x=>x.trim()):[];
+}
+async function englishFill(key,id,s,map){
+ const en=await tmdb(key,`/tv/${id}/season/${s}`,"language=en-US").catch(()=>({}));
+ const enMap=Object.fromEntries((en.episodes||[]).map(e=>[String(e.episode_number),e]));
+ const jobs=[];
+ for(const[n,v]of Object.entries(map[s])){const e=enMap[n]||{};
+  if(!v.name&&e.name&&!/^episode\s*\d+$/i.test(e.name))jobs.push({n,f:"name",t:e.name});
+  if(!v.plot&&e.overview)jobs.push({n,f:"plot",t:e.overview});}
+ for(let k=0;k<jobs.length;k+=10){
+  const part=jobs.slice(k,k+10);
+  const out=await toHebrew(part.map(j=>j.t.replace(/\s+/g," "))).catch(()=>[]);
+  part.forEach((j,q)=>{if(out[q])map[s][j.n][j.f]=out[q]});
+ }
+}
 async function episodeStills(series,seasons,name,year,hint,onSeason){
  const key=String(store.get("tmdb","")||"").trim();
  if(!key)return null;
@@ -648,6 +670,7 @@ async function episodeStills(series,seasons,name,year,hint,onSeason){
   const j=await tmdb(key,`/tv/${id}/season/${s}`,"language=he-IL").catch(err=>{if(String(err.message)=="BAD_KEY")throw err;return{}});
   map[s]=Object.fromEntries((j.episodes||[]).map(e=>[String(e.episode_number),{img:e.still_path?"https://image.tmdb.org/t/p/w300"+e.still_path:"",name:/^episode\s*\d+$/i.test(e.name||"")?"":(e.name||""),plot:e.overview||""}]));
   if(onSeason)onSeason(map);
+  if(Object.values(map[s]).some(v=>!v.name||!v.plot)){await englishFill(key,id,s,map).catch(()=>{});if(onSeason)onSeason(map)}
  }));
  const all=store.get("stills2",{});all[series.id]={key,at:Date.now(),map};
  const ids=Object.keys(all);if(ids.length>300)delete all[ids[0]];

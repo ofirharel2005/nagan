@@ -1,10 +1,10 @@
 {
- "version": 68,
- "notes": "שם ותיאור פרק: רק מהמקור העברי של TMDB, בלי תרגום אוטומטי של הספק",
+ "version": 69,
+ "notes": "פרק בלי שום עברית: שם ותיאור מתורגמים מאנגלית, והכל נשאר פרק N אם התרגום לא עובד",
  "android": {
   "code": {
-   "file": "r/68/index.html",
-   "sha256": "f896f71c5bf716368743ae92341c2a269c05111d2b340076e9c5006a3d27c504"
+   "file": "r/69/index.html",
+   "sha256": "3f1169961ca3e0f12e6f204491e53ac86bdde9df25329473bde01fa84027a7ef"
   },
   "app": {
    "version": 5,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/68/pc.json",
-   "sha256": "0add69220e10c13d6be4a4dbe035df6cbda76b35f11db0e409faa3262a889660"
+   "file": "r/69/pc.json",
+   "sha256": "eb0a0dbc7d68b7bcce6d586bde2a65ea407f6b38ac4dc01aa93b94d5350236a8"
   }
  }
 }
