@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="66">
+<meta name="ui-version" content="67">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -631,8 +631,14 @@ async function episodeStills(series,seasons,name,year,hint,onSeason){
  if(hit&&hit.key==key&&Date.now()-hit.at<7*864e5)return hit.map;
  let id=+hint||0;
  if(!id){
-  const res=(await tmdb(key,"/search/tv","query="+encodeURIComponent(name)+(year?"&first_air_date_year="+year:""))).results||[];
-  const want=plain(name),found=res.find(x=>plain(x.name)==want||plain(x.original_name)==want);
+  /* the list's name ends with the year in brackets, so the year is taken off before searching, and Hebrew is tried first */
+  const m=String(name||"").match(/^(.*?)\s*\((\d{4})\)\s*$/),q0=(m?m[1]:String(name||"")).trim(),y=year||(m?m[2]:"");
+  let found=null;
+  for(const lang of ["&language=he-IL",""]){
+   const res=(await tmdb(key,"/search/tv","query="+encodeURIComponent(q0)+(y?"&first_air_date_year="+y:"")+lang)).results||[];
+   found=res.find(x=>plain(x.name)==plain(q0)||plain(x.original_name)==plain(q0))||res.find(x=>y&&String(x.first_air_date||"").startsWith(y));
+   if(found)break;
+  }
   id=found?found.id:0;
  }
  if(!id)return null;
