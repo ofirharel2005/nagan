@@ -37,7 +37,7 @@ function play(json) {
   // mpv runs inside this folder with relative names, so a Hebrew Windows user name cannot break a path.
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "hanagan-"));
   const line = s => String(s).replace(/[\r\n]+/g, " ");
-  fs.writeFileSync(path.join(dir, "items.json"), JSON.stringify(req));
+  fs.writeFileSync(path.join(dir, "items.json"), JSON.stringify({ ...req, exe: engine() }));
   fs.writeFileSync(path.join(dir, "list.m3u"), "#EXTM3U\n" + req.items.map(i => `#EXTINF:-1,${line(i.title)}\n${line(i.urls[0])}\n`).join(""));
   for (const f of ["hanagan.lua", "controls.lua", "input.conf", "black.png"]) fs.copyFileSync(path.join(scripts, f), path.join(dir, f));
   const p = mpv = spawn(engine(), ["--no-config", "--ytdl=no", "--script=hanagan.lua", "--script=controls.lua", "--osc=no", "--osd-bar=no", "--input-conf=input.conf",

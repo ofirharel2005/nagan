@@ -1,10 +1,30 @@
 -- Player controls in the same look as the TV player: the title at the top, and at the bottom a seek bar with the time and a row of buttons.
+-- Moving the mouse onto the seek bar shows the time and a small picture of that second.
 -- The built-in mpv controls are turned off (--osc=no); this file draws its own and works with the mouse.
+local utils = require "mp.utils"
+
 local HIDE_AFTER = 2.5 -- seconds the controls stay after the mouse last moved (they stay while paused)
+local PW, PH = 256, 144 -- size of the picture of a second
+local CACHE_MAX = 120   -- pictures kept in memory
 
 local overlay = mp.create_osd_overlay("ass-events")
 local visible, shownAt, lastMouse = false, 0, nil
-local boxes = {} -- clickable places from the last drawing: { x1, y1, x2, y2, action }
+local boxes = {}        -- clickable places from the last drawing
+local pictures = {}     -- second -> raw picture data, or "loading"
+local pictureCount = 0
+local busy, wanted = false, nil
+local shownPicture = nil
+
+-- the bundled mpv runs for the pictures: its path comes from the player's request file
+local exe = "mpv"
+do
+    local f = io.open("items.json", "rb")
+    if f then
+        local req = utils.parse_json(f:read("*a") or "") or {}
+        f:close()
+        if req.exe then exe = req.exe end
+    end
+end
 
 local function now() return mp.get_time() end
 
@@ -45,9 +65,40 @@ local function text(str, x, y, size, anchor)
     return string.format("{\\an%d\\pos(%d,%d)\\fs%d\\bord2\\shad0\\1c&HFFFFFF&\\3c&H000000&}%s", anchor, x, y, size, str)
 end
 
-local function seekFraction(x, W)
-    local x1, x2 = W * 0.03, W * 0.97
-    return math.min(1, math.max(0, (x - x1) / (x2 - x1)))
+-- the picture of one second: made by the bundled mpv from the same address, in this folder
+local function makePicture(sec)
+    if pictures[sec] then return end
+    if busy then wanted = sec; return end
+    local path = mp.get_property("path")
+    if not path or path == "" then return end
+    busy = true
+    if pictureCount >= CACHE_MAX then pictures = {}; pictureCount = 0 end
+    pictures[sec] = "loading"
+    pictureCount = pictureCount + 1
+    local args = { exe, "--no-config", "--no-audio", "--no-osc", "--ytdl=no", "--start=" .. tostring(sec),
+        "--frames=1", "--vf=scale=" .. PW .. ":" .. PH .. ",format=bgra", "--o=preview.raw", "--of=rawvideo", "--ovc=rawvideo", path }
+    mp.command_native_async({ name = "subprocess", args = args, playback_only = false }, function()
+        local f = io.open("preview.raw", "rb")
+        local data = f and f:read("*a")
+        if f then f:close() end
+        if data and #data == PW * PH * 4 then
+            -- kept as its own file: the picture is shown from it
+            local name = "pv-" .. sec .. ".raw"
+            local o = io.open(name, "wb")
+            if o then o:write(data); o:close(); pictures[sec] = name else pictures[sec] = nil; pictureCount = pictureCount - 1 end
+        else pictures[sec] = nil; pictureCount = pictureCount - 1 end
+        busy = false
+        local nxt = wanted; wanted = nil
+        if nxt and not pictures[nxt] then makePicture(nxt) end
+    end)
+end
+
+local function barHeight(H) return math.max(4, math.floor(H * 0.008)) end
+
+-- the picture is drawn by mpv itself, on overlay number 7
+local function clearPicture()
+    if shownPicture then mp.commandv("overlay-remove", "7") end
+    shownPicture = nil
 end
 
 local function draw()
@@ -59,7 +110,7 @@ local function draw()
     local s = math.floor(H * 0.05)              -- icon size
     local row = math.floor(H - H * 0.085)        -- top of the button row
     local track = math.floor(H - H * 0.135)      -- seek bar line
-    local th = math.max(3, math.floor(H * 0.006))
+    local th = barHeight(H)
     local x1, x2 = math.floor(W * 0.03), math.floor(W * 0.97)
 
     -- darker band at the bottom and at the top, like the TV player
@@ -69,20 +120,45 @@ local function draw()
     local dur = mp.get_property_number("duration") or 0
     local pos = mp.get_property_number("time-pos") or 0
     local frac = dur > 0 and math.min(1, pos / dur) or 0
+    local p = mp.get_property_native("mouse-pos")
 
-    -- seek bar: a grey line, the played part in white, and a round-ish knob
-    out[#out + 1] = drawing(rect(x1, track, x2 - x1, th), "888888", "40")
-    out[#out + 1] = drawing(rect(x1, track, math.floor((x2 - x1) * frac), th), "FFFFFF", "00")
-    local kx = x1 + math.floor((x2 - x1) * frac)
-    out[#out + 1] = drawing(rect(kx - math.floor(th * 1.5), track - th, th * 3, th * 3), "FFFFFF", "00")
-    boxes[#boxes + 1] = { x1 = x1, y1 = track - 3 * th, x2 = x2, y2 = track + 4 * th, seek = true }
+    -- seek bar: a grey line, the played part in white, and a knob
+    out[#out + 1] = drawing(rect(x1, track, x2 - x1, th), "888888", "50")
+    local px = x1 + math.floor((x2 - x1) * frac)
+    out[#out + 1] = drawing(rect(x1, track, px - x1, th), "FFFFFF", "00")
+    local knob = th * 3
+    out[#out + 1] = drawing(rect(px - math.floor(knob / 2), track + math.floor(th / 2) - math.floor(knob / 2), knob, knob), "FFFFFF", "00")
+    local reach = math.floor(H * 0.025)
+    boxes[#boxes + 1] = { x1 = x1, y1 = track - reach, x2 = x2, y2 = track + th + reach, seek = true }
+
+    -- the place under the mouse: a marker, the time, and the picture of that second
+    local hovering = visible and dur > 0 and p and p.x >= x1 and p.x <= x2 and p.y >= track - reach and p.y <= track + th + reach
+    if hovering then
+        local t = (p.x - x1) / (x2 - x1) * dur
+        local sec = math.floor(t)
+        local py = track - PH - 60
+        local pxl = math.min(x2 - PW, math.max(x1, p.x - math.floor(PW / 2)))
+        out[#out + 1] = drawing(rect(p.x - 1, track - th * 2, 2, th * 4), "FFFFFF", "00")
+        out[#out + 1] = text(fmt(t), math.floor(pxl + PW / 2), py + PH + 24, math.floor(H * 0.03), 8)
+        local file = pictures[sec]
+        if file and file ~= "loading" then
+            if shownPicture ~= sec then
+                mp.commandv("overlay-add", "7", tostring(math.floor(pxl)), tostring(math.floor(py)), file, "0", "bgra", tostring(PW), tostring(PH), tostring(PW * 4))
+                shownPicture = sec
+            end
+        else
+            makePicture(sec)
+        end
+    else
+        clearPicture()
+    end
 
     -- buttons on the left: back 10 s, play or pause, forward 30 s, then the time
     local bx = x1
-    local function button(kind, action, w)
+    local function button(kind, action)
         out[#out + 1] = drawing(icon(kind, bx, row, s), "FFFFFF", "00")
         boxes[#boxes + 1] = { x1 = bx - s * 0.3, y1 = row - s * 0.3, x2 = bx + s * 1.3, y2 = row + s * 1.3, action = action }
-        bx = bx + (w or math.floor(s * 1.6))
+        bx = bx + math.floor(s * 1.6)
     end
     button("back", function() mp.commandv("seek", "-10", "relative") end)
     local paused = mp.get_property_bool("pause")
@@ -92,10 +168,9 @@ local function draw()
 
     -- buttons on the right: subtitles and full screen
     local rx = x2
-    local fullW = s
-    boxes[#boxes + 1] = { x1 = rx - fullW - s * 0.3, y1 = row - s * 0.3, x2 = rx + s * 0.3, y2 = row + s * 1.3, action = function() mp.commandv("cycle", "fullscreen") end }
-    out[#out + 1] = drawing(icon("full", rx - fullW, row, s), "FFFFFF", "00")
-    rx = rx - fullW - math.floor(s * 1.6)
+    boxes[#boxes + 1] = { x1 = rx - s - s * 0.3, y1 = row - s * 0.3, x2 = rx + s * 0.3, y2 = row + s * 1.3, action = function() mp.commandv("cycle", "fullscreen") end }
+    out[#out + 1] = drawing(icon("full", rx - s, row, s), "FFFFFF", "00")
+    rx = rx - s - math.floor(s * 1.6)
     out[#out + 1] = text("CC", rx, row + math.floor(s / 2), math.floor(H * 0.032), 6)
     boxes[#boxes + 1] = { x1 = rx - s * 0.4, y1 = row - s * 0.3, x2 = rx + s * 0.9, y2 = row + s * 1.3, action = function() mp.commandv("cycle", "sub-visibility") end }
 
@@ -109,7 +184,7 @@ end
 
 local function show()
     shownAt = now()
-    if not visible then visible = true end
+    visible = true
     draw()
 end
 
@@ -117,16 +192,17 @@ local function hide()
     if visible then
         visible = false
         overlay:remove()
+        clearPicture()
     end
 end
 
--- a tick a few times a second: keeps the time moving, and hides the controls when they are due to
+-- a tick a few times a second: keeps the time and the picture moving, and hides the controls when they are due to
 local function tick()
     local paused = mp.get_property_bool("pause")
     if visible and not paused and now() - shownAt > HIDE_AFTER then hide(); return end
     if visible then draw() end
 end
-mp.add_periodic_timer(0.25, tick)
+mp.add_periodic_timer(0.2, tick)
 
 -- moving the mouse shows the controls
 mp.observe_property("mouse-pos", "native", function(_, p)
@@ -146,7 +222,10 @@ mp.add_forced_key_binding("MBTN_LEFT", "hanagan-click", function()
             if b.seek then
                 local W = mp.get_osd_size()
                 local dur = mp.get_property_number("duration") or 0
-                if dur > 0 then mp.commandv("seek", tostring(seekFraction(p.x, W) * dur), "absolute") end
+                if dur > 0 then
+                    local f = math.min(1, math.max(0, (p.x - W * 0.03) / (W * 0.94)))
+                    mp.commandv("seek", tostring(f * dur), "absolute")
+                end
             elseif b.action then b.action() end
             return
         end
@@ -154,5 +233,10 @@ mp.add_forced_key_binding("MBTN_LEFT", "hanagan-click", function()
 end)
 
 mp.register_script_message("hanagan-show", show)
-mp.register_event("file-loaded", show)
+mp.register_event("file-loaded", function()
+    shownPicture = nil
+    pictures = {}
+    pictureCount = 0
+    show()
+end)
 mp.observe_property("pause", "bool", function() if visible then draw() end end)

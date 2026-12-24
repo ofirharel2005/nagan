@@ -1,10 +1,10 @@
 {
- "version": 104,
- "notes": "נגן במחשב: בלי פס התקדמות קטן בהזזה",
+ "version": 105,
+ "notes": "נגן במחשב: סרגל התקדמות טוב יותר ותמונה של כל שנייה במעבר עם העכבר",
  "android": {
   "code": {
-   "file": "r/104/index.html",
-   "sha256": "27979ce5b0e1f7a11f160ce2cffff53b92f1227697d09e848fcc93312708a7fa"
+   "file": "r/105/index.html",
+   "sha256": "d3abcb61057cad8f95a6a169e854716ade90366dec83eab6f7a1024357a817e3"
   },
   "app": {
    "version": 8,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/104/pc.json",
-   "sha256": "719cd278807d7ce91a7bddcc90fb5bdc241d1b9b25ee8740823c3471410a7539"
+   "file": "r/105/pc.json",
+   "sha256": "189927a297ca49d42acea30f3edf9fdfa3b0395b1546ae6462464482a111d63e"
   }
  }
 }
