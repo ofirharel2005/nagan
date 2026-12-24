@@ -1,10 +1,10 @@
 {
- "version": 103,
- "notes": "נגן במחשב: שליטה בסגנון הטלוויזיה",
+ "version": 104,
+ "notes": "נגן במחשב: בלי פס התקדמות קטן בהזזה",
  "android": {
   "code": {
-   "file": "r/103/index.html",
-   "sha256": "781e5aee6240ad7538c1379f3e93ad2c985eb72b0863c044aa25472e9221d74c"
+   "file": "r/104/index.html",
+   "sha256": "27979ce5b0e1f7a11f160ce2cffff53b92f1227697d09e848fcc93312708a7fa"
   },
   "app": {
    "version": 8,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/103/pc.json",
-   "sha256": "fc8062ce83c58cea1d25a89b58e4c238613fc9de2ea49bbcd069c74cb9f9b3e5"
+   "file": "r/104/pc.json",
+   "sha256": "719cd278807d7ce91a7bddcc90fb5bdc241d1b9b25ee8740823c3471410a7539"
   }
  }
 }
