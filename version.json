@@ -1,10 +1,10 @@
 {
- "version": 29,
- "notes": "הירו בדף הבית: סרטים וסדרות בלבד, בלי מוזיקה ותוכניות טלוויזיה",
+ "version": 30,
+ "notes": "תיאור אחד לפרק בעמוד הסדרה",
  "android": {
   "code": {
-   "file": "r/29/index.html",
-   "sha256": "03b64e38438c9ee7fe414085da2aa083793853e1812017992c0f22eac9cf964b"
+   "file": "r/30/index.html",
+   "sha256": "e46e9c676ea450cf9a2f9eff5d1fd9f0c3579abf8597ff987575981987313647"
   },
   "app": {
    "version": 3,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/29/pc.json",
-   "sha256": "e9e36681fba0e4a543d783beb685dd7cf350cc601daa0b8e85486cc6b745fd7a"
+   "file": "r/30/pc.json",
+   "sha256": "d9bedb06824f741ae463c7a386764a7869ab78ca03a09a0f46104add99ce5b07"
   }
  }
 }
