@@ -1,10 +1,10 @@
 {
- "version": 64,
- "notes": "חזרה מקטגוריה: מחזיר לרשימת הקטגוריות ולא למסך הבית",
+ "version": 65,
+ "notes": "חזרה מקטגוריה: חוזר בדיוק למקום שעמדת בו ברשימת הקטגוריות",
  "android": {
   "code": {
-   "file": "r/64/index.html",
-   "sha256": "6de41d29c0d2e7f79584a671375c4b6d5e7770ad35af245962f67c5f7cee82b1"
+   "file": "r/65/index.html",
+   "sha256": "8d971b8729946fe64f37ed9cfd2b9ae41fdd61d8c895a26f5e972ae907e6910b"
   },
   "app": {
    "version": 5,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/64/pc.json",
-   "sha256": "489d411c38c4da8985709de0d1294859f76b14490ffc071b3c86bb47da5044e7"
+   "file": "r/65/pc.json",
+   "sha256": "499635bb0b722153d521304dc71e21975b0441dea91d24b4d7c09c4f640c2779"
   }
  }
 }
