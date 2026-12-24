@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="31">
+<meta name="ui-version" content="32">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -468,10 +468,24 @@ async function trailerFor(hero,i,d){
   if(yt&&hero.isConnected)mountTrailer(hero,yt,true);
  }catch{}
 }
+/* if YouTube refuses to play here (error screen, or no playback within 12 seconds), the trailer is removed and the picture stays */
+let trailerTimer=0;
+addEventListener("message",e=>{
+ if(!/youtube/.test(e.origin))return;
+ let d;try{d=typeof e.data=="string"?JSON.parse(e.data):e.data}catch{return}
+ if(!d)return;
+ if(d.event=="onError"){dropTrailer();return}
+ if(d.event=="infoDelivery"&&d.info&&d.info.playerState==1){clearTimeout(trailerTimer);trailerTimer=0}
+});
+function dropTrailer(){const t=document.querySelector(".hero .trailer");if(t)t.remove();clearTimeout(trailerTimer);trailerTimer=0}
 function mountTrailer(hero,yt,muted){
  let f=hero.querySelector(".trailer");
  if(!f){f=el("div","trailer");hero.querySelector(".shade").before(f)}
- f.innerHTML=`<iframe allow="autoplay; encrypted-media" title="טריילר" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(yt)}?autoplay=1&mute=${muted?1:0}&controls=0&loop=1&playlist=${encodeURIComponent(yt)}&modestbranding=1&rel=0&playsinline=1"></iframe><button class="sound" type="button" aria-label="${muted?"הפעל קול":"השתק"}"><svg viewBox="0 0 24 24" aria-hidden="true">${muted?'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9l5 6M21 9l-5 6"/>':'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>'}</svg></button>`;
+ const icon=muted?'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9l5 6M21 9l-5 6"/>':'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>';
+ f.innerHTML=`<iframe allow="autoplay; encrypted-media" referrerpolicy="strict-origin-cross-origin" title="טריילר" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(yt)}?enablejsapi=1&autoplay=1&mute=${muted?1:0}&controls=0&loop=1&playlist=${encodeURIComponent(yt)}&modestbranding=1&rel=0&playsinline=1"></iframe><button class="sound" type="button" aria-label="${muted?"הפעל קול":"השתק"}"><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg></button>`;
+ const frame=f.querySelector("iframe");
+ frame.onload=()=>{try{frame.contentWindow.postMessage(JSON.stringify({event:"listening"}),"*")}catch{}};
+ clearTimeout(trailerTimer);trailerTimer=setTimeout(dropTrailer,12000);
  f.querySelector(".sound").onclick=()=>mountTrailer(hero,yt,!muted);
 }
 
