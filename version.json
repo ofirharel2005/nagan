@@ -1,10 +1,10 @@
 {
- "version": 82,
- "notes": "נצפה: סרטים ופרקים שראית מסומנים בתווית נצפה",
+ "version": 83,
+ "notes": "סרטים שסומנו כנצפים ב-Watchlist מופיעים כנצפים גם באפליקציה",
  "android": {
   "code": {
-   "file": "r/82/index.html",
-   "sha256": "2634d878e287f7d40f6d3db6e89e23eacf99106d1bb6a8c7ea0f49ebc6a04005"
+   "file": "r/83/index.html",
+   "sha256": "3bb46eb376a278b401bff1c04d9d8bf23ba54fc50d7c5345d246d93a5e233ea0"
   },
   "app": {
    "version": 6,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/82/pc.json",
-   "sha256": "3b53fcc08f957793d4564efa153deb33c5cb5abac57606986dd1cc7df3b37b78"
+   "file": "r/83/pc.json",
+   "sha256": "32bc9c8bbc7bdd78bac558fa51f369186a37470fb1f5342abcdc3f4ca9b3e542"
   }
  }
 }
