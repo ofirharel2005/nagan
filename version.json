@@ -1,10 +1,10 @@
 {
- "version": 7,
- "notes": "תיקון תמונות בטלוויזיה",
+ "version": 8,
+ "notes": "מסך בית: דיסני+, אנימה, קומדיה, HBO Max, אקשן",
  "android": {
   "code": {
-   "file": "r/7/index.html",
-   "sha256": "fd848635f1e6afc3e193f61ab341ebd75f86e6f0a554ff22fcc6250bd80b975a"
+   "file": "r/8/index.html",
+   "sha256": "54a68f190dd42c18d9227569277fe932b36c41b566b9a7a0caa167d2ce0d01f4"
   },
   "app": {
    "version": 3,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/7/pc.json",
-   "sha256": "3bd74e48a73bfebd08e266834bde744ca1188ee842ea9c0fa880774a04079baf"
+   "file": "r/8/pc.json",
+   "sha256": "71dd0686059c8b85053884a8fa2447ad8edb6e00c7989986034be17fc6473a91"
   }
  }
 }

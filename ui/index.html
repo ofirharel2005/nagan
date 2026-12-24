@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="7">
+<meta name="ui-version" content="8">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -399,6 +399,16 @@ window.onUpdate=state=>{updating=false;mark();toast(state=="install"?"אשר א�
 
 /* ---------- home screen ---------- */
 let featured=null;
+/* the rails under the hero; a rail appears only if the server has a category with one of these words */
+const HOME_RAILS=[
+ {title:"Disney+",vod:["disney"],series:["disney"]},
+ {title:"סדרות אנימה",series:["אנימה","anime"]},
+ {title:"קומדיה",vod:["קומדיה","comedy"],series:["קומדיה","comedy"]},
+ {title:"HBO Max",vod:["hbo"],series:["hbo"]},
+ {title:"סרטי אקשן",vod:["אקשן","action"]}
+];
+const plain=s=>String(s||"").toLowerCase().replace(/[\s+._\-'"]/g,"");
+const sameText=(name,word)=>plain(name).includes(plain(word));
 function continuing(){
  const shows=new Set();
  return Object.values(hist).sort((a,b)=>b.at-a.at).filter(h=>{
@@ -546,52 +556,62 @@ const S={
   main.append(box);
  },
  async home(v,ok){
-  const box=el("div","home"),hero=el("div","hero wait");main.append(box);
+  const box=el("div","home"),hero=el("div","hero wait");box.append(hero);main.append(box);
   const slot=()=>{const d=el("div","");box.append(d);return d};
-  box.append(hero);
   const cont=continuing();
   if(cont.length)rail(slot(),"cont","המשך צפייה",cont.map(h=>({...h.item,open:()=>openItem(h.item.parent||h.item)})));
   const f=Object.values(fav),favLive=f.filter(i=>i.kind=="live"),favRest=f.filter(i=>i.kind!="live");
   if(favLive.length)rail(slot(),"live","ערוצים מועדפים",favLive);
   if(favRest.length)rail(slot(),"fav","הרשימה שלי",favRest);
-  const part={vod:[slot(),slot()],series:[slot(),slot()]};
-  const load=async(kind,title,date)=>{
-   const[fresh,rows]=part[kind],K=KIND[kind];fresh.append(note("טוען…"));
-   try{
-    const[raw,cats]=await Promise.all([api(K.items),api(K.cats)]);if(!ok())return;fresh.textContent="";
-    const all=list(raw).slice().sort((a,b)=>(+b[date]||0)-(+a[date]||0));
-    if(!all.length)return;
-    rail(fresh,"new"+kind,title,all.slice(0,20).map(x=>norm(kind,x)));
-    let n=0;
-    for(const c of list(cats)){
-     const inCat=all.filter(x=>String(x.category_id)==String(c.category_id));
-     if(inCat.length<2)continue;
-     const d=el("div","");rows.append(d);
-     rail(d,kind+c.category_id,c.category_name,inCat.slice(0,20).map(x=>norm(kind,x)),()=>open("browse",{kind,cat:String(c.category_id)}));
-     if(++n==4)break;
-    }
-    return all;
-   }catch(e){if(ok()){fresh.textContent="";fresh.append(note(e.message,()=>render()))}}
-  };
-  const[films]=await Promise.all([load("vod","סרטים שנוספו לאחרונה","added"),load("series","סדרות שהתעדכנו לאחרונה","last_modified")]);
+  const lines=HOME_RAILS.map(()=>slot());
+  let vc,vi,sc,si;
+  try{[vc,vi,sc,si]=await Promise.all([api("get_vod_categories"),api("get_vod_streams"),api("get_series_categories"),api("get_series")])}
+  catch(e){if(ok())box.append(note(e.message,()=>render()));return}
   if(!ok())return;
-  const newest=(films||[]).slice(0,12),pool=newest.filter(x=>x.stream_icon).length?newest.filter(x=>x.stream_icon):newest;
-  if(!pool.length){hero.remove();if(!box.querySelector(".card,.msg"))box.append(note("אין עדיין מה להציג כאן. אפשר לעבור לערוצים בתפריט."));return}
-  featured=pool.find(x=>x.stream_id==featured)?featured:pool[Math.floor(Math.random()*pool.length)].stream_id;
-  const i=norm("vod",pool.find(x=>x.stream_id==featured));
-  const draw=(d={})=>{
-   const back=[].concat(d.backdrop_path||[])[0]||"",h=hist[i.key],at=document.activeElement?.dataset?.k;
-   hero.className="hero"+(back?"":" soft");
-   hero.innerHTML=`${pic(back||i.img).replace("<img",'<img class="back"')}<div class="shade"></div><div class="info"><h1 dir="auto">${esc(i.name)}</h1>
-   <small dir="auto">${esc([d.genre,+d.rating?"דירוג "+d.rating:""].filter(Boolean).join(" · "))}</small><p dir="auto">${esc(d.plot||d.description||"")}</p>
-   <div class="acts"><button class="btn" data-k="hero-play">${svg("play")}${h&&!done(h)?"המשך צפייה":"נגן"}</button><button class="btn quiet" data-k="hero-info">פרטים נוספים</button></div></div>`;
-   hero.querySelector("[data-k=hero-play]").onclick=()=>play([i],0);
-   hero.querySelector("[data-k=hero-info]").onclick=()=>openItem(i);
-   if(at?.startsWith("hero"))hero.querySelector(`[data-k="${at}"]`).focus({preventScroll:true});
-  };
-  draw();
-  const r=await api("get_vod_info",{vod_id:i.id}).catch(()=>null);
-  if(r&&ok()){if(r.movie_data?.container_extension)i.ext=r.movie_data.container_extension;draw(r.info||{})}
+  const src={vod:{cats:list(vc),items:list(vi),date:"added"},series:{cats:list(sc),items:list(si),date:"last_modified"}};
+  /* the hero: one of the newest films, changes on each visit */
+  const newest=src.vod.items.slice().sort((a,b)=>(+b.added||0)-(+a.added||0)).slice(0,12);
+  const pool=newest.filter(x=>x.stream_icon).length?newest.filter(x=>x.stream_icon):newest;
+  let heroInfo=null;
+  if(!pool.length)hero.remove();
+  else{
+   featured=pool.find(x=>x.stream_id==featured)?featured:pool[Math.floor(Math.random()*pool.length)].stream_id;
+   const i=norm("vod",pool.find(x=>x.stream_id==featured));heroInfo=i;
+   const draw=(d={})=>{
+    const back=[].concat(d.backdrop_path||[])[0]||"",h=hist[i.key],at=document.activeElement?.dataset?.k;
+    hero.className="hero"+(back?"":" soft");
+    hero.innerHTML=`${pic(back||i.img).replace("<img",'<img class="back"')}<div class="shade"></div><div class="info"><h1 dir="auto">${esc(i.name)}</h1>
+    <small dir="auto">${esc([d.genre,+d.rating?"דירוג "+d.rating:""].filter(Boolean).join(" · "))}</small><p dir="auto">${esc(d.plot||d.description||"")}</p>
+    <div class="acts"><button class="btn" data-k="hero-play">${svg("play")}${h&&!done(h)?"המשך צפייה":"נגן"}</button><button class="btn quiet" data-k="hero-info">פרטים נוספים</button></div></div>`;
+    hero.querySelector("[data-k=hero-play]").onclick=()=>play([i],0);
+    hero.querySelector("[data-k=hero-info]").onclick=()=>openItem(i);
+    if(at?.startsWith("hero"))hero.querySelector(`[data-k="${at}"]`).focus({preventScroll:true});
+   };
+   draw();
+  }
+  /* the rails, matched by the category names the provider sends */
+  HOME_RAILS.forEach((w,n)=>{
+   const found=[],hits=[];
+   for(const kind of["vod","series"]){
+    const words=w[kind];if(!words)continue;
+    const S=src[kind];
+    for(const c of S.cats){
+     if(!words.some(x=>sameText(c.category_name,x)))continue;
+     hits.push({kind,id:String(c.category_id)});
+     for(const x of S.items)if(String(x.category_id)==String(c.category_id))found.push({x,kind});
+    }
+   }
+   const seen=new Set(),items=found.sort((a,b)=>(+b.x[src[b.kind].date]||0)-(+a.x[src[a.kind].date]||0))
+    .map(({x,kind})=>norm(kind,x)).filter(i=>!seen.has(i.key)&&seen.add(i.key)).slice(0,30);
+   if(!items.length){lines[n].remove();return}
+   rail(lines[n],"w"+n,w.title,items,hits.length==1?()=>open("browse",{kind:hits[0].kind,cat:hits[0].id}):null);
+  });
+  if(heroInfo){
+   const r=await api("get_vod_info",{vod_id:heroInfo.id}).catch(()=>null);
+   if(r&&ok()&&hero.isConnected){const i=heroInfo;if(r.movie_data?.container_extension)i.ext=r.movie_data.container_extension;
+    const d=r.info||{},back=[].concat(d.backdrop_path||[])[0]||"";
+    hero.querySelector(".info p")&&(hero.querySelector(".info p").textContent=d.plot||d.description||"")}
+  }
  },
  mine(){
   main.append(head("שלי"));
