@@ -1,10 +1,10 @@
 {
- "version": 76,
- "notes": "טלוויזיה: רשימת הקטגוריות קטנה יותר, כך שכולן נכנסות במסך אחד",
+ "version": 77,
+ "notes": "טלוויזיה: הפרקים של סדרה יורדים לשורות למטה במקום להמשיך הצידה",
  "android": {
   "code": {
-   "file": "r/76/index.html",
-   "sha256": "1c84d364a39c81f2195f7eb29e2d133f2ac7fb0618c3293976b5f69220c582be"
+   "file": "r/77/index.html",
+   "sha256": "961d9eb312cc6220e579362286cfae6713896c98c5372fa2e131cd8e493b360b"
   },
   "app": {
    "version": 5,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/76/pc.json",
-   "sha256": "124c34915e3496e7d18fda5e00f4c05f6960cddc6aa9fa9364c0bd81057f553d"
+   "file": "r/77/pc.json",
+   "sha256": "79ff9e650356b1fe12e5b6de7301a5027b247fd6d04d30f26318bcbbb1a0d2b0"
   }
  }
 }
