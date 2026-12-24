@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="78">
+<meta name="ui-version" content="79">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -1092,10 +1092,32 @@ const S={
   re.onclick=()=>{cache={};info=null;for(const k in guides)delete guides[k];toast("הרשימות ייטענו מחדש")};
   out.onclick=()=>{if(out.dataset.sure){acc=info=null;cache={};fav={};hist={};track=null;outbox={};["account","fav","hist","track","outbox"].forEach(k=>localStorage.removeItem(k));try{indexedDB.deleteDatabase(DB_NAME);dbP=null}catch{}stack=[{name:"login"}];render()}
    else{out.dataset.sure=1;out.textContent="לחץ שוב: המועדפים וההיסטוריה יימחקו"}};
-  if(about)acts.append(updateButton());acts.append(re,rs,out);main.append(acts,xtreamSection(),tmdbSection(),trackSection());
+  if(about)acts.append(updateButton());acts.append(re,rs,out);main.append(acts,xtreamSection(),themeSection(),tmdbSection(),trackSection());
   if(!info){const r=await login(acc);if(ok()){info=r;draw(r.user_info)}}
  }
 };
+/* the colour styles the user can choose in settings; each one sets the same colour names as the stylesheet */
+const THEMES={
+ "ים (ברירת מחדל)":{"--bg":"#0e1719","--panel":"#16272a","--raise":"#1e3538","--line":"#2a4448","--hot":"#f2b544","--ink":"#1c1503","--dim":"#9db3b2"},
+ "לילה סגול":{"--bg":"#120d1c","--panel":"#1d1630","--raise":"#281f42","--line":"#3a2d5c","--hot":"#c08cff","--ink":"#1a0f2e","--dim":"#b4a6d1"},
+ "יער":{"--bg":"#0c1510","--panel":"#142419","--raise":"#1c3322","--line":"#2b4a34","--hot":"#8fd16a","--ink":"#14200d","--dim":"#a2bfa8"},
+ "שחור מלא":{"--bg":"#000000","--panel":"#111111","--raise":"#1c1c1c","--line":"#2a2a2a","--hot":"#ffffff","--ink":"#000000","--dim":"#9a9a9a"},
+ "חם":{"--bg":"#1a120e","--panel":"#2a1d17","--raise":"#3a2820","--line":"#553b2f","--hot":"#ff8a4c","--ink":"#2a1206","--dim":"#cfb3a4"}
+};
+function applyTheme(name){
+ const t=THEMES[name]?name:"ים (ברירת מחדל)",st=document.documentElement.style;
+ for(const[k,v]of Object.entries(THEMES[t]))st.setProperty(k,v);
+ store.set("theme",t);
+}
+applyTheme(store.get("theme","ים (ברירת מחדל)"));
+function themeSection(){
+ const box=el("div","track"),cur=store.get("theme","ים (ברירת מחדל)");
+ box.innerHTML=`<h2>צבעי האפליקציה</h2><p style="color:var(--dim)">בוחרים סגנון צבעים. הבחירה נשמרת במכשיר.</p>`;
+ const row=el("div","acts");
+ for(const name of Object.keys(THEMES)){const b=el("button",name==cur?"btn":"btn quiet",esc(name));b.dataset.theme=name;
+  b.onclick=()=>{applyTheme(name);row.querySelectorAll("button").forEach(x=>{const on=x.dataset.theme==name;x.className=on?"btn":"btn quiet"})};row.append(b)}
+ box.append(row);return box;
+}
 const TABS=[["home","בית"],["live","ערוצים"],["vod","סרטים"],["series","סדרות"],["mine","שלי"],["search","חיפוש"],["account","הגדרות"]];
 async function render(keep){
  const v=stack.at(-1),my=++token,ok=()=>my==token;

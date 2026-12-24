@@ -1,10 +1,10 @@
 {
- "version": 78,
- "notes": "פרקים: יורדים לשורות למטה בכל המכשירים",
+ "version": 79,
+ "notes": "הגדרות: בחירת סגנון צבעים (ים, לילה סגול, יער, שחור מלא, חם)",
  "android": {
   "code": {
-   "file": "r/78/index.html",
-   "sha256": "50bc4d3906f5b53f29221e95ddf81fdf05d916dc1498ec688faacaf7c38d49f9"
+   "file": "r/79/index.html",
+   "sha256": "33c317f80c248ea2b837fb234107ded3ae3d6643a9aa0d3a07e28f513e053ec2"
   },
   "app": {
    "version": 5,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/78/pc.json",
-   "sha256": "c4dd091d8497cb146df988c021d5e6c57da2ae1342e10550a76376b47f2ab527"
+   "file": "r/79/pc.json",
+   "sha256": "2502dd370e249d5be40953d5d326a0733fb8ccc60fee9989dac2d8d19e746e3f"
   }
  }
 }
