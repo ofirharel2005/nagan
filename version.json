@@ -1,10 +1,10 @@
 {
- "version": 105,
- "notes": "נגן במחשב: סרגל התקדמות טוב יותר ותמונה של כל שנייה במעבר עם העכבר",
+ "version": 106,
+ "notes": "נגן במחשב: תמונה לכל שנייה בפס, כשהתמונה המדויקת עוד לא מוכנה מוצגת הקרובה לה",
  "android": {
   "code": {
-   "file": "r/105/index.html",
-   "sha256": "d3abcb61057cad8f95a6a169e854716ade90366dec83eab6f7a1024357a817e3"
+   "file": "r/106/index.html",
+   "sha256": "7ae6e00088dae4372a48e108d7966302b1955201bb2c706a275649b2e57d43d7"
   },
   "app": {
    "version": 8,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/105/pc.json",
-   "sha256": "189927a297ca49d42acea30f3edf9fdfa3b0395b1546ae6462464482a111d63e"
+   "file": "r/106/pc.json",
+   "sha256": "6bf54881c677c675cadb5c41bfcf79101f6dd64dcdc657c32552a71d6c54b202"
   }
  }
 }

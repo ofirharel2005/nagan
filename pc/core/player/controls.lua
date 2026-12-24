@@ -5,7 +5,8 @@ local utils = require "mp.utils"
 
 local HIDE_AFTER = 2.5 -- seconds the controls stay after the mouse last moved (they stay while paused)
 local PW, PH = 256, 144 -- size of the picture of a second
-local CACHE_MAX = 120   -- pictures kept in memory
+local CACHE_MAX = 2000  -- pictures kept on disk for one film
+local SWEEP_STEP = 5    -- a picture every 5 seconds is made in the background, so the bar fills up quickly
 
 local overlay = mp.create_osd_overlay("ass-events")
 local visible, shownAt, lastMouse = false, 0, nil
@@ -14,6 +15,7 @@ local pictures = {}     -- second -> raw picture data, or "loading"
 local pictureCount = 0
 local busy, wanted = false, nil
 local shownPicture = nil
+local sweepPos = 0
 
 -- the bundled mpv runs for the pictures: its path comes from the player's request file
 local exe = "mpv"
@@ -93,6 +95,29 @@ local function makePicture(sec)
     end)
 end
 
+-- the picture of the second, or of the nearest second that has one already
+local function nearestFile(sec)
+    if pictures[sec] and pictures[sec] ~= "loading" then return pictures[sec] end
+    for d = 1, 600 do
+        local a, b = pictures[sec - d], pictures[sec + d]
+        if a and a ~= "loading" then return a end
+        if b and b ~= "loading" then return b end
+    end
+    return nil
+end
+
+-- in the background, pictures are made every few seconds along the whole film
+local function sweep()
+    if busy then return end
+    local dur = mp.get_property_number("duration") or 0
+    if dur <= 0 then return end
+    while sweepPos < dur and pictures[sweepPos] do sweepPos = sweepPos + SWEEP_STEP end
+    if sweepPos < dur then
+        makePicture(sweepPos)
+        sweepPos = sweepPos + SWEEP_STEP
+    end
+end
+
 local function barHeight(H) return math.max(4, math.floor(H * 0.008)) end
 
 -- the picture is drawn by mpv itself, on overlay number 7
@@ -140,14 +165,16 @@ local function draw()
         local pxl = math.min(x2 - PW, math.max(x1, p.x - math.floor(PW / 2)))
         out[#out + 1] = drawing(rect(p.x - 1, track - th * 2, 2, th * 4), "FFFFFF", "00")
         out[#out + 1] = text(fmt(t), math.floor(pxl + PW / 2), py + PH + 24, math.floor(H * 0.03), 8)
-        local file = pictures[sec]
-        if file and file ~= "loading" then
-            if shownPicture ~= sec then
+        if not pictures[sec] or pictures[sec] == "loading" then makePicture(sec) end
+        local file = nearestFile(sec)
+        if file then
+            local key = file .. ":" .. math.floor(pxl) .. ":" .. math.floor(py)
+            if shownPicture ~= key then
                 mp.commandv("overlay-add", "7", tostring(math.floor(pxl)), tostring(math.floor(py)), file, "0", "bgra", tostring(PW), tostring(PH), tostring(PW * 4))
-                shownPicture = sec
+                shownPicture = key
             end
         else
-            makePicture(sec)
+            clearPicture()
         end
     else
         clearPicture()
@@ -198,6 +225,7 @@ end
 
 -- a tick a few times a second: keeps the time and the picture moving, and hides the controls when they are due to
 local function tick()
+    sweep()
     local paused = mp.get_property_bool("pause")
     if visible and not paused and now() - shownAt > HIDE_AFTER then hide(); return end
     if visible then draw() end
@@ -237,6 +265,7 @@ mp.register_event("file-loaded", function()
     shownPicture = nil
     pictures = {}
     pictureCount = 0
+    sweepPos = 0
     show()
 end)
 mp.observe_property("pause", "bool", function() if visible then draw() end end)
