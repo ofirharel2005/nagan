@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="5">
+<meta name="ui-version" content="6">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -106,6 +106,7 @@ input::placeholder{color:#7f9796}
 .about h2{margin:12px 0 6px;text-align:right}
 .about p{text-align:right;max-width:70ch}
 .meta,.dim,dl{color:var(--dim)}
+.story{margin-top:10px}
 .about .dim{margin-top:12px;font-size:14.5px}
 dl{display:grid;gap:10px;align-content:start;font-size:14.5px}
 dt,dd{display:inline;margin:0}
@@ -459,20 +460,29 @@ const S={
   await load();bar.querySelector(".on")?.scrollIntoView({inline:"center",block:"nearest"});
  },
  async film(v,ok){
-  const i=v.item;main.append(head(i.name));const box=el("div","");main.append(box);
+  const i=v.item,page=el("div","sp");main.append(page);
   const draw=(d={})=>{
-   const h=hist[i.key],go=h&&!done(h);
-   const facts=[d.releasedate||d.release_date||d.year,d.genre,d.duration,+d.rating?"דירוג "+d.rating:""].filter(Boolean).join(" · ");
-   box.innerHTML=`<div class="detail"><div class="poster"><span>${esc(i.name)}</span>${pic(i.img)}</div><div><small dir="auto">${esc(facts)}</small>
-   <div class="acts"><button class="btn" data-k="go">${svg("play")}${go?"המשך צפייה":"נגן"}</button>${go?'<button class="btn quiet" data-k="re">מההתחלה</button>':""}<button class="btn quiet" data-k="fav"></button></div>
-   ${go?`<div class="bar" style="max-width:260px"><i style="width:${share(h)*100}%"></i></div>`:""}<p class="wide" dir="auto">${esc(d.plot||d.description||"")}</p></div></div>`;
-   box.querySelector('[data-k=go]').onclick=()=>play([i],0);
-   const re=box.querySelector('[data-k=re]');if(re)re.onclick=()=>play([i],0,true);
-   const f=box.querySelector('[data-k=fav]'),lab=()=>f.textContent=fav[i.key]?"הסר מהמועדפים":"הוסף למועדפים";lab();f.onclick=()=>{toggleFav(i);lab()};
+   const h=hist[i.key],going=h&&!done(h),at=document.activeElement?.dataset?.k;
+   const back=[].concat(d.backdrop_path||[])[0]||"";
+   const secs=+d.duration_secs||String(d.duration||"").split(":").reduce((t,n)=>t*60+(+n||0),0);
+   const meta=[String(d.releasedate||d.release_date||d.year||"").slice(0,4),secs?Math.round(secs/60)+" דקות":"",+d.rating?"דירוג "+d.rating:""].filter(Boolean).join(" · ");
+   page.innerHTML=`<div class="hero${back?"":" soft"}">${pic(back||i.img).replace("<img",'<img class="back"')}<div class="shade"></div>
+    <button class="round back-btn" aria-label="חזרה">${svg("back")}</button>
+    <div class="info"><h1 dir="auto">${esc(i.name)}</h1>
+    ${going?`<div class="seen"><div class="bar"><i style="width:${share(h)*100}%"></i></div><span>${Math.round(h.pos/6e4)} מתוך ${Math.round(h.dur/6e4)} דקות</span></div>`:""}
+    <div class="acts"><button class="btn white" data-k="go">${svg("play")}${going?"המשך":"נגן"}</button>${going?'<button class="btn quiet" data-k="re">מההתחלה</button>':""}<button class="round" data-k="fav"></button></div></div></div>
+    <div class="about"><div><p class="meta">${esc(meta)}</p><p class="story" dir="auto">${esc(d.plot||d.description||"")}</p></div>
+    <dl>${[["בהשתתפות",d.cast||d.actors],["ז'אנרים",d.genre],["בימוי",d.director]].filter(r=>r[1]).map(r=>`<div><dt>${r[0]}: </dt><dd><bdi>${esc(r[1])}</bdi></dd></div>`).join("")}</dl></div>`;
+   page.querySelector(".back-btn").onclick=()=>goBack();
+   page.querySelector("[data-k=go]").onclick=()=>play([i],0);
+   const re=page.querySelector("[data-k=re]");if(re)re.onclick=()=>play([i],0,true);
+   const f=page.querySelector("[data-k=fav]"),lab=()=>{const on=!!fav[i.key];f.innerHTML=on?"✓":"+";f.setAttribute("aria-label",on?"הסר מהמועדפים":"הוסף למועדפים");f.setAttribute("aria-pressed",on)};
+   lab();f.onclick=()=>{toggleFav(i);lab();toast(fav[i.key]?"נוסף למועדפים":"הוסר מהמועדפים")};
+   if(at)page.querySelector(`[data-k="${at}"]`)?.focus({preventScroll:true});
   };
   draw();focusMain();
   const r=await api("get_vod_info",{vod_id:i.id}).catch(()=>null);
-  if(r&&ok()){if(r.movie_data?.container_extension)i.ext=r.movie_data.container_extension;const at=document.activeElement?.dataset?.k;draw(r.info||{});box.querySelector(`[data-k="${at||"go"}"]`)?.focus()}
+  if(r&&ok()){if(r.movie_data?.container_extension)i.ext=r.movie_data.container_extension;draw(r.info||{})}
  },
  async show(v,ok){
   const i=v.item,title=head(i.name),wait=note("טוען…");main.append(title,wait);

@@ -1,10 +1,10 @@
 {
- "version": 5,
- "notes": "מסך סדרה חדש",
+ "version": 6,
+ "notes": "מסך סרט חדש",
  "android": {
   "code": {
-   "file": "r/5/index.html",
-   "sha256": "be5be416181683397348b0f6c10b7e28d6a821085d6edae18fdffe9f97486927"
+   "file": "r/6/index.html",
+   "sha256": "3c25b88c4901bbccbfcb402a643f038adb8bbf8258fd4a8c0cc9b2556756be78"
   },
   "app": {
    "version": 2,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/5/pc.json",
-   "sha256": "3572e899679914ed0d5aef3348c18ee122442568953dcddeba2d7f85c814be51"
+   "file": "r/6/pc.json",
+   "sha256": "dc70cf8732fe5754c894209a3f92379bf7aedd601695373b36bc28efc52cfce3"
   }
  }
 }
