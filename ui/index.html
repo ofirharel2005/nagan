@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="44">
+<meta name="ui-version" content="45">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -640,22 +640,26 @@ async function tmdbArt(base,series){
  if(!name)return"";
  try{
   const q="query="+encodeURIComponent(name)+(year?(series?"&first_air_date_year=":"&year=")+year:"");
-  const hit=((await tmdb(key,series?"/search/tv":"/search/movie",q)).results||[]).find(x=>x.backdrop_path||x.poster_path);
-  return hit?"https://image.tmdb.org/t/p/w780"+(hit.backdrop_path||hit.poster_path):"";
+  /* the titles are in Hebrew, so search in Hebrew first, then in the default language */
+  for(const lang of ["&language=he-IL",""]){
+   const hit=((await tmdb(key,series?"/search/tv":"/search/movie",q+lang)).results||[]).find(x=>x.backdrop_path||x.poster_path);
+   if(hit)return"https://image.tmdb.org/t/p/w780"+(hit.backdrop_path||hit.poster_path);
+  }
+  return"";
  }catch{return""}
 }
 async function artOne(c,i){
  const base=i.parent||i,series=i.kind=="ep"||base.kind=="series"||i.kind=="series";
- const cache=store.get("art",{}),hit=cache[base.key];
+ const cache=store.get("art2",{}),hit=cache[base.key];
  let url=hit&&Date.now()-hit.at<(hit.url?7:1)*864e5?hit.url:undefined;
  if(url===undefined){
   let d={};
   try{d=(await api(series?"get_series_info":"get_vod_info",series?{series_id:base.id}:{vod_id:base.id})).info||{}}catch{return}
   url=[].concat(d.backdrop_path||[])[0]||"";
   if(!url)url=await tmdbArt(base,series);
-  const all=store.get("art",{});all[base.key]={url,at:Date.now()};
+  const all=store.get("art2",{});all[base.key]={url,at:Date.now()};
   const ks=Object.keys(all);if(ks.length>400)delete all[ks[0]];
-  store.set("art",all);
+  store.set("art2",all);
  }
  if(url&&/^https?:/i.test(url)&&c.isConnected){c.querySelector(".poster").insertAdjacentHTML("afterbegin",`<img loading="lazy" decoding="async" alt="" src="${esc(url)}" referrerpolicy="no-referrer" onerror="imgFail(this)">`)}
 }

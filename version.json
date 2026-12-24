@@ -1,10 +1,10 @@
 {
- "version": 44,
- "notes": "דף הבית מציג רק המשך צפייה",
+ "version": 45,
+ "notes": "תמונות מ‑TMDB בעברית ורענון מטמון התמונות",
  "android": {
   "code": {
-   "file": "r/44/index.html",
-   "sha256": "dd702e8eef67aa9df5ddd20deba70487ee261566f1e04e6aa9fbead34101a3c6"
+   "file": "r/45/index.html",
+   "sha256": "4637f40443aa45758699025d118a26af457fc2df81a110b81f6ffd4ea89c68fa"
   },
   "app": {
    "version": 4,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/44/pc.json",
-   "sha256": "3880e8ea1f43d86511db8e89115b4f71600974a85ed6c77d6fc4f842fda4abde"
+   "file": "r/45/pc.json",
+   "sha256": "edc721b209eef34c5d93cc01d8501cc9553ab9a5ea8b0e2c1de55a4a7cc91ddd"
   }
  }
 }
