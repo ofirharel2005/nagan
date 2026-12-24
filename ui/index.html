@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="45">
+<meta name="ui-version" content="46">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -604,7 +604,10 @@ async function episodeStills(series,seasons,name,year,hint){
 }
 function continuing(){
  const shows=new Set();
+ /* what was watched before this moment is hidden from the row (the history itself stays) */
+ const CONT_CLEARED_AT=Date.parse("2026-12-24T16:46:00Z");
  return Object.values(hist).sort((a,b)=>b.at-a.at).filter(h=>{
+  if(h.at<=CONT_CLEARED_AT)return false;
   if(h.item.kind=="ep"){const p=h.item.parent.key;if(shows.has(p))return false;shows.add(p);return true}return!done(h)}).slice(0,12);
 }
 /* providers write "Show - S01E02 - Title": keep the title */
