@@ -1,21 +1,21 @@
 {
- "version": 99,
- "notes": "נגן במחשב: סרגל מינימלי",
+ "version": 100,
+ "notes": "נגן בטלפון ובטלוויזיה: הבקרה נעלמת מהר כמו במחשב",
  "android": {
   "code": {
-   "file": "r/99/index.html",
-   "sha256": "4a8730463112825c31b2f4a2c3e4ff42c57d4f3a5ff6d5a2ce4023300eed23a8"
+   "file": "r/100/index.html",
+   "sha256": "585ae672c8ff24b97c26a4b0a442ae30de5e78f92d53644cdfd0d64b7b4ae775"
   },
   "app": {
-   "version": 6,
-   "file": "r/81/HanaganSheli.apk",
-   "sha256": "ec3dddda3e0efbc5f6df98c4a5f659481c2506894025ac79ea44ca1b8f98c9be"
+   "version": 7,
+   "file": "r/100/HanaganSheli.apk",
+   "sha256": "35fb3ee50d25a0bd2f1e14209793549e6570cf046d5e90a2528a9e86e4455834"
   }
  },
  "windows": {
   "code": {
-   "file": "r/99/pc.json",
-   "sha256": "53a3a928ceb95ce41d614bb50d96202d18253b90b42e2562a23898ccd609fa00"
+   "file": "r/100/pc.json",
+   "sha256": "01d8feff871b86e8121809f295b92592de2d824f3e12c29eb3dce4c735e25883"
   }
  }
 }

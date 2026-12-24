@@ -83,6 +83,8 @@ public class PlayerActivity extends Activity {
         view.setControllerVisibilityListener((PlayerView.ControllerVisibilityListener) title::setVisibility);
         view.setShowRewindButton(!live);
         view.setShowFastForwardButton(!live);
+        /* the same as the Windows player: the controls hide sooner */
+        view.setControllerShowTimeoutMs(1200);
         hideBars();
     }
 
