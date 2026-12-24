@@ -8,7 +8,7 @@ sed -i "s/name=\"ui-version\" content=\"[0-9]*\"/name=\"ui-version\" content=\"$
 mkdir -p pc/core/ui android/app/src/main/assets
 cp ui/index.html pc/core/ui/; cp ui/index.html android/app/src/main/assets/; echo "$V" > pc/core/version
 cp ui/index.html "r/$V/index.html"
-if [ "$2" = app ]; then (cd android && gradle --no-daemon --console=plain -q assembleRelease); cp android/app/build/outputs/apk/release/app-release.apk "r/$V/HanaganSheli.apk"; fi
+if [ "$2" = app ]; then (cd android && gradle --no-daemon --console=plain -q assembleRelease); cp android/app/build/outputs/apk/release/app-release.apk "r/$V/HanaganSheli.apk"; cp "r/$V/HanaganSheli.apk" tv.apk; fi
 python3 - "$V" "$1" <<'P'
 import sys,json,hashlib,base64,os,re
 v,notes=int(sys.argv[1]),sys.argv[2]
