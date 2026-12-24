@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="75">
+<meta name="ui-version" content="76">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -50,6 +50,8 @@ h2{font-size:18px;margin:26px 0 12px}
 .catgrid button{position:relative;min-height:112px;padding:14px;border-radius:10px;background:#3b4e6b;color:#fff;font-size:20px;font-weight:600;display:flex;align-items:center;justify-content:center;text-align:center}
 .catgrid button i{position:absolute;top:8px;inset-inline-start:10px;font-style:normal;font-size:13px;font-weight:400;opacity:.75}
 .catgrid button:focus-visible,.catgrid button:hover{outline:3px solid var(--hot);outline-offset:2px}
+/* on the TV the category names are smaller, so all of them fit on one screen */
+@media (pointer:none){.catgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding:2px 0 12px}.catgrid button{min-height:58px;padding:8px;font-size:15px}}
 .rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:8px}
 .row{display:flex;align-items:center;background:var(--panel);border-radius:11px;min-width:0}
 .row .go{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:9px 11px;border-radius:11px}

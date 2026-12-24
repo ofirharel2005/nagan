@@ -1,10 +1,10 @@
 {
- "version": 75,
- "notes": "תמונות גדולות: TMDB בגודל מלא קודם, גם בלי מזהה מהספק, ובכרטיסי הבית",
+ "version": 76,
+ "notes": "טלוויזיה: רשימת הקטגוריות קטנה יותר, כך שכולן נכנסות במסך אחד",
  "android": {
   "code": {
-   "file": "r/75/index.html",
-   "sha256": "3d040d329273a3949388f7eb02dd1f00e986e6609a2204810ec8ffbb81640256"
+   "file": "r/76/index.html",
+   "sha256": "1c84d364a39c81f2195f7eb29e2d133f2ac7fb0618c3293976b5f69220c582be"
   },
   "app": {
    "version": 5,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/75/pc.json",
-   "sha256": "f8bd74423a6cc0427959ff66b87f986a02fcf94bdddf4e5f137c63663f5c9c97"
+   "file": "r/76/pc.json",
+   "sha256": "124c34915e3496e7d18fda5e00f4c05f6960cddc6aa9fa9364c0bd81057f553d"
   }
  }
 }
