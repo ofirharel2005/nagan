@@ -1,10 +1,10 @@
 {
- "version": 35,
- "notes": "הסרה מדף הבית",
+ "version": 36,
+ "notes": "הסרת ההירו הגדול מדף הבית",
  "android": {
   "code": {
-   "file": "r/35/index.html",
-   "sha256": "7537eac365502b6678aeac8641b58674acc75774085a125ff97ab022010a26c1"
+   "file": "r/36/index.html",
+   "sha256": "e843702b820ea443fcd2751ec540197f7e3939a5e35837f990983ec4073f949f"
   },
   "app": {
    "version": 3,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/35/pc.json",
-   "sha256": "1490f0a816fa6e7d5e1bb73ff20eca6610ea47a1688aeebaae4d3517ef668cef"
+   "file": "r/36/pc.json",
+   "sha256": "16d9c7eddb21e6158eb35eac8174030b6c05c2513e5d8b8698bb4fdfad678da4"
   }
  }
 }

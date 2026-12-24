@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="35">
+<meta name="ui-version" content="36">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -792,7 +792,9 @@ const S={
   const pickNew=(list,cats,date,kind)=>list.filter(x=>catOk(cats,x)).sort((a,b)=>(+b[date]||0)-(+a[date]||0)).slice(0,12).map(x=>({x,kind}));
   const pool=[...pickNew(src.vod.items,src.vod.cats,"added","vod"),...pickNew(src.series.items,src.series.cats,"last_modified","series")].filter(e=>e.x.stream_icon||e.x.cover);
   let heroInfo=null;
-  if(!pool.length)hero.remove();
+  /* the big picture at the top of the home screen is off */
+  const HERO_ON=false;
+  if(!HERO_ON||!pool.length)hero.remove();
   else{
    const pickOne=pool[Math.floor(Math.random()*pool.length)];
    if(!featured||!pool.some(e=>e.kind+":"+(e.x.stream_id||e.x.series_id)==featured))featured=pickOne.kind+":"+(pickOne.x.stream_id||pickOne.x.series_id);
