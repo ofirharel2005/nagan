@@ -1,10 +1,10 @@
 {
- "version": 93,
- "notes": "הסר מהמשך צפייה: נשמר בכל המכשירים",
+ "version": 94,
+ "notes": "סנכרון: מה שנצפה במכשיר אחד נשמר בשני",
  "android": {
   "code": {
-   "file": "r/93/index.html",
-   "sha256": "dfcc81681456ad9cc53d556107b867d2c575a01a82f88710888cb22631ce16e2"
+   "file": "r/94/index.html",
+   "sha256": "72e01beb4624c719a901a393502da4738d07abbd0d6707a01312cd25a2101037"
   },
   "app": {
    "version": 6,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/93/pc.json",
-   "sha256": "e85499304319c96833a4707cb45fbf43306e2d0996964d25680b1cf4817f801c"
+   "file": "r/94/pc.json",
+   "sha256": "976aa954304161d52ce01f76bdbb153f9d7146a156fc02ba895d08e74f29902c"
   }
  }
 }
