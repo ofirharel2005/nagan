@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="25">
+<meta name="ui-version" content="26">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -59,8 +59,8 @@ small{color:var(--dim);font-size:13.5px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:16px 12px}
 .card{min-width:0;display:block;border-radius:10px}
 .poster{position:relative;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:var(--raise);display:grid;place-items:center;padding:8px;text-align:center;color:var(--dim);font-size:14px}
-.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.poster img.bgfill,.hero img.bgfill{object-fit:cover;filter:blur(22px) brightness(.5);transform:scale(1.15)}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+.poster img.bgfill,.hero img.bgfill{display:none}
 .card b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:500;font-size:14.5px;line-height:1.3;margin-top:7px}
 .bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:7px}
 .bar i{display:block;height:100%;background:var(--hot)}
@@ -89,8 +89,7 @@ input::placeholder{color:#7f9796}
 .home>.msg,.home>div>.msg{padding:28px 16px}
 .hero{position:relative;height:min(68vh,520px);min-height:340px;display:flex;align-items:flex-end;overflow:hidden;background:var(--panel)}
 .home>.hero{padding:0}
-.hero .back{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center}
-.hero img.bgfill{position:absolute;inset:0;width:100%;height:100%}
+.hero .back{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;object-position:center}
 .hero.soft .back{filter:brightness(.85)}
 .trailer{position:absolute;inset:0;overflow:hidden;container-type:size;pointer-events:none;background:#000}
 .trailer iframe{position:absolute;left:50%;top:50%;width:100%;height:100%;transform:translate(-50%,-50%);border:0}

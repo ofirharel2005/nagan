@@ -1,10 +1,10 @@
 {
- "version": 25,
- "notes": "תמונות שלמות בלי חיתוך, עם רקע מטושטש מלא",
+ "version": 26,
+ "notes": "התמונה נמתחת למלא את המסגרת, בלי טשטוש",
  "android": {
   "code": {
-   "file": "r/25/index.html",
-   "sha256": "56baa2609b8bd80ec3d2881a49973706dae57a1a2344642d6f5533c3b61a562b"
+   "file": "r/26/index.html",
+   "sha256": "d754bc84927a63d0bf0384a445271ad38518e342d4fba9dd7763a8bd0ffdcc44"
   },
   "app": {
    "version": 3,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/25/pc.json",
-   "sha256": "a51366db86cb959d4213d3bddde2e2ef861e0f69b0a66db617618ab115a0490d"
+   "file": "r/26/pc.json",
+   "sha256": "7ac777b5294dd5cfa9dc3fdade30501c2d7f9b23a32aa03917a3ea9b59aa19d2"
   }
  }
 }
