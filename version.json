@@ -1,10 +1,10 @@
 {
- "version": 30,
- "notes": "תיאור אחד לפרק בעמוד הסדרה",
+ "version": 31,
+ "notes": "תיאור אחד לפרק, ז'אנרים בעברית כמו ב-Watchlist",
  "android": {
   "code": {
-   "file": "r/30/index.html",
-   "sha256": "e46e9c676ea450cf9a2f9eff5d1fd9f0c3579abf8597ff987575981987313647"
+   "file": "r/31/index.html",
+   "sha256": "fbb7d7c90644d18e63038ffc5c1b706c5f1cb5de757137f6ed63995eb47f025e"
   },
   "app": {
    "version": 3,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/30/pc.json",
-   "sha256": "d9bedb06824f741ae463c7a386764a7869ab78ca03a09a0f46104add99ce5b07"
+   "file": "r/31/pc.json",
+   "sha256": "0186ea3732f55846299314c6bb48e525b904b2383f5a9d461da680a989bdf631"
   }
  }
 }

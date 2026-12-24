@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="30">
+<meta name="ui-version" content="31">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -279,6 +279,8 @@ let toastT;function toast(t){const e=$("#toast");e.textContent=t;e.hidden=false;
 /* ---------- pieces ---------- */
 /* the whole picture, never cropped: it sits centred, and a blurred copy of it fills the rest of the frame */
 const fillPic=(src,backCls)=>/^https?:/i.test(src)?`<img class="bgfill" aria-hidden="true" loading="lazy" decoding="async" alt="" src="${esc(src)}" referrerpolicy="no-referrer" onerror="imgFail(this)">`+pic(src).replace("<img",`<img${backCls?` class="${backCls}"`:""}`):"";
+const GENRE_HE=Object.fromEntries(Object.entries({Action:"אקשן",Adventure:"הרפתקאות",Animation:"אנימציה",Biography:"ביוגרפיה",Comedy:"קומדיה",Crime:"פשע",Documentary:"תיעודי",Drama:"דרמה",Family:"משפחה",Fantasy:"פנטזיה","Film-Noir":"פילם נואר",History:"היסטוריה",Horror:"אימה",Music:"מוזיקה",Musical:"מחזמר",Mystery:"מסתורין",News:"חדשות","Reality-TV":"ריאליטי",Romance:"רומנטי","Sci-Fi":"מדע בדיוני",Short:"קצר",Sport:"ספורט","Talk-Show":"טוק שואו",Thriller:"מתח",War:"מלחמה",Western:"מערבון","Game-Show":"משחק טלוויזיה",Adult:"למבוגרים"}).map(([k,v])=>[k.toLowerCase(),v]));
+const heGenres=g=>String(g||"").split(/\s*,\s*/).map(x=>x.trim()).filter(Boolean).map(x=>GENRE_HE[x.toLowerCase()]||x).join(", ");
 const pic=(src,name)=>/^https?:/i.test(src)?`<img loading="lazy" decoding="async" alt="" src="${esc(src)}" referrerpolicy="no-referrer" onerror="imgFail(this)">`:"";
 /* the Android app can fetch a picture itself when the page could not */
 function imgFail(e){
@@ -662,7 +664,7 @@ const S={
     ${going?`<div class="seen"><div class="bar"><i style="width:${share(h)*100}%"></i></div><span>${Math.round(h.pos/6e4)} מתוך ${Math.round(h.dur/6e4)} דקות</span></div>`:""}
     <div class="acts"><button class="btn white" data-k="go">${svg("play")}${going?"המשך":"נגן"}</button>${going?'<button class="btn quiet" data-k="re">מההתחלה</button>':""}<button class="round" data-k="fav"></button></div></div></div>
     <div class="about"><div><p class="meta">${esc(meta)}</p><p class="story" dir="auto">${esc(d.plot||d.description||"")}</p></div>
-    <dl>${[["בהשתתפות",d.cast||d.actors],["ז'אנרים",d.genre],["בימוי",d.director]].filter(r=>r[1]).map(r=>`<div><dt>${r[0]}: </dt><dd><bdi>${esc(r[1])}</bdi></dd></div>`).join("")}</dl></div>`;
+    <dl>${[["בהשתתפות",d.cast||d.actors],["ז'אנרים",heGenres(d.genre)],["בימוי",d.director]].filter(r=>r[1]).map(r=>`<div><dt>${r[0]}: </dt><dd><bdi>${esc(r[1])}</bdi></dd></div>`).join("")}</dl></div>`;
    page.querySelector(".back-btn").onclick=()=>goBack();
    page.querySelector("[data-k=go]").onclick=()=>play([i],0);
    const re=page.querySelector("[data-k=re]");if(re)re.onclick=()=>play([i],0,true);
@@ -699,8 +701,8 @@ const S={
    <div class="acts"><button class="btn white" data-k="go">${svg("play")}${last?"המשך":"נגן"}</button><button class="round" data-k="fav"></button></div></div></div>
    <div class="about"><div><p class="meta">${esc([year,order.length==1?"עונה אחת":order.length+" עונות",+d.rating?"דירוג "+d.rating:""].filter(Boolean).join(" · "))}</p>
    <h2 dir="auto">עונה ${esc(cur.s)}, פרק ${esc(cur.n)}: ${esc(x.title)}</h2><p dir="auto">${esc(x.plot||d.plot||"")}</p>
-   ${x.plot&&d.plot?`<p class="dim" dir="auto">${esc(d.plot)}</p>`:""}</div>
-   <dl>${[["בהשתתפות",d.cast],["ז'אנרים",d.genre],["בימוי",d.director]].filter(r=>r[1]).map(r=>`<div><dt>${r[0]}: </dt><dd><bdi>${esc(r[1])}</bdi></dd></div>`).join("")}</dl></div>
+</div>
+   <dl>${[["בהשתתפות",d.cast],["ז'אנרים",heGenres(d.genre)],["בימוי",d.director]].filter(r=>r[1]).map(r=>`<div><dt>${r[0]}: </dt><dd><bdi>${esc(r[1])}</bdi></dd></div>`).join("")}</dl></div>
    <div class="eptop"><h2>פרקים</h2><select aria-label="עונה">${order.map(s=>`<option value="${esc(s)}">עונה ${esc(s)}</option>`).join("")}</select></div>
    <div class="eps"></div>`);
   title.remove();main.append(page);
@@ -765,7 +767,7 @@ const S={
    const draw=(d={})=>{
     const back=[].concat(d.backdrop_path||[])[0]||"",h=hist[i.key],at=document.activeElement?.dataset?.k;
     hero.className="hero"+(back?"":" soft");
-    const meta=[d.genre,String(d.releasedate||d.releaseDate||d.release_date||d.year||"").slice(0,4),+d.rating?"דירוג "+d.rating:""].filter(Boolean).join(" • ");
+    const meta=[heGenres(d.genre),String(d.releasedate||d.releaseDate||d.release_date||d.year||"").slice(0,4),+d.rating?"דירוג "+d.rating:""].filter(Boolean).join(" • ");
     hero.innerHTML=`${fillPic(back||i.img,"back")}<div class="shade"></div><div class="info"><h1 dir="auto">${esc(i.name)}</h1>
     <p class="hmeta" dir="auto">${esc(meta)}</p>
     <div class="acts"><button class="btn white" data-k="hero-play">${svg("play")}${i.kind=="series"?"פתח":h&&!done(h)?"המשך צפייה":"הפעל"}</button><button class="btn quiet" data-k="hero-info">מידע נוסף</button></div></div>`;
