@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="42">
+<meta name="ui-version" content="43">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -799,9 +799,13 @@ const S={
   /* only the categories the home rails show are downloaded, one small request for each */
   const cats={vod:list(vc),series:list(sc)},need={vod:new Set(),series:new Set()};
   for(const w of HOME_RAILS)for(const kind of["vod","series"]){const words=w[kind];if(!words)continue;for(const c of cats[kind])if(words.some(x=>sameText(c.category_name,x)))need[kind].add(String(c.category_id))}
-  const parts=await Promise.all(["vod","series"].flatMap(kind=>[...need[kind]].map(id=>api(kind=="vod"?"get_vod_streams":"get_series",{category_id:id}).then(r=>({kind,items:list(r)})).catch(()=>({kind,items:[]})))));
+  /* one category at a time per worker, three workers, and a second try for a category that failed (the screens do one at a time) */
+  const fetchCat=async(kind,id)=>{for(let t=0;t<2;t++){try{return list(await api(kind=="vod"?"get_vod_streams":"get_series",{category_id:id}))}catch{await new Promise(r=>setTimeout(r,1000))}}return[]};
+  const jobs=["vod","series"].flatMap(kind=>[...need[kind]].map(id=>({kind,id})));
+  const got={vod:[],series:[]};
+  const worker=async()=>{for(let j;(j=jobs.shift());)got[j.kind].push(...await fetchCat(j.kind,j.id))};
+  await Promise.all([worker(),worker(),worker()]);
   if(!ok())return;
-  const got={vod:[],series:[]};for(const p of parts)got[p.kind].push(...p.items);
   const src={vod:{cats:cats.vod,items:got.vod,date:"added"},series:{cats:cats.series,items:got.series,date:"last_modified"}};
   /* titles the user asked to keep off the home screen */
   const HIDE_HOME=["קצת סוכר"];

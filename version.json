@@ -1,10 +1,10 @@
 {
- "version": 42,
- "notes": "הסרת הצל הגדול שנשאר בראש דף הבית בזמן הטעינה",
+ "version": 43,
+ "notes": "דף הבית טוען את הקטגוריות אחת אחת כמו מסכי הקטגוריות",
  "android": {
   "code": {
-   "file": "r/42/index.html",
-   "sha256": "212e99e6c17f43bf71e7f4fa3e530226f561569b4944c94b70aa46aa218844a8"
+   "file": "r/43/index.html",
+   "sha256": "8efdae4b287c5f7113c7f3120c2a9f6b3c2fa2186f044e734593d6b62dc6d4a7"
   },
   "app": {
    "version": 4,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/42/pc.json",
-   "sha256": "c881418c075143e30c2a6eab443c002fe664a21e9705042cc4a4a35e013425eb"
+   "file": "r/43/pc.json",
+   "sha256": "8de0dd352e68339837724da1414251aa3c724b189b3b41a90794d07e1f6c1902"
   }
  }
 }
