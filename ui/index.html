@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="28">
+<meta name="ui-version" content="29">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -441,7 +441,7 @@ function trackSection(){
 
 /* ---------- trailer behind the home hero (needs the TMDB key) ---------- */
 async function trailerFor(hero,i,d){
- const key=String(store.get("tmdb","")||"").trim();if(!key||!d||!Object.keys(d).length)return;
+ const key=String(store.get("tmdb","")||"").trim();if(!key||!d||!Object.keys(d).length||i.kind=="series")return;
  try{
   const cache=store.get("trailers",{}),hit=cache[i.key];
   let yt=hit&&Date.now()-hit.at<7*864e5?hit.yt:undefined;
@@ -750,28 +750,32 @@ const S={
   catch(e){if(ok())box.append(note(e.message,()=>render()));return}
   if(!ok())return;
   const src={vod:{cats:list(vc),items:list(vi),date:"added"},series:{cats:list(sc),items:list(si),date:"last_modified"}};
-  /* the hero: one of the newest films, changes on each visit */
-  const newest=src.vod.items.slice().sort((a,b)=>(+b.added||0)-(+a.added||0)).slice(0,12);
-  const pool=newest.filter(x=>x.stream_icon).length?newest.filter(x=>x.stream_icon):newest;
+  /* the hero: a newest film or series that is drama, comedy, action and the like (no music, Israeli or TV shows), changes on each visit */
+  const skip=/מוזיק|שיר|הופע|קונצרט|ישראל|ישראלי|טלוויז|תוכני|כאן|ריאליטי|חדשות|ילדים|music|concert|israel|reality|news|kids|talk|live/i;
+  const catOk=(cats,x)=>{const c=cats.find(c=>String(c.category_id)==String(x.category_id));return!skip.test(c?.category_name||"")&&!skip.test(x.name||"")};
+  const pickNew=(list,cats,date,kind)=>list.filter(x=>catOk(cats,x)).sort((a,b)=>(+b[date]||0)-(+a[date]||0)).slice(0,12).map(x=>({x,kind}));
+  const pool=[...pickNew(src.vod.items,src.vod.cats,"added","vod"),...pickNew(src.series.items,src.series.cats,"last_modified","series")].filter(e=>e.x.stream_icon||e.x.cover);
   let heroInfo=null;
   if(!pool.length)hero.remove();
   else{
-   featured=pool.find(x=>x.stream_id==featured)?featured:pool[Math.floor(Math.random()*pool.length)].stream_id;
-   const i=norm("vod",pool.find(x=>x.stream_id==featured));heroInfo=i;
+   const pickOne=pool[Math.floor(Math.random()*pool.length)];
+   if(!featured||!pool.some(e=>e.kind+":"+(e.x.stream_id||e.x.series_id)==featured))featured=pickOne.kind+":"+(pickOne.x.stream_id||pickOne.x.series_id);
+   const sel=pool.find(e=>e.kind+":"+(e.x.stream_id||e.x.series_id)==featured)||pickOne;
+   const i=norm(sel.kind,sel.x);heroInfo=i;
    const draw=(d={})=>{
     const back=[].concat(d.backdrop_path||[])[0]||"",h=hist[i.key],at=document.activeElement?.dataset?.k;
     hero.className="hero"+(back?"":" soft");
-    const meta=[d.genre,String(d.releasedate||d.release_date||d.year||"").slice(0,4),+d.rating?"דירוג "+d.rating:""].filter(Boolean).join(" • ");
+    const meta=[d.genre,String(d.releasedate||d.releaseDate||d.release_date||d.year||"").slice(0,4),+d.rating?"דירוג "+d.rating:""].filter(Boolean).join(" • ");
     hero.innerHTML=`${fillPic(back||i.img,"back")}<div class="shade"></div><div class="info"><h1 dir="auto">${esc(i.name)}</h1>
     <p class="hmeta" dir="auto">${esc(meta)}</p>
-    <div class="acts"><button class="btn white" data-k="hero-play">${svg("play")}${h&&!done(h)?"המשך צפייה":"הפעל"}</button><button class="btn quiet" data-k="hero-info">מידע נוסף</button></div></div>`;
-    hero.querySelector("[data-k=hero-play]").onclick=()=>play([i],0);
+    <div class="acts"><button class="btn white" data-k="hero-play">${svg("play")}${i.kind=="series"?"פתח":h&&!done(h)?"המשך צפייה":"הפעל"}</button><button class="btn quiet" data-k="hero-info">מידע נוסף</button></div></div>`;
+    hero.querySelector("[data-k=hero-play]").onclick=()=>i.kind=="series"?openItem(i):play([i],0);
     hero.querySelector("[data-k=hero-info]").onclick=()=>openItem(i);
     if(at?.startsWith("hero"))hero.querySelector(`[data-k="${at}"]`).focus({preventScroll:true});
     if(Object.keys(d).length)trailerFor(hero,i,d);
    };
    draw();
-   api("get_vod_info",{vod_id:i.id}).then(r=>{if(ok()&&hero.isConnected)draw(r.info||{})}).catch(()=>{});
+   api(i.kind=="series"?"get_series_info":"get_vod_info",i.kind=="series"?{series_id:i.id}:{vod_id:i.id}).then(r=>{if(ok()&&hero.isConnected)draw(r.info||{})}).catch(()=>{});
   }
   /* the rails, matched by the category names the provider sends */
   HOME_RAILS.forEach((w,n)=>{

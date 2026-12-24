@@ -1,10 +1,10 @@
 {
- "version": 28,
- "notes": "כרטיסים רחבים עם תמונת הרקע של כל סרט",
+ "version": 29,
+ "notes": "הירו בדף הבית: סרטים וסדרות בלבד, בלי מוזיקה ותוכניות טלוויזיה",
  "android": {
   "code": {
-   "file": "r/28/index.html",
-   "sha256": "84208a431ed1482c0852828bc0f21067ff560066a5aa3a906321183c77a1ee1f"
+   "file": "r/29/index.html",
+   "sha256": "03b64e38438c9ee7fe414085da2aa083793853e1812017992c0f22eac9cf964b"
   },
   "app": {
    "version": 3,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/28/pc.json",
-   "sha256": "2320469449ff17f21662a36bad1736686adfc835668037177637a34b6e008c4f"
+   "file": "r/29/pc.json",
+   "sha256": "e9e36681fba0e4a543d783beb685dd7cf350cc601daa0b8e85486cc6b745fd7a"
   }
  }
 }
