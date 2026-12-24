@@ -69,6 +69,7 @@ end
 -- the pictures are made by the bundled mpv from the same address, in this folder.
 -- One picture is made at a time, so the film and the pictures stay within the two streams a subscription allows.
 -- The second the mouse is on goes first; the rest are made along the film in the background.
+local PICTURES = false -- off: the seek bar shows only the time under the mouse
 local MAX_JOBS = 1 -- the subscription allows two streams at once: the film and one picture
 local jobs = 0
 local hoverQueue = {}
@@ -116,6 +117,7 @@ end
 
 -- starts pictures while there are free places: the mouse's requests first
 pump = function()
+    if not PICTURES then return end
     while jobs < MAX_JOBS do
         local sec = table.remove(hoverQueue, 1)
         if not sec then
@@ -128,6 +130,7 @@ end
 
 -- asks for the picture of the second the mouse is on
 local function makePicture(sec)
+    if not PICTURES then return end
     if pictures[sec] ~= nil then return end
     for i = #hoverQueue, 1, -1 do if hoverQueue[i] == sec then table.remove(hoverQueue, i) end end
     table.insert(hoverQueue, 1, sec)

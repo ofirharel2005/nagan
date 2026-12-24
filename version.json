@@ -1,10 +1,10 @@
 {
- "version": 108,
- "notes": "נגן במחשב: תמונה אחת בכל פעם, כדי לא לחרוג ממספר הצפיות במנוי",
+ "version": 109,
+ "notes": "נגן במחשב: בלי תמונות בפס, רק הזמן מתחת לעכבר",
  "android": {
   "code": {
-   "file": "r/108/index.html",
-   "sha256": "e993a5a001abda3043c0dd3f1bffd89961384bc7ac52618999a5060c38af1d68"
+   "file": "r/109/index.html",
+   "sha256": "c068c87a85327f51f45c35955062f23c9a345d3566992e7d582013bb2af4ef53"
   },
   "app": {
    "version": 8,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/108/pc.json",
-   "sha256": "0ad15251f00d55c167c356ee8249d28370792f4787f0d33502816397acc5cf3e"
+   "file": "r/109/pc.json",
+   "sha256": "15d4983c4466d0752b49d47fb2887b525e14442fd86c95858fc2496affab4f14"
   }
  }
 }
