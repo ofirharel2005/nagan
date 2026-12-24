@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="3">
+<meta name="ui-version" content="4">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -182,7 +182,7 @@ function play(items,index,restart){
 }
 window.onPlayed=json=>{
  const r=JSON.parse(json);
- for(const[k,p]of Object.entries(r.positions))if(playing[k]&&(p.pos>15000||hist[k]))hist[k]={item:playing[k],pos:p.pos,dur:p.dur,at:Date.now()+(k==r.last?1:0)};
+ for(const[k,p]of Object.entries(r.positions))if(playing[k]&&(p.pos>15000||hist[k])){hist[k]={item:playing[k],pos:p.pos,dur:p.dur,at:Date.now()+(k==r.last?1:0)};report(playing[k],p.pos,p.dur)}
  const old=Object.entries(hist).sort((a,b)=>b[1].at-a[1].at);
  hist=Object.fromEntries(old.slice(0,400));
  store.set("hist",hist);
@@ -244,6 +244,76 @@ function note(text,retry,label="נסה שוב"){
  return d;
 }
 const el=(tag,cls,html="")=>{const e=document.createElement(tag);e.className=cls;e.innerHTML=html;return e};
+
+/* ---------- the tracking app (Watchlist) ----------
+   What was watched goes into its own file in the private gist that Watchlist syncs through.
+   Watchlist reads that file and never writes it. */
+const GIST_DESC="tracker-sync-data", GIST_FILE="player-watched.json";
+let track=store.get("track",null), outbox=store.get("outbox",{}), sending=false;
+class NoSync extends Error{}
+async function gh(token,path,body){
+ const r=await fetch("https://api.github.com"+path,{method:body?"PATCH":"GET",cache:"no-store",headers:{Authorization:"Bearer "+token,Accept:"application/vnd.github+json"},body:body&&JSON.stringify(body)});
+ if(!r.ok)throw Object.assign(new Error("gh"),{status:r.status});
+ return r.json();
+}
+async function findGist(token){
+ const g=(await gh(token,"/gists?per_page=100")).find(x=>x.description==GIST_DESC);
+ if(!g)throw new NoSync();
+ return g.id;
+}
+const trackError=e=>e instanceof NoSync?"קודם צריך להפעיל סנכרון בהגדרות של Watchlist":[401,403,404].includes(e.status)?"המפתח לא תקין או שחסרה לו הרשאה":"אין חיבור. ננסה שוב בהמשך";
+async function flush(){
+ if(!track||sending||!Object.keys(outbox).length)return;
+ sending=true;
+ try{
+  const g=await gh(track.token,"/gists/"+track.id),file=g.files?.[GIST_FILE];
+  let text=file?.content||"";
+  if(file?.truncated)text=await(await fetch(file.raw_url)).text();
+  let all={};try{all=JSON.parse(text).events||{}}catch{}
+  const batch={...outbox};
+  for(const[k,e]of Object.entries(batch))all[k]={...e,done:e.done||!!all[k]?.done};
+  const events=Object.fromEntries(Object.entries(all).sort((a,b)=>b[1].at-a[1].at).slice(0,500));
+  await gh(track.token,"/gists/"+track.id,{files:{[GIST_FILE]:{content:JSON.stringify({v:1,events})}}});
+  for(const k in batch)if(outbox[k]?.at==batch[k].at)delete outbox[k];
+  store.set("outbox",outbox);track.sent=Date.now();track.error="";
+ }catch(e){track.error=trackError(e)}
+ store.set("track",track);sending=false;
+}
+/* a film or episode counts from two minutes in; it is "done" near the end */
+async function report(item,pos,dur){
+ if(!track||item.kind=="live"||!dur||(pos<120000&&pos/dur<.9))return;
+ const e={type:item.kind=="vod"?"movie":"series",done:pos/dur>=.9,at:Date.now()};
+ const parent=item.parent||item;
+ e.name=parent.name;
+ if(item.kind=="ep"){e.season=+item.s;e.episode=+item.n;if(!(e.season>0&&e.episode>0))return}
+ try{
+  const d=(item.kind=="vod"?await api("get_vod_info",{vod_id:item.id}):await api("get_series_info",{series_id:parent.id})).info||{};
+  e.tmdb=+(d.tmdb_id||d.tmdb)||0;
+  e.year=String(d.releasedate||d.release_date||d.releaseDate||d.year||"").slice(0,4);
+ }catch{}
+ outbox[item.key]={...e,done:e.done||!!outbox[item.key]?.done};
+ store.set("outbox",outbox);await flush();
+}
+function trackSection(){
+ const box=el("div","track");
+ const draw=()=>{
+  if(!track){
+   box.innerHTML=`<h2>חיבור לאפליקציית המעקב</h2><p style="color:var(--dim)">מדביקים כאן את אותו מפתח סנכרון שנמצא בהגדרות של <bdi>Watchlist</bdi>.</p>
+   <form><input type="password" dir="ltr" autocomplete="off" aria-label="מפתח סנכרון" placeholder="ghp_…"><p class="err" role="alert" hidden></p><button class="btn">חבר</button></form>`;
+   const f=box.querySelector("form"),err=f.querySelector(".err");
+   f.onsubmit=async e=>{
+    e.preventDefault();const token=f.querySelector("input").value.trim();if(!token)return;err.hidden=true;
+    try{track={token,id:await findGist(token)};store.set("track",track);toast("מחובר. מעכשיו מה שתצפה יעבור למעקב");draw()}
+    catch(x){err.textContent=trackError(x);err.hidden=false}
+   };
+  }else{
+   const n=Object.keys(outbox).length;
+   box.innerHTML=`<h2>חיבור לאפליקציית המעקב</h2><p style="color:var(--dim)">${esc(track.error||"מחובר. סרטים ופרקים שתצפה בהם יסומנו ב‑Watchlist.")}${n?` ממתינים לשליחה: ${n}`:""}</p><div class="acts"><button class="btn quiet" data-k="untrack">נתק מהמעקב</button></div>`;
+   box.querySelector("button").onclick=()=>{track=null;outbox={};localStorage.removeItem("track");localStorage.removeItem("outbox");draw()};
+  }
+ };
+ draw();return box;
+}
 
 /* ---------- updates ---------- */
 const VERSION=+$("meta[name=ui-version]").content, SOURCE=window.Native?.source||"https://raw.githubusercontent.com/ofirharel2005/nagan/main/";
@@ -475,9 +545,9 @@ const S={
   draw(info?.user_info);
   const acts=el("div","acts"),re=el("button","btn quiet","רענן רשימות"),out=el("button","btn quiet","התנתק");
   re.onclick=()=>{cache={};info=null;for(const k in guides)delete guides[k];toast("הרשימות ייטענו מחדש")};
-  out.onclick=()=>{if(out.dataset.sure){acc=info=null;cache={};fav={};hist={};["account","fav","hist"].forEach(k=>localStorage.removeItem(k));stack=[{name:"login"}];render()}
+  out.onclick=()=>{if(out.dataset.sure){acc=info=null;cache={};fav={};hist={};track=null;outbox={};["account","fav","hist","track","outbox"].forEach(k=>localStorage.removeItem(k));stack=[{name:"login"}];render()}
    else{out.dataset.sure=1;out.textContent="לחץ שוב: המועדפים וההיסטוריה יימחקו"}};
-  if(about)acts.append(updateButton());acts.append(re,out);main.append(acts);
+  if(about)acts.append(updateButton());acts.append(re,out);main.append(acts,trackSection());
   if(!info){const r=await login(acc);if(ok()){info=r;draw(r.user_info)}}
  }
 };
@@ -540,6 +610,7 @@ addEventListener("keydown",e=>{
 /* mouse: the wheel moves the category line sideways */
 main.addEventListener("wheel",e=>{const c=e.target.closest?.(".cats");if(!c||e.deltaX||c.scrollWidth<=c.clientWidth)return;e.preventDefault();c.scrollLeft-=e.deltaY},{passive:false});
 if(acc)home("home");else{stack=[{name:"login"}];render()}
+if(acc)flush();
 if(about){window.Native.ready();checkUpdate().catch(()=>{})}
 </script>
 </body>

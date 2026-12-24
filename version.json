@@ -1,10 +1,10 @@
 {
- "version": 3,
- "notes": "מסך בית חדש",
+ "version": 4,
+ "notes": "חיבור לאפליקציית המעקב",
  "android": {
   "code": {
-   "file": "r/3/index.html",
-   "sha256": "e3de22c92bf948009741d2e6cd166296530807b7a9756dd123ce6b5ba80fee3f"
+   "file": "r/4/index.html",
+   "sha256": "2c02298efb3def6e3831aaa7e2b4daadedf55fd1242087881e64268a327b5547"
   },
   "app": {
    "version": 2,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/3/pc.json",
-   "sha256": "15e5112aa19eee7b91dea96a973a67e4d00aa5559e4efb8a3d65f7600f49d315"
+   "file": "r/4/pc.json",
+   "sha256": "61293e925cc2c3a04aee8a16a4f674883faef6692750bdc2c9699846a4969e6a"
   }
  }
 }
