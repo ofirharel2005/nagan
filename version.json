@@ -1,10 +1,10 @@
 {
- "version": 86,
- "notes": "Watchlist: סימוני נצפה לפרקים ולסרטים לפי מזהה IMDb",
+ "version": 87,
+ "notes": "Watchlist: מציאת הסדרה לפי השם והשנה כשהספק לא שלח מזהה TMDB",
  "android": {
   "code": {
-   "file": "r/86/index.html",
-   "sha256": "c59047766ef9f0618e76e8de59b3adfdd823d99287f654ae018cbf30bc5de6ac"
+   "file": "r/87/index.html",
+   "sha256": "59bcc975f589f50923367a8309a0d0f646bd7dbe7fbffce83824ac62ccb673f7"
   },
   "app": {
    "version": 6,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/86/pc.json",
-   "sha256": "a48fde29a9a0556758833a8b4540622760aa080388ba795c4b1e936448764a7b"
+   "file": "r/87/pc.json",
+   "sha256": "2cc361d24cd956618f16e719f559f3407e544538d1870c6b0718d43e61ce02a4"
   }
  }
 }
