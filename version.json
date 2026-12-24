@@ -1,10 +1,10 @@
 {
- "version": 84,
- "notes": "פרקים שסומנו כנצפים ב-Watchlist מופיעים כנצפים גם באפליקציה",
+ "version": 85,
+ "notes": "סימון נצפה מ-Watchlist: קריאת הקובץ המלא והצגה מיידית",
  "android": {
   "code": {
-   "file": "r/84/index.html",
-   "sha256": "d3e5280945733af0d1a720296f8ffbe51ec07f0ea1b5b7c7fae32901e8c84b89"
+   "file": "r/85/index.html",
+   "sha256": "8b0efe35f786daeb9498cce361d40278d6d2d26b94b1d53f2acf85931d78cfce"
   },
   "app": {
    "version": 6,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/84/pc.json",
-   "sha256": "b67d3401d9636afd992ed7af523aea9773f67f978931fb1750c9bb03ee047a4b"
+   "file": "r/85/pc.json",
+   "sha256": "b0541cbd86c4b4177b82be2f1093a48c0e5485eb6d6094f44e91ea06bd5f2814"
   }
  }
 }
