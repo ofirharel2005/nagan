@@ -1,10 +1,10 @@
 {
- "version": 32,
- "notes": "טריילר שנכשל נעלם והתמונה נשארת",
+ "version": 33,
+ "notes": "דף סדרה בסגנון הזרם: תיאור, לשוניות עונות וכרטיסי פרקים",
  "android": {
   "code": {
-   "file": "r/32/index.html",
-   "sha256": "caeddcfe3e79a4b3bb678962c4b25c3dca09795354d5814cfcbb1ffc29243866"
+   "file": "r/33/index.html",
+   "sha256": "30c5a5688c53278e45fd25eba258bdf4e6aa81aa0b449acc30a1cb6f6c502dcd"
   },
   "app": {
    "version": 3,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/32/pc.json",
-   "sha256": "d3b9aea8f9121f97dfd2e5e2c4a4359154c8fc2751b3ab969b406af0472f8046"
+   "file": "r/33/pc.json",
+   "sha256": "0b91d0a7b0a92c8ad7cd670bc41df128f607490cfb63877e54b823e014ceebe8"
   }
  }
 }

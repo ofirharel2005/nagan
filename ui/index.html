@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="32">
+<meta name="ui-version" content="33">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -91,6 +91,24 @@ input::placeholder{color:#7f9796}
 .home>.hero{padding:0}
 .hero .back{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;background:#000}
 .hero.soft .back{filter:brightness(.85)}
+/* series page, in the streaming style: description under the title, season tabs, a row of episode cards */
+.sp .hdesc{max-width:640px;color:#e5e5e5;font-size:16px;line-height:1.5;margin:10px 0 0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.sp .hmeta{margin:8px 0 0;color:#e5e5e5;font-size:15px;font-weight:500}
+.stabs{display:flex;gap:10px;overflow-x:auto;padding:20px 4px 6px;scrollbar-width:none}
+.stabs::-webkit-scrollbar{display:none}
+.stab{flex:none;background:transparent;color:#e5e5e5;border:0;padding:10px 20px;border-radius:999px;font-size:16px}
+.stab.on{background:#2b3236;color:#fff;font-weight:600}
+.erail{display:flex;gap:12px;overflow-x:auto;padding:10px 4px 22px;scrollbar-width:none}
+.erail::-webkit-scrollbar{display:none}
+.ecard{flex:0 0 clamp(240px,28vw,300px);background:#1c2326;border:0;border-radius:8px;overflow:hidden;text-align:right;color:var(--text);padding:0 0 12px;display:flex;flex-direction:column;gap:6px;font:inherit}
+.ecard.now{outline:2px solid #fff;outline-offset:-2px}
+.ecard .ethumb{position:relative;display:block;aspect-ratio:16/9;background:#000}
+.ecard .ethumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.ecard .eb{position:absolute;top:8px;inset-inline-start:8px;background:rgba(0,0,0,.65);color:#fff;font-size:13px;padding:3px 8px;border-radius:4px}
+.ecard .ethumb .bar{position:absolute;bottom:0;left:0;right:0;height:4px;background:rgba(255,255,255,.25)}
+.ecard .ethumb .bar i{display:block;height:100%;background:#e50914}
+.ecard b{padding:6px 12px 0;font-size:15px;font-weight:600;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.ecard small{padding:0 12px;color:var(--dim);font-size:13px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .trailer{position:absolute;inset:0;overflow:hidden;container-type:size;pointer-events:none;background:#000}
 .trailer iframe{position:absolute;left:50%;top:50%;width:100%;height:100%;transform:translate(-50%,-50%);border:0}
 @supports(width:1cqw){.trailer iframe{width:max(100cqw,177.78cqh);height:max(100cqh,56.25cqw)}}
@@ -711,29 +729,26 @@ const S={
   const page=el("div","sp",`<div class="hero${back?"":" soft"}">${fillPic(back||i.img,"back")}<div class="shade"></div>
    <button class="round back-btn" aria-label="חזרה">${svg("back")}</button>
    <div class="info"><h1 dir="auto">${esc(i.name)}</h1>
+   <p class="hmeta" dir="auto">${esc([order.length==1?"עונה אחת":order.length+" עונות",year,heGenres(d.genre),+d.rating?"דירוג "+d.rating:""].filter(Boolean).join(" • "))}</p>
+   <p class="hdesc" dir="auto">${esc(d.plot||"")}</p>
    ${going?`<div class="seen"><div class="bar"><i style="width:${share(h)*100}%"></i></div><span>${Math.round(h.pos/6e4)} מתוך ${Math.round(h.dur/6e4)} דקות</span></div>`:""}
-   <div class="acts"><button class="btn white" data-k="go">${svg("play")}${last?"המשך":"נגן"}</button><button class="round" data-k="fav"></button></div></div></div>
-   <div class="about"><div><p class="meta">${esc([year,order.length==1?"עונה אחת":order.length+" עונות",+d.rating?"דירוג "+d.rating:""].filter(Boolean).join(" · "))}</p>
-   <h2 dir="auto">עונה ${esc(cur.s)}, פרק ${esc(cur.n)}: ${esc(x.title)}</h2><p dir="auto">${esc(x.plot||d.plot||"")}</p>
-</div>
-   <dl>${[["בהשתתפות",d.cast],["ז'אנרים",heGenres(d.genre)],["בימוי",d.director]].filter(r=>r[1]).map(r=>`<div><dt>${r[0]}: </dt><dd><bdi>${esc(r[1])}</bdi></dd></div>`).join("")}</dl></div>
-   <div class="eptop"><h2>פרקים</h2><select aria-label="עונה">${order.map(s=>`<option value="${esc(s)}">עונה ${esc(s)}</option>`).join("")}</select></div>
-   <div class="eps"></div>`);
+   <div class="acts"><button class="btn white" data-k="go">${svg("play")}${last?"המשך":"נגן"} ע${esc(cur.s)} פ${esc(cur.n)}</button><button class="round" data-k="fav"></button></div></div></div>
+   <div class="stabs" role="tablist">${order.map(s=>`<button class="stab" data-s="${esc(s)}">עונה ${esc(s)}</button>`).join("")}</div>
+   <div class="erail"></div>`);
   title.remove();main.append(page);
   page.querySelector(".back-btn").onclick=()=>goBack();
   page.querySelector("[data-k=go]").onclick=()=>play(all,next);
   const f=page.querySelector("[data-k=fav]"),lab=()=>{const on=!!fav[i.key];f.innerHTML=on?"✓":"+";f.setAttribute("aria-label",on?"הסר מהמועדפים":"הוסף למועדפים");f.setAttribute("aria-pressed",on)};
   lab();f.onclick=()=>{toggleFav(i);lab();toast(fav[i.key]?"נוסף למועדפים":"הוסר מהמועדפים")};
-  const sel=page.querySelector("select"),box=page.querySelector(".eps");sel.value=v.s;sel.dataset.k="season";
+  const box=page.querySelector(".erail"),tabs=page.querySelectorAll(".stab");
   const draw=()=>{
+   tabs.forEach(b=>b.classList.toggle("on",b.dataset.s==v.s));
    box.textContent="";
    box.append(...all.filter(e=>e.s==v.s).map(e=>{
-    const h=hist[e.key],x=extra[e.key],o=el("div","row ep"+(e==cur?" now":""),`<button class="go" data-k="${esc(e.key)}"><span class="num">${esc(e.n)}</span>
-     <span class="thumb">${pic(x.img||back||i.img)}${svg("play")}${h?`<div class="bar"><i style="width:${done(h)?100:share(h)*100}%"></i></div>`:""}</span>
-     <span class="t"><span class="line"><b dir="auto">${esc(x.title)}</b><small>${x.mins?x.mins+" דקות":""}</small></span><small class="plot" dir="auto">${esc(x.plot)}</small></span></button>`);
-    o.firstChild.onclick=()=>play(all,all.indexOf(e));return o}));
+    const h=hist[e.key],x=extra[e.key],o=el("button","ecard"+(e==cur?" now":""),`<span class="ethumb">${pic(x.img||back||i.img)}<span class="eb">ע${esc(e.s)} פ${esc(e.n)}</span>${h?`<span class="bar"><i style="width:${done(h)?100:share(h)*100}%"></i></span>`:""}</span><b dir="auto">${esc(x.title)}</b><small dir="auto">${esc(x.plot)}</small>`);
+    o.dataset.k=e.key;o.onclick=()=>play(all,all.indexOf(e));return o}));
   };
-  sel.onchange=()=>{v.s=sel.value;draw()};
+  tabs.forEach(b=>b.onclick=()=>{v.s=b.dataset.s;draw()});
   draw();
   if(String(store.get("tmdb","")||"").trim())episodeStills(i,seasons,i.name,year,d.tmdb||d.tmdb_id).then(map=>{
    if(!map||!ok()||!page.isConnected)return;
