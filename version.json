@@ -1,10 +1,10 @@
 {
- "version": 46,
- "notes": "הסרת הפריטים הקיימים מ'המשך צפייה' בדף הבית",
+ "version": 47,
+ "notes": "מסכי סרטים, סדרות וערוצים נפתחים כרשימת קטגוריות בתצוגת אריחים",
  "android": {
   "code": {
-   "file": "r/46/index.html",
-   "sha256": "2de108d671e94018074a289e49718dded685f51088fb57aede939af9a604e24f"
+   "file": "r/47/index.html",
+   "sha256": "dbc0c08c464699e4cc5e5d8bf661a0eee1099dc4742350d40fb42c00663d6ab9"
   },
   "app": {
    "version": 4,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/46/pc.json",
-   "sha256": "3d05c56968e5d3f54876986d73cf05d2a95c9d2ce476b292035b93fb8698290b"
+   "file": "r/47/pc.json",
+   "sha256": "4be2a1a134a3c74265fc99a61ff39fb3d2822cc11ccdd894f83192228e034ece"
   }
  }
 }

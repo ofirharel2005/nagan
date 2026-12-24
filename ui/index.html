@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="46">
+<meta name="ui-version" content="47">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -46,6 +46,10 @@ h2{font-size:18px;margin:26px 0 12px}
 .cats::-webkit-scrollbar{display:none}
 .cats button{white-space:nowrap;padding:8px 14px;border-radius:9px;background:var(--panel);color:var(--dim)}
 .cats button.on{background:var(--hot);color:var(--ink);font-weight:600}
+.catgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;padding:4px 0 24px}
+.catgrid button{position:relative;min-height:112px;padding:14px;border-radius:10px;background:#3b4e6b;color:#fff;font-size:20px;font-weight:600;display:flex;align-items:center;justify-content:center;text-align:center}
+.catgrid button i{position:absolute;top:8px;inset-inline-start:10px;font-style:normal;font-size:13px;font-weight:400;opacity:.75}
+.catgrid button:focus-visible,.catgrid button:hover{outline:3px solid var(--hot);outline-offset:2px}
 .rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:8px}
 .row{display:flex;align-items:center;background:var(--panel);border-radius:11px;min-width:0}
 .row .go{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:9px 11px;border-radius:11px}
@@ -690,8 +694,15 @@ const S={
   const wait=note("טוען…");main.append(wait);
   const cats=list(await api(K.cats));if(!ok())return;wait.remove();
   if(!cats.length){main.append(note("השרת לא מציע תוכן כאן."));return}
-  v.cat??=String(cats[0].category_id);
+  if(!v.cat){
+   /* the category tiles, like the TV's own list: tap one to open it */
+   const grid=el("div","catgrid");
+   for(const c of cats){const b=el("button","",`<i>${esc(String(c.category_id))}</i>${esc(c.category_name)}`);b.dir="auto";b.onclick=()=>{v.cat=String(c.category_id);render()};grid.append(b)}
+   main.append(grid);
+   return;
+  }
   const bar=el("div","cats"),box=el("div","");main.append(bar,box);
+  const back=el("button","","כל הקטגוריות");back.onclick=()=>{v.cat=null;render()};bar.append(back);
   let turn=0;
   const load=async()=>{
    const my=++turn;for(const b of bar.children)b.classList.toggle("on",b.dataset.id==v.cat);
