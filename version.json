@@ -1,10 +1,10 @@
 {
- "version": 85,
- "notes": "סימון נצפה מ-Watchlist: קריאת הקובץ המלא והצגה מיידית",
+ "version": 86,
+ "notes": "Watchlist: סימוני נצפה לפרקים ולסרטים לפי מזהה IMDb",
  "android": {
   "code": {
-   "file": "r/85/index.html",
-   "sha256": "8b0efe35f786daeb9498cce361d40278d6d2d26b94b1d53f2acf85931d78cfce"
+   "file": "r/86/index.html",
+   "sha256": "c59047766ef9f0618e76e8de59b3adfdd823d99287f654ae018cbf30bc5de6ac"
   },
   "app": {
    "version": 6,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/85/pc.json",
-   "sha256": "b0541cbd86c4b4177b82be2f1093a48c0e5485eb6d6094f44e91ea06bd5f2814"
+   "file": "r/86/pc.json",
+   "sha256": "a48fde29a9a0556758833a8b4540622760aa080388ba795c4b1e936448764a7b"
   }
  }
 }
