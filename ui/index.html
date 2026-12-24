@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="11">
+<meta name="ui-version" content="12">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -229,13 +229,13 @@ function play(items,index,restart){
 }
 window.onPlayed=json=>{
  const r=JSON.parse(json);
- for(const[k,p]of Object.entries(r.positions))if(playing[k]&&(p.pos>15000||hist[k])){hist[k]={item:playing[k],pos:p.pos,dur:p.dur,at:Date.now()+(k==r.last?1:0)};report(playing[k],p.pos,p.dur)}
+ for(const[k,p]of Object.entries(r.positions))if(playing[k]&&(p.pos>15000||hist[k])){hist[k]={item:playing[k],pos:p.pos,dur:p.dur,at:Date.now()+(k==r.last?1:0)};report(playing[k],p.pos,p.dur);scheduleState()}
  const old=Object.entries(hist).sort((a,b)=>b[1].at-a[1].at);
  hist=Object.fromEntries(old.slice(0,400));
  store.set("hist",hist);
  const top=stack.at(-1);if(["home","mine","film","show"].includes(top?.name))render(true);
 };
-function toggleFav(i){if(fav[i.key])delete fav[i.key];else fav[i.key]=i;store.set("fav",fav);return!!fav[i.key]}
+function toggleFav(i){if(fav[i.key])delete fav[i.key];else fav[i.key]=i;store.set("fav",fav);scheduleState();return!!fav[i.key]}
 let toastT;function toast(t){const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
 
 /* ---------- pieces ---------- */
@@ -330,6 +330,32 @@ async function flush(){
  }catch(e){track.error=trackError(e)}
  store.set("track",track);sending=false;
 }
+/* progress and favorites go to a second file in the same gist, so every device that uses this key shows the same things */
+const STATE_FILE="player-state.json";let stateT;
+function scheduleState(){if(!track)return;clearTimeout(stateT);stateT=setTimeout(pushState,2500)}
+async function pushState(){
+ if(!track)return;
+ try{
+  const keep=Object.fromEntries(Object.entries(hist).sort((a,b)=>(b[1].at||0)-(a[1].at||0)).slice(0,300));
+  await gh(track.token,"/gists/"+track.id,{files:{[STATE_FILE]:{content:JSON.stringify({v:1,hist:keep,fav})}}});
+  track.error="";
+ }catch(e){track.error=trackError(e)}
+ store.set("track",track);
+}
+async function pullState(){
+ if(!track)return;
+ try{
+  const g=await gh(track.token,"/gists/"+track.id),file=g.files?.[STATE_FILE];
+  if(!file)return pushState();
+  let text=file.content||"";if(file.truncated)text=await(await fetch(file.raw_url)).text();
+  const remote=JSON.parse(text);let changed=false;
+  for(const[k,h]of Object.entries(remote.hist||{}))if(!hist[k]||(h.at||0)>(hist[k].at||0)){hist[k]=h;changed=true}
+  for(const[k,i]of Object.entries(remote.fav||{}))if(!fav[k]){fav[k]=i;changed=true}
+  if(changed){store.set("hist",hist);store.set("fav",fav);render()}
+  track.error="";
+ }catch(e){track.error=trackError(e)}
+ store.set("track",track);
+}
 /* a film or episode counts from two minutes in; it is "done" near the end */
 async function report(item,pos,dur){
  if(!track||item.kind=="live"||!dur||(pos<120000&&pos/dur<.9))return;
@@ -354,12 +380,12 @@ function trackSection(){
    const f=box.querySelector("form"),err=f.querySelector(".err");
    f.onsubmit=async e=>{
     e.preventDefault();const token=f.querySelector("input").value.trim();if(!token)return;err.hidden=true;
-    try{track={token,id:await findGist(token)};store.set("track",track);toast("מחובר. מעכשיו מה שתצפה יעבור למעקב");draw()}
+    try{track={token,id:await findGist(token)};store.set("track",track);toast("מחובר. מעכשיו מה שתצפה יעבור למעקב");pullState();draw()}
     catch(x){err.textContent=trackError(x);err.hidden=false}
    };
   }else{
    const n=Object.keys(outbox).length;
-   box.innerHTML=`<h2>חיבור לאפליקציית המעקב</h2><p style="color:var(--dim)">${esc(track.error||"מחובר. סרטים ופרקים שתצפה בהם יסומנו ב‑Watchlist.")}${n?` ממתינים לשליחה: ${n}`:""}</p><div class="acts"><button class="btn quiet" data-k="untrack">נתק מהמעקב</button></div>`;
+   box.innerHTML=`<h2>חיבור לאפליקציית המעקב</h2><p style="color:var(--dim)">${esc(track.error||"מחובר. סרטים ופרקים שתצפה בהם יסומנו ב‑Watchlist, וההתקדמות והמועדפים מסתנכרנים בין כל המכשירים שמחוברים לאותו מפתח.")}${n?` ממתינים לשליחה: ${n}`:""}</p><div class="acts"><button class="btn quiet" data-k="untrack">נתק מהמעקב</button></div>`;
    box.querySelector("button").onclick=()=>{track=null;outbox={};localStorage.removeItem("track");localStorage.removeItem("outbox");draw()};
   }
  };
@@ -768,7 +794,7 @@ addEventListener("keydown",e=>{
 /* mouse: the wheel moves the category line sideways */
 main.addEventListener("wheel",e=>{const c=e.target.closest?.(".cats");if(!c||e.deltaX||c.scrollWidth<=c.clientWidth)return;e.preventDefault();c.scrollLeft-=e.deltaY},{passive:false});
 if(acc)home("home");else{stack=[{name:"login"}];render()}
-if(acc)flush();
+if(acc){flush();pullState()}
 if(about){window.Native.ready();checkUpdate().catch(()=>{})}
 </script>
 </body>

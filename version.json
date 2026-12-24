@@ -1,10 +1,10 @@
 {
- "version": 11,
- "notes": "המפתח השמור מוצג בשדה",
+ "version": 12,
+ "notes": "סנכרון התקדמות ומועדפים בין מכשירים",
  "android": {
   "code": {
-   "file": "r/11/index.html",
-   "sha256": "2c0e4f79f98c4d60807ceaf2b4c6d2c7410bfa3c8462a6009d46a9030b2be059"
+   "file": "r/12/index.html",
+   "sha256": "6f5ae644331b811c32c9ed6cc8a80f5364ecf6d9811a9af7d35c53c86b480f8a"
   },
   "app": {
    "version": 3,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/11/pc.json",
-   "sha256": "39325aa81f3499800f407825413d207bfe829005969ae4329ccd2cc6149042d7"
+   "file": "r/12/pc.json",
+   "sha256": "f581dcd5c6f2423e79fd0c154e721d2966030de47f2989afbe3289ba49eaaefa"
   }
  }
 }
