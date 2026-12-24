@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="57">
+<meta name="ui-version" content="58">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -341,10 +341,13 @@ async function epg(id){
  guides[id]={at:Date.now(),l};return l;
 }
 /* long lists are added in portions while scrolling */
+/* on a TV (no pointer) the lists come in smaller steps, so the picture requests do not hold up the list itself */
+const TV_SCREEN=matchMedia("(pointer:none)").matches;
 function fill(box,items,make){
  let n=0;const end=document.createElement("div");box.after(end);
- const more=()=>{box.append(...items.slice(n,n+60).map(make));n+=60;if(n>=items.length)o.disconnect()};
- const o=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting))more()},{root:main,rootMargin:"900px"});
+ const step=TV_SCREEN?24:60;
+ const more=()=>{box.append(...items.slice(n,n+step).map(make));n+=step;if(n>=items.length)o.disconnect()};
+ const o=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting))more()},{root:main,rootMargin:TV_SCREEN?"300px":"900px"});
  more();if(n<items.length)o.observe(end);
 }
 function show(kind,items,box){

@@ -1,10 +1,10 @@
 {
- "version": 57,
- "notes": "פתיחת קטגוריה שכבר נפתחה מופיעה מיד מהמכשיר",
+ "version": 58,
+ "notes": "בטלוויזיה הרשימות נטענות בצעדים קטנים יותר, כדי שהתמונות לא יעכבו את הרשימה",
  "android": {
   "code": {
-   "file": "r/57/index.html",
-   "sha256": "5eca780ffd24ad110d8bfd804314eeef7f778bad9b7164e64cb8ad0788337f84"
+   "file": "r/58/index.html",
+   "sha256": "99f64a068baadf7fabc5396e2bf9e44ab122bee75a59ffc42468d414f528c120"
   },
   "app": {
    "version": 5,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/57/pc.json",
-   "sha256": "df570bc8c5d4eb9d8617b9241ed649fd0a200e79a30b935d66c5f4e7ddcb4881"
+   "file": "r/58/pc.json",
+   "sha256": "a81d606b52ec5f41170a16662b73334152271839e6ea2213a3baee77e328f473"
   }
  }
 }
