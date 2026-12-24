@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="34">
+<meta name="ui-version" content="35">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -782,6 +782,10 @@ const S={
   catch(e){if(ok())box.append(note(e.message,()=>render()));return}
   if(!ok())return;
   const src={vod:{cats:list(vc),items:list(vi),date:"added"},series:{cats:list(sc),items:list(si),date:"last_modified"}};
+  /* titles the user asked to keep off the home screen */
+  const HIDE_HOME=["קצת סוכר"];
+  const hiddenHome=x=>HIDE_HOME.some(w=>String(x.name||"").includes(w));
+  src.vod.items=src.vod.items.filter(x=>!hiddenHome(x));src.series.items=src.series.items.filter(x=>!hiddenHome(x));
   /* the hero: a newest film or series that is drama, comedy, action and the like (no music, Israeli or TV shows), changes on each visit */
   const skip=/מוזיק|שיר|הופע|קונצרט|ישראל|ישראלי|טלוויז|תוכני|כאן|ריאליטי|חדשות|ילדים|music|concert|israel|reality|news|kids|talk|live/i;
   const catOk=(cats,x)=>{const c=cats.find(c=>String(c.category_id)==String(x.category_id));return!skip.test(c?.category_name||"")&&!skip.test(x.name||"")};

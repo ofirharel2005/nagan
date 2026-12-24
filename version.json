@@ -1,10 +1,10 @@
 {
- "version": 34,
- "notes": "מהירות טובה יותר בטלוויזיה: תמונות נטענות כשרואים אותן, בלי טריילר בשלט",
+ "version": 35,
+ "notes": "הסרה מדף הבית",
  "android": {
   "code": {
-   "file": "r/34/index.html",
-   "sha256": "b911ca817dd9e994fd2cc6c21f61946a4e35f126f090d3aa486801f4d7304ad1"
+   "file": "r/35/index.html",
+   "sha256": "7537eac365502b6678aeac8641b58674acc75774085a125ff97ab022010a26c1"
   },
   "app": {
    "version": 3,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/34/pc.json",
-   "sha256": "61fb03e9a32f5332ea7af8ee1570e828a5a3674a649b40c10982d18df7dfbf09"
+   "file": "r/35/pc.json",
+   "sha256": "1490f0a816fa6e7d5e1bb73ff20eca6610ea47a1688aeebaae4d3517ef668cef"
   }
  }
 }
