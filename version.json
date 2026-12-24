@@ -1,10 +1,10 @@
 {
- "version": 59,
- "notes": "חיפוש: הקטלוג נשמר במכשיר ב‑IndexedDB ומתעדכן פעם ביום",
+ "version": 60,
+ "notes": "סנכרון: ניסיון חוזר אוטומטי כשנכשל, והודעה נכונה יותר",
  "android": {
   "code": {
-   "file": "r/59/index.html",
-   "sha256": "454f8ef80645da842414152ae63207b9e386caf112520b2c43f5e178ba5c01fe"
+   "file": "r/60/index.html",
+   "sha256": "66c689cb6124b7289e6d90213113de2e1fd033004e36b8feabd71a35513f2676"
   },
   "app": {
    "version": 5,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/59/pc.json",
-   "sha256": "a42bd6bdf2ac211d9da386c67e7890d60ab0afbdcbcf9ddd64d17426fd58a0cb"
+   "file": "r/60/pc.json",
+   "sha256": "200b478c12d83053d4ef6433c2611144073e923de45525f8941f1c2ac27ea848"
   }
  }
 }

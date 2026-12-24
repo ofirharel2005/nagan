@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="59">
+<meta name="ui-version" content="60">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -397,7 +397,7 @@ async function findGist(token){
  if(!g)throw new NoSync();
  return g.id;
 }
-const trackError=e=>e instanceof NoSync?"קודם צריך להפעיל סנכרון בהגדרות של Watchlist":[401,403,404].includes(e.status)?"המפתח לא תקין או שחסרה לו הרשאה":"אין חיבור. ננסה שוב בהמשך";
+const trackError=e=>e instanceof NoSync?"קודם צריך להפעיל סנכרון בהגדרות של Watchlist":e.status==401?"המפתח לא תקין. צריך להדביק מפתח חדש":"אין חיבור כרגע. ננסה שוב בהמשך";
 async function flush(){
  if(!track||sending||!Object.keys(outbox).length)return;
  sending=true;
@@ -1035,6 +1035,9 @@ const resume=store.get("resume",null);localStorage.removeItem("resume");
 if(acc&&resume&&Date.now()-resume.at<6e5&&Array.isArray(resume.stack)&&resume.stack.length){stack=resume.stack;render();setTimeout(()=>main.scrollTop=resume.scroll||0,400)}
 else if(acc)home("home");else{stack=[{name:"login"}];render()}
 if(acc){flush();pullState().then(()=>{if(track)pushState()})}
+/* a failed sync is tried again by itself, every minute for what is waiting and every three minutes for the rest */
+setInterval(()=>{if(track&&Object.keys(outbox).length)flush()},60000);
+setInterval(()=>{if(track)pullState()},180000);
 /* on the phone and the TV, a newer interface is installed by itself when the app opens; a new APK still needs the user */
 async function autoUpdate(){
  const p=latest[about.platform],full=p.app&&p.app.version>about.app;
