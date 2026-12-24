@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="20">
+<meta name="ui-version" content="21">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -93,7 +93,14 @@ input::placeholder{color:#7f9796}
 .trailer{position:absolute;inset:0;overflow:hidden;container-type:size;pointer-events:none;background:#000}
 .trailer iframe{position:absolute;left:50%;top:50%;width:100%;height:100%;transform:translate(-50%,-50%);border:0}
 @supports(width:1cqw){.trailer iframe{width:max(100cqw,177.78cqh);height:max(100cqh,56.25cqw)}}
-.trailer .sound{position:absolute;top:14px;inset-inline-end:14px;pointer-events:auto;background:rgba(14,23,25,.6);color:var(--text,#eef3f1);border:2px solid rgba(238,243,241,.55);border-radius:20px;padding:6px 14px;font-size:14px}
+.trailer .sound{position:absolute;top:14px;inset-inline-start:14px;pointer-events:auto;width:40px;height:40px;border-radius:50%;padding:0;display:grid;place-items:center;background:rgba(22,22,22,.6);border:1px solid rgba(255,255,255,.5);color:#fff}
+.trailer .sound svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hmeta{margin:8px 0 14px;color:#e5e5e5;font-size:15px;font-weight:500;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.home>.hero .info{padding-bottom:34px}
+.home>.hero .info p{display:none}
+.home>.hero .btn{font-size:17px;padding:8px 26px;border-radius:4px}
+.home>.hero .btn.white{background:#fff;color:#000}
+.home>.hero .btn.quiet{background:rgba(109,109,110,.7);color:#fff}
 .shade{position:absolute;inset:0;background:linear-gradient(to top,var(--bg) 2%,rgba(14,23,25,.82) 32%,rgba(14,23,25,0) 75%)}
 .info{position:relative;padding:0 16px 4px;max-width:620px}
 .info h1{font-size:30px;text-align:right}
@@ -458,7 +465,7 @@ async function trailerFor(hero,i,d){
 function mountTrailer(hero,yt,muted){
  let f=hero.querySelector(".trailer");
  if(!f){f=el("div","trailer");hero.querySelector(".shade").before(f)}
- f.innerHTML=`<iframe allow="autoplay; encrypted-media" title="טריילר" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(yt)}?autoplay=1&mute=${muted?1:0}&controls=0&loop=1&playlist=${encodeURIComponent(yt)}&modestbranding=1&rel=0&playsinline=1"></iframe><button class="sound" type="button">${muted?"הפעל קול":"השתק"}</button>`;
+ f.innerHTML=`<iframe allow="autoplay; encrypted-media" title="טריילר" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(yt)}?autoplay=1&mute=${muted?1:0}&controls=0&loop=1&playlist=${encodeURIComponent(yt)}&modestbranding=1&rel=0&playsinline=1"></iframe><button class="sound" type="button" aria-label="${muted?"הפעל קול":"השתק"}"><svg viewBox="0 0 24 24" aria-hidden="true">${muted?'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9l5 6M21 9l-5 6"/>':'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>'}</svg></button>`;
  f.querySelector(".sound").onclick=()=>mountTrailer(hero,yt,!muted);
 }
 
@@ -731,9 +738,10 @@ const S={
    const draw=(d={})=>{
     const back=[].concat(d.backdrop_path||[])[0]||"",h=hist[i.key],at=document.activeElement?.dataset?.k;
     hero.className="hero"+(back?"":" soft");
+    const meta=[d.genre,String(d.releasedate||d.release_date||d.year||"").slice(0,4),+d.rating?"דירוג "+d.rating:""].filter(Boolean).join(" • ");
     hero.innerHTML=`${pic(back||i.img).replace("<img",'<img class="back"')}<div class="shade"></div><div class="info"><h1 dir="auto">${esc(i.name)}</h1>
-    <small dir="auto">${esc([d.genre,+d.rating?"דירוג "+d.rating:""].filter(Boolean).join(" · "))}</small><p dir="auto">${esc(d.plot||d.description||"")}</p>
-    <div class="acts"><button class="btn" data-k="hero-play">${svg("play")}${h&&!done(h)?"המשך צפייה":"נגן"}</button><button class="btn quiet" data-k="hero-info">פרטים נוספים</button></div></div>`;
+    <p class="hmeta" dir="auto">${esc(meta)}</p>
+    <div class="acts"><button class="btn white" data-k="hero-play">${svg("play")}${h&&!done(h)?"המשך צפייה":"הפעל"}</button><button class="btn quiet" data-k="hero-info">מידע נוסף</button></div></div>`;
     hero.querySelector("[data-k=hero-play]").onclick=()=>play([i],0);
     hero.querySelector("[data-k=hero-info]").onclick=()=>openItem(i);
     if(at?.startsWith("hero"))hero.querySelector(`[data-k="${at}"]`).focus({preventScroll:true});

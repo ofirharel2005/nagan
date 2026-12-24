@@ -1,10 +1,10 @@
 {
- "version": 20,
- "notes": "סרגל עליון בסגנון נטפליקס",
+ "version": 21,
+ "notes": "דף בית בסגנון ההירו המלא עם טריילר",
  "android": {
   "code": {
-   "file": "r/20/index.html",
-   "sha256": "56c242b14372f7882faf1e17d92c3302fe35b976d28bf8edd7b02d55e0d34410"
+   "file": "r/21/index.html",
+   "sha256": "41dc6e46369221fc6bee7c3838fc69df823a8ae40b591f1ad371e83b4463fee6"
   },
   "app": {
    "version": 3,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/20/pc.json",
-   "sha256": "b3180bf5e1a308dadd935ed9fe6663106c0fceb4890d7bad5fab72e778f38962"
+   "file": "r/21/pc.json",
+   "sha256": "256e92709c584f7b7dab6c3da63c2fd3be4237f8a4cc9e18218345c325ef2ecb"
   }
  }
 }
