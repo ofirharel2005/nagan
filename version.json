@@ -1,10 +1,10 @@
 {
- "version": 71,
- "notes": "סנכרון: ההודעה מציגה את קוד השגיאה של GitHub, ומודיעה אם הגיסט לא נמצא",
+ "version": 72,
+ "notes": "המשך צפייה: אפשר להסיר פריט מהשורה מעמוד הסדרה או הסרט",
  "android": {
   "code": {
-   "file": "r/71/index.html",
-   "sha256": "31be8a213fb59d0f44f6385e4c309cc87b22bf24e3d2a158fe46585ad5b9e25a"
+   "file": "r/72/index.html",
+   "sha256": "a9bad6d1882ea879bb3b1deba84273a5af77e87768dcd8770e285b72ca48f331"
   },
   "app": {
    "version": 5,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/71/pc.json",
-   "sha256": "6ac1e5eff8807251ebe2423de74ec52514f5e32d6afd622be2a4f0bfa4297a6f"
+   "file": "r/72/pc.json",
+   "sha256": "4627540fe780aa4d2ef8032356aefeeffd4a27188c58613f920f8c0d37665b22"
   }
  }
 }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="71">
+<meta name="ui-version" content="72">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -734,10 +734,14 @@ function continuing(){
  const shows=new Set();
  /* what was watched before this moment is hidden from the row (the history itself stays) */
  const CONT_CLEARED_AT=Date.parse("2026-12-24T16:46:00Z");
+ const gone=store.get("contGone",{});
  return Object.values(hist).sort((a,b)=>b.at-a.at).filter(h=>{
   if(h.at<=CONT_CLEARED_AT)return false;
+  /* a title removed by the user from the row stays out of it until it is watched again */
+  const pk=h.item.kind=="ep"?h.item.parent.key:h.item.key;if(gone[pk]&&gone[pk]>=h.at)return false;
   if(h.item.kind=="ep"){const p=h.item.parent.key;if(shows.has(p))return false;shows.add(p);return true}return!done(h)}).slice(0,12);
 }
+function hideCont(key){const g=store.get("contGone",{});g[key]=Date.now();store.set("contGone",g);toast("הוסר מהמשך צפייה")}
 /* providers write "Show - S01E02 - Title": keep the title */
 function episodeName(t,n){
  const s=String(t||"").replace(/^.*?\bS\d{1,2}\s*[.\- ]?\s*E\d{1,4}\b\s*[-–:|.]*\s*/i,"").trim();
@@ -861,7 +865,7 @@ const S={
     <button class="round back-btn" aria-label="חזרה">${svg("back")}</button>
     <div class="info"><h1 dir="auto">${esc(i.name)}</h1>
     ${going?`<div class="seen"><div class="bar"><i style="width:${share(h)*100}%"></i></div><span>${Math.round(h.pos/6e4)} מתוך ${Math.round(h.dur/6e4)} דקות</span></div>`:""}
-    <div class="acts"><button class="btn white" data-k="go">${svg("play")}${going?"המשך":"נגן"}</button>${going?'<button class="btn quiet" data-k="re">מההתחלה</button>':""}<button class="round" data-k="fav"></button></div></div></div>
+    <div class="acts"><button class="btn white" data-k="go">${svg("play")}${going?"המשך":"נגן"}</button>${going?'<button class="btn quiet" data-k="re">מההתחלה</button><button class="btn quiet" data-k="rmc">הסר מהמשך צפייה</button>':""}<button class="round" data-k="fav"></button></div></div></div>
     <div class="about"><div><p class="meta">${esc(meta)}</p><p class="story" dir="auto">${esc(d.plot||d.description||"")}</p></div>
     <dl>${[["בהשתתפות",d.cast||d.actors],["ז'אנרים",heGenres(d.genre)],["בימוי",d.director]].filter(r=>r[1]).map(r=>`<div><dt>${r[0]}: </dt><dd><bdi>${esc(r[1])}</bdi></dd></div>`).join("")}</dl></div>`;
    page.querySelector(".back-btn").onclick=()=>goBack();
@@ -869,6 +873,7 @@ const S={
    descriptionFor(src,d.tmdb_id||d.tmdb,"movie").then(t=>{if(t&&ok()&&story.isConnected)story.textContent=t}).catch(()=>{});
    page.querySelector("[data-k=go]").onclick=()=>play([i],0);
    const re=page.querySelector("[data-k=re]");if(re)re.onclick=()=>play([i],0,true);
+   const rmc=page.querySelector("[data-k=rmc]");if(rmc)rmc.onclick=()=>{hideCont(i.key);rmc.remove()};
    const f=page.querySelector("[data-k=fav]"),lab=()=>{const on=!!fav[i.key];f.innerHTML=on?"✓":"+";f.setAttribute("aria-label",on?"הסר מהמועדפים":"הוסף למועדפים");f.setAttribute("aria-pressed",on)};
    lab();f.onclick=()=>{toggleFav(i);lab();toast(fav[i.key]?"נוסף למועדפים":"הוסר מהמועדפים")};
    if(at)page.querySelector(`[data-k="${at}"]`)?.focus({preventScroll:true});
@@ -904,10 +909,11 @@ const S={
    <p class="hmeta" dir="auto">${esc([order.length==1?"עונה אחת":order.length+" עונות",year,heGenres(d.genre),+d.rating?"דירוג "+d.rating:""].filter(Boolean).join(" • "))}</p>
    <p class="hdesc" dir="auto">${esc(d.plot||"")}</p>
    ${going?`<div class="seen"><div class="bar"><i style="width:${share(h)*100}%"></i></div><span>${Math.round(h.pos/6e4)} מתוך ${Math.round(h.dur/6e4)} דקות</span></div>`:""}
-   <div class="acts"><button class="btn white" data-k="go">${svg("play")}${last?"המשך":"נגן"} S${esc(cur.s)} E${esc(cur.n)}</button><button class="round" data-k="fav"></button></div></div></div>
+   <div class="acts"><button class="btn white" data-k="go">${svg("play")}${last?"המשך":"נגן"} S${esc(cur.s)} E${esc(cur.n)}</button>${last?'<button class="btn quiet" data-k="rmc">הסר מהמשך צפייה</button>':""}<button class="round" data-k="fav"></button></div></div></div>
    <div class="stabs" role="tablist">${order.map(s=>`<button class="stab" data-s="${esc(s)}">עונה ${esc(s)}</button>`).join("")}</div>
    <div class="erail"></div>`);
   title.remove();main.append(page);
+  const rmc=page.querySelector("[data-k=rmc]");if(rmc)rmc.onclick=()=>{hideCont(i.key);rmc.remove()};
   descriptionFor(d.plot||"",d.tmdb_id||d.tmdb,"series").then(t=>{if(t&&ok()&&page.isConnected)page.querySelector(".hdesc").textContent=t}).catch(()=>{});
   page.querySelector(".back-btn").onclick=()=>goBack();
   page.querySelector("[data-k=go]").onclick=()=>play(all,next);
