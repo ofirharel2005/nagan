@@ -1,21 +1,21 @@
 {
- "version": 53,
- "notes": "עדכון אוטומטי של הממשק כשהאפליקציה נפתחת בטלפון ובטלוויזיה",
+ "version": 54,
+ "notes": "תיקון לטלוויזיה: התקנה מחדש עם העדכונים האחרונים, והתקנה אוטומטית של הממשק",
  "android": {
   "code": {
-   "file": "r/53/index.html",
-   "sha256": "5fd3f5dc6cc264dece6a80f3ff28071b6e89b6f019f69002341f1cb1646cbfa0"
+   "file": "r/54/index.html",
+   "sha256": "14d7c99a64f92f2ed6a740e73f4ba71c3a200a5ee10cb3b5bf54a4f45e082aef"
   },
   "app": {
-   "version": 4,
-   "file": "r/38/HanaganSheli.apk",
-   "sha256": "52639db5299eb16fd46eaae5acd5e48ef5222d35a12068f6c465cb0b9eef36b2"
+   "version": 5,
+   "file": "r/54/HanaganSheli.apk",
+   "sha256": "10536d174655b553166d7e22682ff21c831a07ad1be0b6f52fd88d42433e23e8"
   }
  },
  "windows": {
   "code": {
-   "file": "r/53/pc.json",
-   "sha256": "4f1c3ac22e3a56a254eb94829a913918b973a9bad3bceef0e46bc452855c5c88"
+   "file": "r/54/pc.json",
+   "sha256": "85a67fa6f7a6b9c796c2ca5742bd07483c52a121ff3de27c0b36033dff8def05"
   }
  }
 }
