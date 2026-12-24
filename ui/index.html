@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="13">
+<meta name="ui-version" content="14">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -385,8 +385,15 @@ function trackSection(){
    };
   }else{
    const n=Object.keys(outbox).length;
-   box.innerHTML=`<h2>חיבור לאפליקציית המעקב</h2><p style="color:var(--dim)">${esc(track.error||"מחובר. סרטים ופרקים שתצפה בהם יסומנו ב‑Watchlist, וההתקדמות והמועדפים מסתנכרנים בין כל המכשירים שמחוברים לאותו מפתח.")}${n?` ממתינים לשליחה: ${n}`:""}</p><div class="acts"><button class="btn quiet" data-k="untrack">נתק מהמעקב</button></div>`;
-   box.querySelector("button").onclick=()=>{track=null;outbox={};localStorage.removeItem("track");localStorage.removeItem("outbox");draw()};
+   box.innerHTML=`<h2>חיבור לאפליקציית המעקב</h2><p style="color:var(--dim)">${esc(track.error||"מחובר. סרטים ופרקים שתצפה בהם יסומנו ב‑Watchlist, וההתקדמות והמועדפים מסתנכרנים בין כל המכשירים שמחוברים לאותו מפתח.")}${n?` ממתינים לשליחה: ${n}`:""}</p>
+   <form><input type="text" dir="ltr" autocomplete="off" spellcheck="false" aria-label="מפתח סנכרון" value="${esc(track.token)}" placeholder="ghp_…"><p class="err" role="alert" hidden></p><div class="acts"><button class="btn">שמור</button><button type="button" class="btn quiet" data-k="untrack">נתק מהמעקב</button></div></form>`;
+   const f=box.querySelector("form"),err=f.querySelector(".err");
+   f.onsubmit=async e=>{
+    e.preventDefault();const token=f.querySelector("input").value.trim();if(!token)return;err.hidden=true;
+    try{track={token,id:await findGist(token)};store.set("track",track);toast("נשמר. הסנכרון פעיל");pullState();draw()}
+    catch(x){err.textContent=trackError(x);err.hidden=false}
+   };
+   f.querySelector('[data-k=untrack]').onclick=()=>{track=null;outbox={};localStorage.removeItem("track");localStorage.removeItem("outbox");draw()};
   }
  };
  draw();return box;

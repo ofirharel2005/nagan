@@ -1,10 +1,10 @@
 {
- "version": 13,
- "notes": "שמירת המסך אחרי עדכון",
+ "version": 14,
+ "notes": "מפתח הסנכרון השמור מוצג בשדה",
  "android": {
   "code": {
-   "file": "r/13/index.html",
-   "sha256": "65cfd6031aec31aaa1c1efe3be2032cfcb265f1abcc1cad761b3cf0ad5833140"
+   "file": "r/14/index.html",
+   "sha256": "7d9658343377e876bf13519c5586cc8a2b99dbc5a7ec8f0fd98fbf45843a7117"
   },
   "app": {
    "version": 3,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/13/pc.json",
-   "sha256": "97ad8815f273216e48c0d38e1845b513bd6de924b5422583c257a412169a74e2"
+   "file": "r/14/pc.json",
+   "sha256": "53b4cdf77b2d1f74d1dc95d368cc476f382197f4df16278591f626a92c35d9f8"
   }
  }
 }
