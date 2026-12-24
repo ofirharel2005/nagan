@@ -1,10 +1,10 @@
 {
- "version": 91,
- "notes": "המשך צפייה: לחיצה נכנסת לדף הפרק",
+ "version": 92,
+ "notes": "בית: תמונות קטנות יותר בטלפון בשורת המשך צפייה",
  "android": {
   "code": {
-   "file": "r/91/index.html",
-   "sha256": "cc55b050030f956d0e9c1994e5e7b5d9b3047a04c4e35f08c4332f4496c961fb"
+   "file": "r/92/index.html",
+   "sha256": "3fb0669fd5f6e6e8162a402ef1a235a025bfff606f30357313f5a545d7ec0464"
   },
   "app": {
    "version": 6,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/91/pc.json",
-   "sha256": "02ead10728710e7b0c4c9dc13c503d9fd685cc57762a9437564eba61d21453eb"
+   "file": "r/92/pc.json",
+   "sha256": "481f83051a646a97e66e1bdaa910c468a5dcd61163c7e1f5a34a2c5c305f8f23"
   }
  }
 }
