@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="43">
+<meta name="ui-version" content="44">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -788,6 +788,9 @@ const S={
   const slot=()=>{const d=el("div","");box.append(d);return d};
   const cont=continuing();
   if(cont.length)rail(slot(),"cont","המשך צפייה",cont.map(h=>({...h.item,open:()=>openItem(h.item.parent||h.item)})));
+  /* the home screen shows only "continue watching" */
+  if(!cont.length)box.append(note("אין עדיין מה להמשיך לצפות"));
+  return;
   const f=Object.values(fav),favLive=f.filter(i=>i.kind=="live"),favRest=f.filter(i=>i.kind!="live");
   if(favLive.length)rail(slot(),"live","ערוצים מועדפים",favLive);
   if(favRest.length)rail(slot(),"fav","הרשימה שלי",favRest);

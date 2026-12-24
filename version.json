@@ -1,10 +1,10 @@
 {
- "version": 43,
- "notes": "דף הבית טוען את הקטגוריות אחת אחת כמו מסכי הקטגוריות",
+ "version": 44,
+ "notes": "דף הבית מציג רק המשך צפייה",
  "android": {
   "code": {
-   "file": "r/43/index.html",
-   "sha256": "8efdae4b287c5f7113c7f3120c2a9f6b3c2fa2186f044e734593d6b62dc6d4a7"
+   "file": "r/44/index.html",
+   "sha256": "dd702e8eef67aa9df5ddd20deba70487ee261566f1e04e6aa9fbead34101a3c6"
   },
   "app": {
    "version": 4,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/43/pc.json",
-   "sha256": "8de0dd352e68339837724da1414251aa3c724b189b3b41a90794d07e1f6c1902"
+   "file": "r/44/pc.json",
+   "sha256": "3880e8ea1f43d86511db8e89115b4f71600974a85ed6c77d6fc4f842fda4abde"
   }
  }
 }
