@@ -1,10 +1,10 @@
 {
- "version": 36,
- "notes": "הסרת ההירו הגדול מדף הבית",
+ "version": 37,
+ "notes": "תמונת הסדרה והסרט ממלאת את כל רוחב המסך",
  "android": {
   "code": {
-   "file": "r/36/index.html",
-   "sha256": "e843702b820ea443fcd2751ec540197f7e3939a5e35837f990983ec4073f949f"
+   "file": "r/37/index.html",
+   "sha256": "84658f990b99f317c501bf7782bdfe834cbe04445c215b2e981ab53ee675ba40"
   },
   "app": {
    "version": 3,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/36/pc.json",
-   "sha256": "16d9c7eddb21e6158eb35eac8174030b6c05c2513e5d8b8698bb4fdfad678da4"
+   "file": "r/37/pc.json",
+   "sha256": "1fca512568e9bb1322755fd641ad6e9d5b03d0e7204ae4556a724543cb95319d"
   }
  }
 }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="36">
+<meta name="ui-version" content="37">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -138,6 +138,8 @@ input::placeholder{color:#7f9796}
 @media(hover:hover) and (pointer:fine){.nudge{display:grid}}
 .sp{margin:-18px -16px 0}
 .sp .hero{height:min(72vh,560px);min-height:330px}
+/* series and film page: the picture fills the whole width, no black sides */
+.sp .hero .back{object-fit:cover;object-position:center 30%;background:var(--panel)}
 /* home screen: wide cards and a large framed hero, like a streaming home */
 .home>.hero{margin:10px 12px 0;border-radius:14px;height:min(64vh,500px);min-height:300px}
 .home>.hero .info h1{font-size:clamp(26px,4.6vw,44px)}
