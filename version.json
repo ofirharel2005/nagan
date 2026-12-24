@@ -1,21 +1,21 @@
 {
- "version": 80,
- "notes": "שם חדש SeriesHub והלוגו החדש בסרגל העליון",
+ "version": 81,
+ "notes": "אפליקציה חדשה בשם SeriesHub עם הלוגו החדש",
  "android": {
   "code": {
-   "file": "r/80/index.html",
-   "sha256": "3b956c0b20a1973f4c418e470f45335e92e930d739d6d84824b11d51efd02162"
+   "file": "r/81/index.html",
+   "sha256": "6163e1d4be8308882aa6daaa7701a917f4b07a100d08e9f19764a9e210609654"
   },
   "app": {
-   "version": 5,
-   "file": "r/54/HanaganSheli.apk",
-   "sha256": "10536d174655b553166d7e22682ff21c831a07ad1be0b6f52fd88d42433e23e8"
+   "version": 6,
+   "file": "r/81/HanaganSheli.apk",
+   "sha256": "ec3dddda3e0efbc5f6df98c4a5f659481c2506894025ac79ea44ca1b8f98c9be"
   }
  },
  "windows": {
   "code": {
-   "file": "r/80/pc.json",
-   "sha256": "655ce00986979d1ebdd41c3fc0f26dbf746883fdd9c58578dc0b6102d444bee7"
+   "file": "r/81/pc.json",
+   "sha256": "77d2cffc39967535d95b90c1708f583babbb7430edc5fc29e352611fb9ce3732"
   }
  }
 }
