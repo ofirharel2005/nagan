@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="63">
+<meta name="ui-version" content="64">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -1001,6 +1001,9 @@ function leave(){const v=stack.at(-1);if(v){v.at=document.activeElement?.dataset
 function open(name,p){leave();stack.push({name,...p});render()}
 function home(tab){stack=[KIND[tab]?{name:"browse",kind:tab}:{name:tab}];render()}
 window.goBack=()=>{
+ /* inside a category list, back returns to the list of categories, not to the home screen */
+ const top=stack[stack.length-1];
+ if(top?.name=="browse"&&top.cat){top.cat=null;render();return true}
  if(stack.length>1){stack.pop();render();return true}
  if(acc&&stack[0].kind!="home"&&stack[0].name!="home"){home("home");return true}
  return false;
