@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="4">
+<meta name="ui-version" content="5">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -93,6 +93,52 @@ input::placeholder{color:#7f9796}
 .card.tv .poster{aspect-ratio:16/10}
 .card.tv .poster img{object-fit:contain;padding:10px;background:var(--raise)}
 @media(hover:hover) and (pointer:fine){.nudge{display:grid}}
+.sp{margin:-18px -16px 0}
+.sp .hero{height:min(72vh,560px);min-height:330px}
+.sp .info{width:100%;max-width:none;padding-bottom:10px}
+.sp .info h1{max-width:640px}
+.round{width:48px;height:48px;border-radius:50%;border:2px solid rgba(238,243,241,.55);background:rgba(14,23,25,.6);display:grid;place-items:center;text-align:center;font-size:24px;flex:none}
+.back-btn{position:absolute;top:12px;inset-inline-start:12px}
+.btn.white{background:#fff;color:#111;min-width:130px}
+.seen{display:flex;align-items:center;gap:12px;margin-top:12px;color:var(--dim);font-size:14px}
+.seen .bar{flex:1;max-width:320px;margin:0}
+.about{display:grid;gap:16px;padding:10px 16px 0}
+.about h2{margin:12px 0 6px;text-align:right}
+.about p{text-align:right;max-width:70ch}
+.meta,.dim,dl{color:var(--dim)}
+.about .dim{margin-top:12px;font-size:14.5px}
+dl{display:grid;gap:10px;align-content:start;font-size:14.5px}
+dt,dd{display:inline;margin:0}
+dd{color:var(--text)}
+.eptop{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;margin:28px 0 8px}
+.eptop h2{margin:0;font-size:24px}
+select{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 16px;min-height:46px;min-width:130px}
+.eps{padding:0 8px}
+.row.ep{background:none;border-radius:8px;border-bottom:1px solid var(--line)}
+.row.ep.now{background:var(--raise)}
+.row.ep .go{padding:14px 8px;gap:12px;align-items:center;border-radius:8px}
+.num{width:26px;flex:none;text-align:center;font-size:19px;color:var(--dim)}
+.thumb{position:relative;width:122px;aspect-ratio:16/9;flex:none;border-radius:5px;overflow:hidden;background:var(--raise);display:grid;place-items:center}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.thumb svg{position:relative;width:30px;height:30px;padding:6px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff}
+.thumb .bar{position:absolute;bottom:0;inset-inline:0;margin:0;border-radius:0}
+.ep .line{display:flex;gap:10px;justify-content:space-between;align-items:baseline}
+.row.ep b,.row.ep .plot{white-space:normal;text-align:right}
+.row.ep .line b,.row.ep .plot{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;-webkit-line-clamp:2}
+.row.ep .line small{white-space:nowrap;flex:none}
+.plot{margin-top:4px;line-height:1.4}
+@media(min-width:760px){
+ .sp{margin:-24px -28px 0}
+ .sp .info h1{font-size:44px}
+ .about{grid-template-columns:2fr 1fr;gap:48px;padding:12px 28px 0}
+ .eptop{padding:0 28px}
+ .eps{padding:0 20px}
+ .about,.eptop,.eps{max-width:1100px;margin-inline:auto}
+ .sp .info{max-width:1100px;margin-inline:auto}
+ .row.ep .go{gap:20px;padding:20px 12px}
+ .thumb{width:176px}
+ .num{width:40px;font-size:24px}
+}
 @media(min-width:760px){
  .home{margin:-24px -28px 0}
  .home>div{padding:0 28px}
@@ -353,6 +399,11 @@ function continuing(){
  return Object.values(hist).sort((a,b)=>b.at-a.at).filter(h=>{
   if(h.item.kind=="ep"){const p=h.item.parent.key;if(shows.has(p))return false;shows.add(p);return true}return!done(h)}).slice(0,12);
 }
+/* providers write "Show - S01E02 - Title": keep the title */
+function episodeName(t,n){
+ const s=String(t||"").replace(/^.*?\bS\d{1,2}\s*[.\- ]?\s*E\d{1,4}\b\s*[-–:|.]*\s*/i,"").trim();
+ return s||`פרק ${n}`;
+}
 /* one line that scrolls sideways; arrows appear only with a mouse */
 function rail(box,id,title,items,all){
  const top=el("div","railtop",`<h2 dir="auto">${esc(title)}</h2>`),line=el("div","rail");
@@ -424,30 +475,49 @@ const S={
   if(r&&ok()){if(r.movie_data?.container_extension)i.ext=r.movie_data.container_extension;const at=document.activeElement?.dataset?.k;draw(r.info||{});box.querySelector(`[data-k="${at||"go"}"]`)?.focus()}
  },
  async show(v,ok){
-  const i=v.item;main.append(head(i.name));const wait=note("טוען…");main.append(wait);
+  const i=v.item,title=head(i.name),wait=note("טוען…");main.append(title,wait);
   const r=await api("get_series_info",{series_id:i.id});if(!ok())return;wait.remove();
-  const d=r.info||{},seasons={};
+  const d=r.info||{},seasons={},extra={};
   for(const e of list(r.episodes).flat())(seasons[e.season??1]??=[]).push(e);
-  const all=Object.keys(seasons).sort((a,b)=>a-b).flatMap(s=>seasons[s].sort((a,b)=>a.episode_num-b.episode_num).map(e=>{
-   const n=`ע${s} פ${e.episode_num}`;return{key:`ep:${i.id}:${e.id}`,kind:"ep",id:e.id,ext:e.container_extension||"mp4",name:e.title||`פרק ${e.episode_num}`,full:`${i.name} · ${n}`,img:i.img,s,n:e.episode_num,long:e.info?.duration||"",parent:i}}));
+  const order=Object.keys(seasons).sort((a,b)=>a-b);
+  const all=order.flatMap(s=>seasons[s].sort((a,b)=>a.episode_num-b.episode_num).map(e=>{
+   const key=`ep:${i.id}:${e.id}`,x=e.info||{},clean=episodeName(e.title,e.episode_num);
+   const secs=+x.duration_secs||String(x.duration||"").split(":").reduce((t,n)=>t*60+(+n||0),0);
+   extra[key]={title:clean,plot:x.plot||x.overview||"",img:x.movie_image||x.cover_big||"",mins:Math.round(secs/60)};
+   return{key,kind:"ep",id:e.id,ext:e.container_extension||"mp4",name:clean,full:`${i.name} · ע${s} פ${e.episode_num}`,img:i.img,s,n:e.episode_num,parent:i}}));
   if(!all.length){main.append(note("אין עדיין פרקים בסדרה הזאת."));return}
   /* continue: the last episode watched, or the one after it if it was finished */
   const last=all.filter(e=>hist[e.key]).sort((a,b)=>hist[b.key].at-hist[a.key].at)[0];
   let next=last?all.indexOf(last):0;if(last&&done(hist[last.key])&&next+1<all.length)next++;
-  v.s=v.s&&seasons[v.s]?v.s:all[next].s;
-  const top=el("div","detail",`<div class="poster"><span>${esc(i.name)}</span>${pic(i.img)}</div><div><small dir="auto">${esc([d.releaseDate||d.release_date,d.genre].filter(Boolean).join(" · "))}</small>
-  <div class="acts"><button class="btn" data-k="go">${svg("play")}${last?"המשך":"התחל"}: עונה ${esc(all[next].s)}, פרק ${esc(all[next].n)}</button><button class="btn quiet" data-k="fav"></button></div><p class="wide" dir="auto">${esc(d.plot||"")}</p></div>`);
-  top.querySelector("[data-k=go]").onclick=()=>play(all,next);
-  const f=top.querySelector("[data-k=fav]"),lab=()=>f.textContent=fav[i.key]?"הסר מהמועדפים":"הוסף למועדפים";lab();f.onclick=()=>{toggleFav(i);lab()};
-  const bar=el("div","cats"),box=el("div","rows");bar.style.marginTop="22px";main.append(top,bar,box);
+  const cur=all[next],h=hist[cur.key],going=h&&!done(h),x=extra[cur.key];
+  v.s=v.s&&seasons[v.s]?v.s:cur.s;
+  const back=[].concat(d.backdrop_path||[])[0]||"",year=String(d.releaseDate||d.release_date||"").slice(0,4);
+  const page=el("div","sp",`<div class="hero${back?"":" soft"}">${pic(back||i.img).replace("<img",'<img class="back"')}<div class="shade"></div>
+   <button class="round back-btn" aria-label="חזרה">${svg("back")}</button>
+   <div class="info"><h1 dir="auto">${esc(i.name)}</h1>
+   ${going?`<div class="seen"><div class="bar"><i style="width:${share(h)*100}%"></i></div><span>${Math.round(h.pos/6e4)} מתוך ${Math.round(h.dur/6e4)} דקות</span></div>`:""}
+   <div class="acts"><button class="btn white" data-k="go">${svg("play")}${last?"המשך":"נגן"}</button><button class="round" data-k="fav"></button></div></div></div>
+   <div class="about"><div><p class="meta">${esc([year,order.length==1?"עונה אחת":order.length+" עונות",+d.rating?"דירוג "+d.rating:""].filter(Boolean).join(" · "))}</p>
+   <h2 dir="auto">עונה ${esc(cur.s)}, פרק ${esc(cur.n)}: ${esc(x.title)}</h2><p dir="auto">${esc(x.plot||d.plot||"")}</p>
+   ${x.plot&&d.plot?`<p class="dim" dir="auto">${esc(d.plot)}</p>`:""}</div>
+   <dl>${[["בהשתתפות",d.cast],["ז'אנרים",d.genre],["בימוי",d.director]].filter(r=>r[1]).map(r=>`<div><dt>${r[0]}: </dt><dd><bdi>${esc(r[1])}</bdi></dd></div>`).join("")}</dl></div>
+   <div class="eptop"><h2>פרקים</h2><select aria-label="עונה">${order.map(s=>`<option value="${esc(s)}">עונה ${esc(s)}</option>`).join("")}</select></div>
+   <div class="eps"></div>`);
+  title.remove();main.append(page);
+  page.querySelector(".back-btn").onclick=()=>goBack();
+  page.querySelector("[data-k=go]").onclick=()=>play(all,next);
+  const f=page.querySelector("[data-k=fav]"),lab=()=>{const on=!!fav[i.key];f.innerHTML=on?"✓":"+";f.setAttribute("aria-label",on?"הסר מהמועדפים":"הוסף למועדפים");f.setAttribute("aria-pressed",on)};
+  lab();f.onclick=()=>{toggleFav(i);lab();toast(fav[i.key]?"נוסף למועדפים":"הוסר מהמועדפים")};
+  const sel=page.querySelector("select"),box=page.querySelector(".eps");sel.value=v.s;sel.dataset.k="season";
   const draw=()=>{
-   for(const b of bar.children)b.classList.toggle("on",b.dataset.id==v.s);
    box.textContent="";
    box.append(...all.filter(e=>e.s==v.s).map(e=>{
-    const h=hist[e.key],o=el("div","row",`<button class="go" data-k="${esc(e.key)}"><span class="logo">${esc(e.n)}</span><span class="t"><b dir="auto">${esc(e.name)}</b><small>${esc(done(h)?"נצפה":e.long)}</small>${h&&!done(h)?`<div class="bar"><i style="width:${share(h)*100}%"></i></div>`:""}</span></button>`);
+    const h=hist[e.key],x=extra[e.key],o=el("div","row ep"+(e==cur?" now":""),`<button class="go" data-k="${esc(e.key)}"><span class="num">${esc(e.n)}</span>
+     <span class="thumb">${pic(x.img||back||i.img)}${svg("play")}${h?`<div class="bar"><i style="width:${done(h)?100:share(h)*100}%"></i></div>`:""}</span>
+     <span class="t"><span class="line"><b dir="auto">${esc(x.title)}</b><small>${x.mins?x.mins+" דקות":""}</small></span><small class="plot" dir="auto">${esc(x.plot)}</small></span></button>`);
     o.firstChild.onclick=()=>play(all,all.indexOf(e));return o}));
   };
-  for(const s of Object.keys(seasons).sort((a,b)=>a-b)){const b=el("button","","עונה "+esc(s));b.dataset.id=s;b.onclick=()=>{v.s=s;draw()};bar.append(b)}
+  sel.onchange=()=>{v.s=sel.value;draw()};
   draw();
  },
  async guide(v,ok){
@@ -588,7 +658,7 @@ addEventListener("keydown",e=>{
  e.preventDefault();if(!f){focusMain();return}
  let best=null,score=1e9;
  const inBar=a.closest(".cats,nav");
- for(const b of document.querySelectorAll("button,input")){
+ for(const b of document.querySelectorAll("button,input,select")){
   if(b.classList.contains("nudge"))continue;
   if(b==a||b.disabled||!b.offsetParent)continue;
   const r=b.getBoundingClientRect();

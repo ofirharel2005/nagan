@@ -1,10 +1,10 @@
 {
- "version": 4,
- "notes": "חיבור לאפליקציית המעקב",
+ "version": 5,
+ "notes": "מסך סדרה חדש",
  "android": {
   "code": {
-   "file": "r/4/index.html",
-   "sha256": "2c02298efb3def6e3831aaa7e2b4daadedf55fd1242087881e64268a327b5547"
+   "file": "r/5/index.html",
+   "sha256": "be5be416181683397348b0f6c10b7e28d6a821085d6edae18fdffe9f97486927"
   },
   "app": {
    "version": 2,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/4/pc.json",
-   "sha256": "61293e925cc2c3a04aee8a16a4f674883faef6692750bdc2c9699846a4969e6a"
+   "file": "r/5/pc.json",
+   "sha256": "3572e899679914ed0d5aef3348c18ee122442568953dcddeba2d7f85c814be51"
   }
  }
 }
