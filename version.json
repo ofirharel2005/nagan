@@ -1,10 +1,10 @@
 {
- "version": 81,
- "notes": "אפליקציה חדשה בשם SeriesHub עם הלוגו החדש",
+ "version": 82,
+ "notes": "נצפה: סרטים ופרקים שראית מסומנים בתווית נצפה",
  "android": {
   "code": {
-   "file": "r/81/index.html",
-   "sha256": "6163e1d4be8308882aa6daaa7701a917f4b07a100d08e9f19764a9e210609654"
+   "file": "r/82/index.html",
+   "sha256": "2634d878e287f7d40f6d3db6e89e23eacf99106d1bb6a8c7ea0f49ebc6a04005"
   },
   "app": {
    "version": 6,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/81/pc.json",
-   "sha256": "77d2cffc39967535d95b90c1708f583babbb7430edc5fc29e352611fb9ce3732"
+   "file": "r/82/pc.json",
+   "sha256": "3b53fcc08f957793d4564efa153deb33c5cb5abac57606986dd1cc7df3b37b78"
   }
  }
 }
