@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="19">
+<meta name="ui-version" content="20">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -22,6 +22,16 @@ nav::-webkit-scrollbar{display:none}
 nav::before{content:"הנגן שלי";font-weight:800;color:var(--hot);font-size:18px;white-space:nowrap;padding:0 10px 0 6px;margin-inline-end:6px}
 nav button{flex:none;display:flex;flex-direction:row;align-items:center;gap:6px;padding:14px 10px;font-size:14px;white-space:nowrap;color:var(--dim)}
 nav button svg{width:20px;height:20px}
+/* top bar in the streaming style: black, red logo, grey pill for the current page, icons at the end */
+nav{background:#000;border-bottom:0;padding:0 4%;height:68px;gap:2px}
+nav::before{content:"הנגן שלי";color:#e50914;font:900 25px/1 system-ui,Arial,sans-serif;letter-spacing:.5px;padding:0;margin-inline:0 22px}
+nav button{color:#e5e5e5;font-size:15px;font-weight:400;padding:8px 12px;border-radius:4px;background:transparent;gap:6px;transition:color .2s}
+nav button:hover{color:#b3b3b3}
+nav button.on{color:#fff!important;font-weight:500;background:rgba(109,109,110,.7)!important;border-radius:4px}
+nav button.ico{font-size:0;padding:8px 10px;color:#fff}
+nav button.ico svg{width:22px;height:22px;stroke-width:2}
+nav button.on.ico{background:transparent!important}
+nav button.new::before{background:#e50914;width:8px;height:8px;margin-inline-start:0;inset-inline-end:6px;top:4px}
 nav button.new::before{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:var(--hot);margin-inline-start:26px}
 nav button.on{color:var(--hot);font-weight:600}
 nav button:focus-visible{outline-offset:-3px}
@@ -168,7 +178,7 @@ select{font:inherit;color:var(--text);background:var(--panel);border:1px solid v
  .rail .card{flex-basis:142px}
  .rail .card.tv{flex-basis:190px}
  #app{flex-direction:column}
- nav{padding:0 24px;gap:6px}
+ nav{padding:0 4%;gap:4px;height:72px}
  nav button{flex:none;padding:12px 4px;border-radius:10px;font-size:14px}
  nav button.on{background:var(--raise)}
  main{padding:24px 28px 40px}
@@ -805,7 +815,7 @@ async function render(keep){
  waiting=[];main.textContent="";
  nav.hidden=v.name=="login";
  const tab=stack[0].kind||stack[0].name;
- nav.innerHTML=TABS.map(([k,t])=>`<button data-tab="${k}" class="${k==tab?"on":""}"${k==tab?' aria-current="page"':""}>${svg(k)}${t}</button>`).join("");mark();
+ nav.innerHTML=TABS.map(([k,t])=>`<button data-tab="${k}" class="${k==tab?"on":""}${["search","account"].includes(k)?" ico":""}"${k==tab?' aria-current="page"':""}>${svg(k)}${t}</button>`).join("");mark();
  for(const b of nav.children)b.onclick=()=>home(b.dataset.tab);
  try{await S[v.name](v,ok)}catch(e){if(ok()){main.querySelectorAll(".msg").forEach(x=>x.remove());main.append(note(e instanceof Fail?e.message:"משהו השתבש בטעינה.",()=>render()))}}
  if(!ok())return;

@@ -1,10 +1,10 @@
 {
- "version": 19,
- "notes": "ניווט למעלה עם שלט ותיקון חיצים",
+ "version": 20,
+ "notes": "סרגל עליון בסגנון נטפליקס",
  "android": {
   "code": {
-   "file": "r/19/index.html",
-   "sha256": "228d5c77aa9b61d7511188e77856844bb1af95c3811a63e6b44f1cf5d810b6f4"
+   "file": "r/20/index.html",
+   "sha256": "56c242b14372f7882faf1e17d92c3302fe35b976d28bf8edd7b02d55e0d34410"
   },
   "app": {
    "version": 3,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/19/pc.json",
-   "sha256": "3997bbde8ec145e61128ae06619e95e9d2469a27594ae71bde70fea941b5d1de"
+   "file": "r/20/pc.json",
+   "sha256": "b3180bf5e1a308dadd935ed9fe6663106c0fceb4890d7bad5fab72e778f38962"
   }
  }
 }
