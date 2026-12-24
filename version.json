@@ -1,21 +1,21 @@
 {
- "version": 37,
- "notes": "תמונת הסדרה והסרט ממלאת את כל רוחב המסך",
+ "version": 38,
+ "notes": "דילוג על הפתיח בטלפון ובטלוויזיה",
  "android": {
   "code": {
-   "file": "r/37/index.html",
-   "sha256": "84658f990b99f317c501bf7782bdfe834cbe04445c215b2e981ab53ee675ba40"
+   "file": "r/38/index.html",
+   "sha256": "a5874d328a508e40fc51b34c79b6cf7f9330bbbd5f85e8c4bc3151b7248f04c9"
   },
   "app": {
-   "version": 3,
-   "file": "r/7/HanaganSheli.apk",
-   "sha256": "70863d394dce55914b260c941d0294517f7aa8107911f0fe4a88af64b6a663c1"
+   "version": 4,
+   "file": "r/38/HanaganSheli.apk",
+   "sha256": "52639db5299eb16fd46eaae5acd5e48ef5222d35a12068f6c465cb0b9eef36b2"
   }
  },
  "windows": {
   "code": {
-   "file": "r/37/pc.json",
-   "sha256": "1fca512568e9bb1322755fd641ad6e9d5b03d0e7204ae4556a724543cb95319d"
+   "file": "r/38/pc.json",
+   "sha256": "f6a0ce95ef62c6fb2ca5de48eb5f0758d2b6757c059eaccf6e90a8cb1b3bdc55"
   }
  }
 }

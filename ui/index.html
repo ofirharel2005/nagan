@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="37">
+<meta name="ui-version" content="38">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -282,7 +282,7 @@ let playing={};
 function play(items,index,restart){
  playing=Object.fromEntries(items.map(i=>[i.key,i]));
  const live=items[index].kind=="live";
- const req={index,live,items:items.map(i=>{const h=hist[i.key];return{key:i.key,title:i.full||i.name,urls:urls(i),start:h&&!live&&!done(h)&&!(restart&&i==items[index])?h.pos:0}})};
+ const req={index,live,items:items.map(i=>{const h=hist[i.key];return{key:i.key,title:i.full||i.name,urls:urls(i),tmdb:i.tmdb||0,season:i.s||0,episode:i.n||0,start:h&&!live&&!done(h)&&!(restart&&i==items[index])?h.pos:0}})};
  if(window.Native)Native.play(JSON.stringify(req));else toast("הניגון עובד רק באפליקציה המותקנת");
 }
 window.onPlayed=json=>{
@@ -721,7 +721,7 @@ const S={
    const key=`ep:${i.id}:${e.id}`,x=e.info||{},clean=episodeName(e.title,e.episode_num);
    const secs=+x.duration_secs||String(x.duration||"").split(":").reduce((t,n)=>t*60+(+n||0),0);
    extra[key]={title:clean,plot:x.plot||x.overview||"",img:x.movie_image||x.cover_big||"",mins:Math.round(secs/60)};
-   return{key,kind:"ep",id:e.id,ext:e.container_extension||"mp4",name:clean,full:`${i.name} · ע${s} פ${e.episode_num}`,img:i.img,s,n:e.episode_num,parent:i}}));
+   return{key,kind:"ep",id:e.id,ext:e.container_extension||"mp4",name:clean,full:`${i.name} · ע${s} פ${e.episode_num}`,img:i.img,s,n:e.episode_num,parent:i,tmdb:+(d.tmdb_id||d.tmdb)||0}}));
   if(!all.length){main.append(note("אין עדיין פרקים בסדרה הזאת."));return}
   /* continue: the last episode watched, or the one after it if it was finished */
   const last=all.filter(e=>hist[e.key]).sort((a,b)=>hist[b.key].at-hist[a.key].at)[0];
