@@ -1,10 +1,10 @@
 {
- "version": 9,
- "notes": "תמונות לכל פרק מ-TMDB",
+ "version": 10,
+ "notes": "מפתח TMDB: מוצג השמור ובדיקה",
  "android": {
   "code": {
-   "file": "r/9/index.html",
-   "sha256": "574c43c312b6092014341c2e43254c4c762afa8f014f83f08fb7ebcc008b8557"
+   "file": "r/10/index.html",
+   "sha256": "791d487edae1dacd4244f591e15714971315ea7c023960e2bff9e1b93434cee8"
   },
   "app": {
    "version": 3,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/9/pc.json",
-   "sha256": "28d99165bc3a948259f1d496a046fa2d14cd0ddccb291bfb7861b6405ed4d935"
+   "file": "r/10/pc.json",
+   "sha256": "f413a72d4e70e156921d6af76ae5c829160fc6f857ff2fb4e73ebf477bb9498f"
   }
  }
 }

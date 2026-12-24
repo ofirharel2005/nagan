@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="9">
+<meta name="ui-version" content="10">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -369,13 +369,19 @@ function trackSection(){
 /* ---------- key for episode pictures ---------- */
 function tmdbSection(){
  const box=el("div","track");
- const draw=()=>{
+ const mask=k=>k.length>12?k.slice(0,4)+"…"+k.slice(-4):"••••";
+ const draw=(msg="")=>{
   const cur=String(store.get("tmdb","")||"").trim();
-  box.innerHTML=`<h2>תמונות לפרקים</h2><p style="color:var(--dim)">${cur?"מופעל. כל פרק מקבל את התמונה שלו מ‑TMDB.":"כדי שלכל פרק תהיה תמונה משלו, הדבק כאן מפתח TMDB. המפתח נשמר רק במכשיר הזה."}</p>
-  <form><input type="password" dir="ltr" autocomplete="off" aria-label="מפתח TMDB" placeholder="מפתח TMDB"><p class="err" role="alert" hidden></p><div class="acts"><button class="btn">שמור</button>${cur?'<button type="button" class="btn quiet">הסר</button>':""}</div></form>`;
+  box.innerHTML=`<h2>תמונות לפרקים</h2><p style="color:var(--dim)">${cur?`מפתח שמור במכשיר: <bdi dir="ltr">${esc(mask(cur))}</bdi>. כל פרק מקבל את התמונה שלו מ‑TMDB.`:"כדי שלכל פרק תהיה תמונה משלו, הדבק כאן מפתח TMDB. המפתח נשמר רק במכשיר הזה."}</p>
+  <form><input type="password" dir="ltr" autocomplete="off" aria-label="מפתח TMDB" placeholder="${cur?"להחלפה: הדבק מפתח חדש":"מפתח TMDB"}"><p class="err" role="alert" hidden></p><div class="acts"><button class="btn">שמור</button>${cur?'<button type="button" class="btn quiet" data-k="check">בדוק מפתח</button><button type="button" class="btn quiet" data-k="rm">הסר</button>':""}</div><p class="status" role="status">${esc(msg)}</p></form>`;
   const f=box.querySelector("form"),err=f.querySelector(".err");
-  f.onsubmit=e=>{e.preventDefault();const k=f.querySelector("input").value.trim();if(!k){err.textContent="הדבק את המפתח";err.hidden=false;return}store.set("tmdb",k);localStorage.removeItem("stills");toast("נשמר");draw()};
-  const rm=f.querySelector(".quiet");if(rm)rm.onclick=()=>{localStorage.removeItem("tmdb");localStorage.removeItem("stills");toast("הוסר");draw()};
+  f.onsubmit=e=>{e.preventDefault();const k=f.querySelector("input").value.trim();if(!k){err.textContent="הדבק את המפתח";err.hidden=false;return}store.set("tmdb",k);localStorage.removeItem("stills");toast("נשמר");draw("המפתח נשמר במכשיר")};
+  const chk=f.querySelector('[data-k=check]');if(chk)chk.onclick=async()=>{
+   chk.disabled=true;draw("בודק…");
+   try{await tmdb(cur,"/configuration");draw("המפתח עובד")}
+   catch(x){draw(x.message=="BAD_KEY"?"TMDB דחה את המפתח. בדוק שהעתקת אותו נכון":"לא הצלחתי להתחבר ל‑TMDB ("+x.message+")")}
+  };
+  const rm=f.querySelector('[data-k=rm]');if(rm)rm.onclick=()=>{localStorage.removeItem("tmdb");localStorage.removeItem("stills");toast("הוסר");draw()};
  };
  draw();return box;
 }
