@@ -1,10 +1,10 @@
 {
- "version": 48,
- "notes": "הגדרות: שינוי כתובת השרת, שם המשתמש והסיסמה של Xtream",
+ "version": 49,
+ "notes": "הוסר המספר שהוצג ליד הקטגוריות",
  "android": {
   "code": {
-   "file": "r/48/index.html",
-   "sha256": "b2fa41585ef7119c15b3e7b7d9f162dd793a6ee1fb065aff79bfa3a8e7fc108e"
+   "file": "r/49/index.html",
+   "sha256": "f70d94baac80c9aeb1addccacb7788d4d144b7b30a848a2703388e94905d671f"
   },
   "app": {
    "version": 4,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/48/pc.json",
-   "sha256": "9d9597175b52e53bee31a009b1eb04b290d5ec095e6f434dfa0aa782082f9c6a"
+   "file": "r/49/pc.json",
+   "sha256": "12d95276f538b4ba5ae02b76b2da3d8971fa7cfc625879ec23d0f3039839cad7"
   }
  }
 }

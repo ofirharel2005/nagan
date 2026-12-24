@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="ui-version" content="49">
+<title>הנגן שלי</title>
+<style>
+:root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font:16px/1.45 system-ui,Roboto,"Open Sans",sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit;border:0;background:none}
+button{cursor:pointer;text-align:start;padding:0}
+:focus{outline:none}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[hidden]{display:none!important}
+#app{height:100%;display:flex;flex-direction:column}
+nav{order:-1;display:flex;align-items:center;gap:2px;background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;position:relative;z-index:5;padding:0 8px}
+nav::-webkit-scrollbar{display:none}
+nav::before{content:"הנגן שלי";font-weight:800;color:var(--hot);font-size:18px;white-space:nowrap;padding:0 10px 0 6px;margin-inline-end:6px}
+nav button{flex:none;display:flex;flex-direction:row;align-items:center;gap:6px;padding:14px 10px;font-size:14px;white-space:nowrap;color:var(--dim)}
+nav button svg{width:20px;height:20px}
+/* top bar in the streaming style: black, red logo, grey pill for the current page, icons at the end */
+nav{background:#000;border-bottom:0;padding:0 4%;height:68px;gap:2px}
+nav::before{content:"הנגן שלי";color:#e50914;font:900 25px/1 system-ui,Arial,sans-serif;letter-spacing:.5px;padding:0;margin-inline:0 22px}
+nav button{color:#e5e5e5;font-size:15px;font-weight:400;padding:8px 12px;border-radius:4px;background:transparent;gap:6px;transition:color .2s}
+nav button:hover{color:#b3b3b3}
+nav button.on{color:#fff!important;font-weight:500;background:rgba(109,109,110,.7)!important;border-radius:4px}
+nav button.ico{font-size:0;padding:8px 10px;color:#fff}
+nav button.ico svg{width:22px;height:22px;stroke-width:2}
+nav button.on.ico{background:transparent!important}
+nav button.new::before{background:#e50914;width:8px;height:8px;margin-inline-start:0;inset-inline-end:6px;top:4px}
+nav button.new::before{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:var(--hot);margin-inline-start:26px}
+nav button.on{color:var(--hot);font-weight:600}
+nav button:focus-visible{outline-offset:-3px}
+main{flex:1;min-height:0;min-width:0;overflow-y:auto;padding:18px 16px 32px}
+h1{font-size:25px;font-weight:700;line-height:1.2}
+h2{font-size:18px;margin:26px 0 12px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:14px;min-height:44px}
+.top h1{flex:1;min-width:0}
+.icon{width:44px;height:44px;display:grid;place-items:center;border-radius:10px;flex:none;color:var(--dim)}
+.icon.on{color:var(--hot)}.icon.on svg{fill:currentColor}
+.cats{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 16px;padding:4px 16px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cats button{white-space:nowrap;padding:8px 14px;border-radius:9px;background:var(--panel);color:var(--dim)}
+.cats button.on{background:var(--hot);color:var(--ink);font-weight:600}
+.catgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;padding:4px 0 24px}
+.catgrid button{position:relative;min-height:112px;padding:14px;border-radius:10px;background:#3b4e6b;color:#fff;font-size:20px;font-weight:600;display:flex;align-items:center;justify-content:center;text-align:center}
+.catgrid button i{position:absolute;top:8px;inset-inline-start:10px;font-style:normal;font-size:13px;font-weight:400;opacity:.75}
+.catgrid button:focus-visible,.catgrid button:hover{outline:3px solid var(--hot);outline-offset:2px}
+.rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:8px}
+.row{display:flex;align-items:center;background:var(--panel);border-radius:11px;min-width:0}
+.row .go{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:9px 11px;border-radius:11px}
+.logo{width:54px;height:42px;flex:none;border-radius:7px;background:var(--raise);display:grid;place-items:center;overflow:hidden;color:var(--dim);font-size:13px}
+.logo img{width:100%;height:100%;object-fit:contain;grid-area:1/1}
+.row .t{min-width:0;flex:1}
+.row b,.row small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row b{font-weight:600}
+.row b,.card b,.wide{text-align:right}
+small{color:var(--dim);font-size:13.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:16px 12px}
+.card{min-width:0;display:block;border-radius:10px}
+.poster{position:relative;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:var(--raise);display:grid;place-items:center;padding:8px;text-align:center;color:var(--dim);font-size:14px}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.poster img.bgfill,.hero img.bgfill{display:none}
+.card b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:500;font-size:14.5px;line-height:1.3;margin-top:7px}
+.bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:7px}
+.bar i{display:block;height:100%;background:var(--hot)}
+.msg{padding:44px 10px;text-align:center;color:var(--dim);max-width:460px;margin:auto}
+.msg button{margin-top:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--hot);color:var(--ink);font-weight:700;padding:12px 20px;border-radius:10px;min-height:48px}
+.btn.quiet{background:var(--raise);color:var(--text);font-weight:500}
+.btn svg{width:20px;height:20px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.detail{display:grid;grid-template-columns:120px 1fr;gap:18px;align-items:start}
+.detail p{margin-top:10px}
+.wide{max-width:70ch}
+form{max-width:420px;margin:auto;display:grid;gap:14px;padding:4vh 0}
+label{display:grid;gap:6px;color:var(--dim);font-size:14.5px}
+input{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 13px;min-height:48px;color:var(--text)}
+input[dir=ltr]{text-align:left}
+input::placeholder{color:#7f9796}
+.err{color:var(--bad)}
+.facts{display:grid;gap:10px;max-width:480px}
+.facts div{display:flex;justify-content:space-between;gap:16px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.facts span{color:var(--dim)}
+#toast{position:fixed;inset-inline:16px;bottom:88px;margin:auto;width:fit-content;max-width:90%;background:var(--text);color:var(--bg);padding:10px 16px;border-radius:9px}
+@media(hover:hover) and (pointer:fine){.cats{scrollbar-width:thin;scrollbar-color:var(--line) transparent}.cats::-webkit-scrollbar{display:block}main{scrollbar-color:var(--line) transparent}.go:hover,.icon:hover,.cats button:not(.on):hover,nav button:hover{background:var(--raise)}.card:hover b{color:var(--hot)}}
+.home{margin:-18px -16px 0}
+.home>div{padding:0 16px}
+.home>.msg,.home>div>.msg{padding:28px 16px}
+.hero{position:relative;height:min(68vh,520px);min-height:340px;display:flex;align-items:flex-end;overflow:hidden;background:var(--panel)}
+.home>.hero{padding:0}
+.hero .back{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;background:#000}
+.hero.soft .back{filter:brightness(.85)}
+/* series page, in the streaming style: description under the title, season tabs, a row of episode cards */
+.sp .hdesc{max-width:640px;color:#e5e5e5;font-size:16px;line-height:1.5;margin:10px 0 0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.sp .hmeta{margin:8px 0 0;color:#e5e5e5;font-size:15px;font-weight:500}
+.stabs{display:flex;gap:10px;overflow-x:auto;padding:20px 4px 6px;scrollbar-width:none}
+.stabs::-webkit-scrollbar{display:none}
+.stab{flex:none;background:transparent;color:#e5e5e5;border:0;padding:10px 20px;border-radius:999px;font-size:16px}
+.stab.on{background:#2b3236;color:#fff;font-weight:600}
+.erail{display:flex;gap:12px;overflow-x:auto;padding:10px 4px 22px;scrollbar-width:none}
+.erail::-webkit-scrollbar{display:none}
+.ecard{flex:0 0 clamp(240px,28vw,300px);background:#1c2326;border:0;border-radius:8px;overflow:hidden;text-align:right;color:var(--text);padding:0 0 12px;display:flex;flex-direction:column;gap:6px;font:inherit}
+.ecard.now{outline:2px solid #fff;outline-offset:-2px}
+.ecard .ethumb{position:relative;display:block;aspect-ratio:16/9;background:#000}
+.ecard .ethumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.ecard .eb{position:absolute;top:8px;inset-inline-start:8px;background:rgba(0,0,0,.65);color:#fff;font-size:13px;padding:3px 8px;border-radius:4px}
+.ecard .ethumb .bar{position:absolute;bottom:0;left:0;right:0;height:4px;background:rgba(255,255,255,.25)}
+.ecard .ethumb .bar i{display:block;height:100%;background:#e50914}
+.ecard b{padding:6px 12px 0;font-size:15px;font-weight:600;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.ecard small{padding:0 12px;color:var(--dim);font-size:13px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.trailer{position:absolute;inset:0;overflow:hidden;container-type:size;pointer-events:none;background:#000}
+.trailer iframe{position:absolute;left:50%;top:50%;width:100%;height:100%;transform:translate(-50%,-50%);border:0}
+@supports(width:1cqw){.trailer iframe{width:max(100cqw,177.78cqh);height:max(100cqh,56.25cqw)}}
+.trailer .sound{position:absolute;top:14px;inset-inline-start:14px;pointer-events:auto;width:40px;height:40px;border-radius:50%;padding:0;display:grid;place-items:center;background:rgba(22,22,22,.6);border:1px solid rgba(255,255,255,.5);color:#fff}
+.trailer .sound svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hmeta{margin:8px 0 14px;color:#e5e5e5;font-size:15px;font-weight:500;}
+.home>.hero .info{padding-bottom:34px}
+.home>.hero .info p{display:none}
+.home>.hero .btn{font-size:17px;padding:8px 26px;border-radius:4px}
+.home>.hero .btn.white{background:#fff;color:#000}
+.home>.hero .btn.quiet{background:rgba(109,109,110,.7);color:#fff}
+.shade{position:absolute;inset:0;background:linear-gradient(to top,var(--bg) 2%,rgba(14,23,25,.82) 32%,rgba(14,23,25,0) 75%)}
+.info{position:relative;padding:0 16px 4px;max-width:620px}
+.info h1{font-size:30px;text-align:right}
+.info p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:8px;text-align:right}
+.info .acts{margin:14px 0 8px}
+.railtop{display:flex;align-items:center;gap:6px;margin:22px 0 4px;min-height:44px}
+.railtop h2{margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+.all{color:var(--hot);padding:8px 10px;border-radius:8px;font-size:14.5px}
+.nudge{display:none}
+.rail{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:5px 16px;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.rail .card{flex:0 0 116px;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
+.rail .card.tv{flex-basis:150px}
+.card.tv .poster{aspect-ratio:16/10}
+.card.tv .poster img{object-fit:contain;padding:10px;background:var(--raise)}
+@media(hover:hover) and (pointer:fine){.nudge{display:grid}}
+.sp{margin:-18px -16px 0}
+.sp .hero{height:min(72vh,560px);min-height:330px}
+/* series and film page: the picture fills the whole width, no black sides */
+.sp .hero .back{object-fit:cover;object-position:center 30%;background:var(--panel)}
+/* home screen: wide cards and a large framed hero, like a streaming home */
+.home>.hero{margin:10px 12px 0;border-radius:14px;height:min(64vh,500px);min-height:300px}
+.home>.hero .info h1{font-size:clamp(26px,4.6vw,44px)}
+.home .railtop{margin:26px 4px 6px}
+.home .railtop h2{font-size:clamp(17px,2.2vw,22px);font-weight:700}
+.home .rail{padding-inline:4px}
+.home .rail .card{flex:0 0 clamp(210px,26vw,270px)}
+.home .rail .card .poster{aspect-ratio:16/9;border-radius:8px}
+.home .rail .card .poster span{padding:10px;font-size:15px;font-weight:600;color:var(--text)}
+
+.home .rail .card b{font-size:13.5px;margin-top:6px}
+.home .rail .card .poster:hover,.home .rail .card:focus-visible .poster{transform:scale(1.04)}
+
+.sp .info{width:100%;max-width:none;padding-bottom:10px}
+.sp .info h1{max-width:640px}
+.round{width:48px;height:48px;border-radius:50%;border:2px solid rgba(238,243,241,.55);background:rgba(14,23,25,.6);display:grid;place-items:center;text-align:center;font-size:24px;flex:none}
+.back-btn{position:absolute;top:12px;inset-inline-start:12px}
+.btn.white{background:#fff;color:#111;min-width:130px}
+.seen{display:flex;align-items:center;gap:12px;margin-top:12px;color:var(--dim);font-size:14px}
+.seen .bar{flex:1;max-width:320px;margin:0}
+.about{display:grid;gap:16px;padding:10px 16px 0}
+.about h2{margin:12px 0 6px;text-align:right}
+.about p{text-align:right;max-width:70ch}
+.meta,.dim,dl{color:var(--dim)}
+.story{margin-top:10px}
+.about .dim{margin-top:12px;font-size:14.5px}
+dl{display:grid;gap:10px;align-content:start;font-size:14.5px}
+dt,dd{display:inline;margin:0}
+dd{color:var(--text)}
+.eptop{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;margin:28px 0 8px}
+.eptop h2{margin:0;font-size:24px}
+select{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px 16px;min-height:46px;min-width:130px}
+.eps{padding:0 8px}
+.row.ep{background:none;border-radius:8px;border-bottom:1px solid var(--line)}
+.row.ep.now{background:var(--raise)}
+.row.ep .go{padding:14px 8px;gap:12px;align-items:center;border-radius:8px}
+.num{width:26px;flex:none;text-align:center;font-size:19px;color:var(--dim)}
+.thumb{position:relative;width:122px;aspect-ratio:16/9;flex:none;border-radius:5px;overflow:hidden;background:var(--raise);display:grid;place-items:center}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.thumb svg{position:relative;width:30px;height:30px;padding:6px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff}
+.thumb .bar{position:absolute;bottom:0;inset-inline:0;margin:0;border-radius:0}
+.ep .line{display:flex;gap:10px;justify-content:space-between;align-items:baseline}
+.row.ep b,.row.ep .plot{white-space:normal;text-align:right}
+.row.ep .line b,.row.ep .plot{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;-webkit-line-clamp:2}
+.row.ep .line small{white-space:nowrap;flex:none}
+.plot{margin-top:4px;line-height:1.4}
+@media(min-width:760px){
+ .sp{margin:-24px -28px 0}
+ .sp .info h1{font-size:44px}
+ .about{grid-template-columns:2fr 1fr;gap:48px;padding:12px 28px 0}
+ .eptop{padding:0 28px}
+ .eps{padding:0 20px}
+ .about,.eptop,.eps{max-width:1100px;margin-inline:auto}
+ .sp .info{max-width:1100px;margin-inline:auto}
+ .row.ep .go{gap:20px;padding:20px 12px}
+ .thumb{width:176px}
+ .num{width:40px;font-size:24px}
+}
+@media(min-width:760px){
+ .home{margin:-24px -28px 0}
+ .home>div{padding:0 28px}
+ .info{padding:0 28px 8px}
+ .info h1{font-size:40px}
+ .rail{margin:0 -28px;padding:5px 28px}
+ .rail .card{flex-basis:142px}
+ .rail .card.tv{flex-basis:190px}
+ #app{flex-direction:column}
+ nav{padding:0 4%;gap:4px;height:72px}
+ nav button{flex:none;padding:12px 4px;border-radius:10px;font-size:14px}
+ nav button.on{background:var(--raise)}
+ main{padding:24px 28px 40px}
+ .cats{margin:0 -28px 18px;padding:4px 28px}
+ .grid{grid-template-columns:repeat(auto-fill,minmax(136px,1fr))}
+ .detail{grid-template-columns:200px 1fr;gap:28px}
+}
+</style>
+</head>
+<body>
+<div id="app"><nav id="nav" hidden></nav><main id="main"></main></div>
+<div id="toast" role="status" hidden></div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), main=$("#main"), nav=$("#nav");
+const I={home:'<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>',live:'<rect x="3" y="7" width="18" height="12" rx="2"/><path d="m8 3 4 4 4-4"/>',vod:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v14M16 5v14M3 12h18"/>',
+series:'<rect x="3" y="9" width="18" height="11" rx="2"/><path d="M6 6h12M8 3h8"/>',mine:'<path d="m12 4 2.5 5.1 5.6.8-4 4 .9 5.6-5-2.7-5 2.7.9-5.6-4-4 5.6-.8z"/>',
+search:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/>',account:'<circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/>',
+back:'<path d="m9 5 7 7-7 7"/>',guide:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',play:'<path d="M7 4.5v15l12-7.5z" fill="currentColor"/>'};
+const svg=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{toast("אין מקום פנוי לשמירה")}}};
+const list=v=>Array.isArray(v)?v:v&&typeof v=="object"?Object.values(v):[];
+let acc=store.get("account",null), info=null, stack=[], token=0, cache={};
+/* fav: key -> item. hist: key -> {item,pos,dur,at}. Keys: live:ID, vod:ID, series:ID, ep:SERIES:ID */
+let fav=store.get("fav",{}), hist=store.get("hist",{});
+
+const KIND={
+ live:{title:"ערוצים",cats:"get_live_categories",items:"get_live_streams",id:"stream_id",img:"stream_icon"},
+ vod:{title:"סרטים",cats:"get_vod_categories",items:"get_vod_streams",id:"stream_id",img:"stream_icon"},
+ series:{title:"סדרות",cats:"get_series_categories",items:"get_series",id:"series_id",img:"cover"}};
+
+/* ---------- server ---------- */
+class Fail extends Error{}
+async function call(a,params={}){
+ const q=new URLSearchParams({username:a.user,password:a.pass,...params});
+ let r;
+ try{r=await fetch("/api?u="+encodeURIComponent(`${a.base}/player_api.php?${q}`))}catch{throw new Fail("אין חיבור לשרת. בדוק את האינטרנט.")}
+ if([401,403].includes(r.status))throw new Fail("השרת דחה את הכניסה. בדוק שם משתמש וסיסמה, או שהמנוי אינו פעיל.");
+ if(r.status==404)throw new Fail("הכתובת נענתה, אבל אין בה שרת Xtream. בדוק את הכתובת והפורט.");
+ if(!r.ok)throw new Fail("השרת לא עונה. בדוק את הכתובת והפורט, או נסה שוב בעוד רגע.");
+ try{return await r.json()}catch{throw new Fail("השרת החזיר תשובה לא מובנת. ייתכן שזה לא שרת Xtream.")}
+}
+function api(action,extra={}){
+ const k=action+JSON.stringify(extra);
+ return cache[k]??=call(acc,{action,...extra}).catch(e=>{delete cache[k];throw e});
+}
+function parseLogin(server,user,pass){
+ server=server.trim();
+ if(!/^https?:\/\//i.test(server))server="http://"+server;
+ let u;try{u=new URL(server)}catch{throw new Fail("כתובת השרת לא תקינה. היא נראית בערך כך: http://example.com:8080")}
+ /* a pasted M3U link already holds all three details */
+ user=user.trim()||u.searchParams.get("username")||"";
+ pass=pass.trim()||u.searchParams.get("password")||"";
+ if(!user||!pass)throw new Fail("חסר שם משתמש או סיסמה.");
+ const path=u.pathname.replace(/\/(get|player_api|xmltv|panel_api)\.php.*$/,"").replace(/\/+$/,"");
+ return{base:u.origin+path,user,pass};
+}
+async function login(a){
+ const r=await call(a);
+ if(!r.user_info||String(r.user_info.auth)=="0")throw new Fail("שם המשתמש או הסיסמה שגויים.");
+ return r;
+}
+
+/* ---------- items and playing ---------- */
+const norm=(kind,x)=>({key:kind+":"+x[KIND[kind].id],kind,id:x[KIND[kind].id],name:x.name||"ללא שם",img:x[KIND[kind].img]||"",ext:x.container_extension||"mp4"});
+const url=(dir,id,ext)=>`${acc.base}/${dir}/${encodeURIComponent(acc.user)}/${encodeURIComponent(acc.pass)}/${id}.${ext}`;
+const urls=i=>i.kind=="live"?[url("live",i.id,"ts"),url("live",i.id,"m3u8")]:[url(i.kind=="vod"?"movie":"series",i.id,i.ext)];
+const share=h=>h&&h.dur?h.pos/h.dur:0;
+const done=h=>share(h)>.94;
+let playing={};
+function play(items,index,restart){
+ playing=Object.fromEntries(items.map(i=>[i.key,i]));
+ const live=items[index].kind=="live";
+ const req={index,live,items:items.map(i=>{const h=hist[i.key];return{key:i.key,title:i.full||i.name,urls:urls(i),tmdb:i.tmdb||0,season:i.s||0,episode:i.n||0,start:h&&!live&&!done(h)&&!(restart&&i==items[index])?h.pos:0}})};
+ if(window.Native)Native.play(JSON.stringify(req));else toast("הניגון עובד רק באפליקציה המותקנת");
+}
+window.onPlayed=json=>{
+ const r=JSON.parse(json);
+ for(const[k,p]of Object.entries(r.positions))if(playing[k]&&(p.pos>15000||hist[k])){hist[k]={item:playing[k],pos:p.pos,dur:p.dur,at:Date.now()+(k==r.last?1:0)};report(playing[k],p.pos,p.dur);scheduleState()}
+ const old=Object.entries(hist).sort((a,b)=>b[1].at-a[1].at);
+ hist=Object.fromEntries(old.slice(0,400));
+ store.set("hist",hist);
+ const top=stack.at(-1);if(["home","mine","film","show"].includes(top?.name))render(true);
+};
+function toggleFav(i){if(fav[i.key])delete fav[i.key];else fav[i.key]=i;store.set("fav",fav);scheduleState();return!!fav[i.key]}
+let toastT;function toast(t){const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
+
+/* ---------- pieces ---------- */
+/* the whole picture, never cropped: it sits centred, and a blurred copy of it fills the rest of the frame */
+const fillPic=(src,backCls)=>/^https?:/i.test(src)?`<img class="bgfill" aria-hidden="true" loading="lazy" decoding="async" alt="" src="${esc(src)}" referrerpolicy="no-referrer" onerror="imgFail(this)">`+pic(src).replace("<img",`<img${backCls?` class="${backCls}"`:""}`):"";
+const GENRE_HE=Object.fromEntries(Object.entries({Action:"אקשן",Adventure:"הרפתקאות",Animation:"אנימציה",Biography:"ביוגרפיה",Comedy:"קומדיה",Crime:"פשע",Documentary:"תיעודי",Drama:"דרמה",Family:"משפחה",Fantasy:"פנטזיה","Film-Noir":"פילם נואר",History:"היסטוריה",Horror:"אימה",Music:"מוזיקה",Musical:"מחזמר",Mystery:"מסתורין",News:"חדשות","Reality-TV":"ריאליטי",Romance:"רומנטי","Sci-Fi":"מדע בדיוני",Short:"קצר",Sport:"ספורט","Talk-Show":"טוק שואו",Thriller:"מתח",War:"מלחמה",Western:"מערבון","Game-Show":"משחק טלוויזיה",Adult:"למבוגרים"}).map(([k,v])=>[k.toLowerCase(),v]));
+const heGenres=g=>String(g||"").split(/\s*,\s*/).map(x=>x.trim()).filter(Boolean).map(x=>GENRE_HE[x.toLowerCase()]||x).join(", ");
+const pic=(src,name)=>/^https?:/i.test(src)?`<img loading="lazy" decoding="async" alt="" src="${esc(src)}" referrerpolicy="no-referrer" onerror="imgFail(this)">`:"";
+/* the Android app can fetch a picture itself when the page could not */
+function imgFail(e){
+ if(about?.platform=="android"&&about.app>=3&&!e.dataset.again){e.dataset.again=1;e.src="/img?u="+encodeURIComponent(e.src)}else e.remove();
+}
+function card(i,open){
+ const b=document.createElement("button"),h=hist[i.key];b.className="card";b.dataset.k=i.key;
+ b.innerHTML=`<div class="poster"><span>${esc(i.name)}</span>${fillPic(i.img)}</div>${h&&!done(h)?`<div class="bar"><i style="width:${share(h)*100}%"></i></div>`:""}<b dir="auto">${esc(i.full||i.name)}</b>`;
+ b.onclick=open;return b;
+}
+function channel(i,items){
+ const d=document.createElement("div");d.className="row";
+ d.innerHTML=`<button class="go" data-k="${esc(i.key)}"><span class="logo">${esc(i.name.trim().slice(0,2))}${pic(i.img)}</span><span class="t"><b dir="auto">${esc(i.name)}</b><small></small></span></button><button class="icon" aria-label="לוח שידורים">${svg("guide")}</button><button class="icon${fav[i.key]?" on":""}" aria-label="מועדפים" aria-pressed="${!!fav[i.key]}">${svg("mine")}</button>`;
+ const[go,g,f]=d.querySelectorAll("button");
+ go.onclick=()=>play(items,items.indexOf(i));
+ g.onclick=()=>open("guide",{item:i});
+ f.onclick=()=>{const on=toggleFav(i);f.classList.toggle("on",on);f.setAttribute("aria-pressed",on);toast(on?"נוסף למועדפים":"הוסר מהמועדפים")};
+ d.now=()=>epg(i.id).then(l=>{const t=Date.now()/1000,n=l.find(p=>p.from<=t&&p.to>t);if(n)d.querySelector("small").textContent=n.title}).catch(()=>{});
+ seen.observe(d);return d;
+}
+/* what is on now: asked only for channels on screen, two at a time, so the server is not flooded */
+let waiting=[],busy=0;
+const seen=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){seen.unobserve(e.target);waiting.push(e.target)}pump()});
+function pump(){while(busy<2&&waiting.length){const d=waiting.pop();if(!d.isConnected)continue;busy++;d.now().finally(()=>{busy--;pump()})}}
+const b64=s=>{try{return new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0)))}catch{return s||""}};
+const guides={};
+async function epg(id){
+ if(guides[id]&&Date.now()-guides[id].at<6e5)return guides[id].l;
+ const r=await call(acc,{action:"get_short_epg",stream_id:id,limit:12});
+ const l=list(r.epg_listings).map(p=>({title:b64(p.title),text:b64(p.description),from:+p.start_timestamp,to:+p.stop_timestamp})).filter(p=>p.from);
+ guides[id]={at:Date.now(),l};return l;
+}
+/* long lists are added in portions while scrolling */
+function fill(box,items,make){
+ let n=0;const end=document.createElement("div");box.after(end);
+ const more=()=>{box.append(...items.slice(n,n+60).map(make));n+=60;if(n>=items.length)o.disconnect()};
+ const o=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting))more()},{root:main,rootMargin:"900px"});
+ more();if(n<items.length)o.observe(end);
+}
+function show(kind,items,box){
+ box.className=kind=="live"?"rows":"grid";
+ fill(box,items,i=>kind=="live"?channel(i,items):card(i,()=>openItem(i)));
+}
+const openItem=i=>i.kind=="series"?open("show",{item:i}):i.kind=="vod"?open("film",{item:i}):play([i],0);
+function head(title,item){
+ const d=document.createElement("div");d.className="top";
+ d.innerHTML=(stack.length>1?`<button class="icon" aria-label="חזרה">${svg("back")}</button>`:"")+`<h1 dir="auto">${esc(title)}</h1>`;
+ if(stack.length>1)d.querySelector("button").onclick=()=>goBack();
+ return d;
+}
+function note(text,retry,label="נסה שוב"){
+ const d=document.createElement("div");d.className="msg";d.textContent=text;
+ if(retry){const b=document.createElement("button");b.className="btn";b.textContent=label;b.onclick=retry;d.append(document.createElement("br"),b)}
+ return d;
+}
+const el=(tag,cls,html="")=>{const e=document.createElement(tag);e.className=cls;e.innerHTML=html;return e};
+
+/* ---------- the tracking app (Watchlist) ----------
+   What was watched goes into its own file in the private gist that Watchlist syncs through.
+   Watchlist reads that file and never writes it. */
+const GIST_DESC="tracker-sync-data", GIST_FILE="player-watched.json";
+let track=store.get("track",null), outbox=store.get("outbox",{}), sending=false;
+class NoSync extends Error{}
+async function gh(token,path,body){
+ const r=await fetch("https://api.github.com"+path,{method:body?"PATCH":"GET",cache:"no-store",headers:{Authorization:"Bearer "+token,Accept:"application/vnd.github+json"},body:body&&JSON.stringify(body)});
+ if(!r.ok)throw Object.assign(new Error("gh"),{status:r.status});
+ return r.json();
+}
+async function findGist(token){
+ const g=(await gh(token,"/gists?per_page=100")).find(x=>x.description==GIST_DESC);
+ if(!g)throw new NoSync();
+ return g.id;
+}
+const trackError=e=>e instanceof NoSync?"קודם צריך להפעיל סנכרון בהגדרות של Watchlist":[401,403,404].includes(e.status)?"המפתח לא תקין או שחסרה לו הרשאה":"אין חיבור. ננסה שוב בהמשך";
+async function flush(){
+ if(!track||sending||!Object.keys(outbox).length)return;
+ sending=true;
+ try{
+  const g=await gh(track.token,"/gists/"+track.id),file=g.files?.[GIST_FILE];
+  let text=file?.content||"";
+  if(file?.truncated)text=await(await fetch(file.raw_url)).text();
+  let all={};try{all=JSON.parse(text).events||{}}catch{}
+  const batch={...outbox};
+  for(const[k,e]of Object.entries(batch))all[k]={...e,done:e.done||!!all[k]?.done};
+  const events=Object.fromEntries(Object.entries(all).sort((a,b)=>b[1].at-a[1].at).slice(0,500));
+  await gh(track.token,"/gists/"+track.id,{files:{[GIST_FILE]:{content:JSON.stringify({v:1,events})}}});
+  for(const k in batch)if(outbox[k]?.at==batch[k].at)delete outbox[k];
+  store.set("outbox",outbox);track.sent=Date.now();track.error="";
+ }catch(e){track.error=trackError(e)}
+ store.set("track",track);sending=false;
+}
+/* progress and favorites go to a second file in the same gist, so every device that uses this key shows the same things */
+const STATE_FILE="player-state.json";let stateT;
+function scheduleState(){if(!track)return;clearTimeout(stateT);stateT=setTimeout(pushState,2500)}
+async function pushState(){
+ if(!track)return;
+ try{
+  const keep=Object.fromEntries(Object.entries(hist).sort((a,b)=>(b[1].at||0)-(a[1].at||0)).slice(0,300));
+  await gh(track.token,"/gists/"+track.id,{files:{[STATE_FILE]:{content:JSON.stringify({v:1,hist:keep,fav})}}});
+  track.error="";
+ }catch(e){track.error=trackError(e)}
+ store.set("track",track);
+}
+async function pullState(){
+ if(!track)return;
+ try{
+  const g=await gh(track.token,"/gists/"+track.id),file=g.files?.[STATE_FILE];
+  if(!file)return pushState();
+  let text=file.content||"";if(file.truncated)text=await(await fetch(file.raw_url)).text();
+  const remote=JSON.parse(text);let changed=false;
+  for(const[k,h]of Object.entries(remote.hist||{}))if(!hist[k]||(h.at||0)>(hist[k].at||0)){hist[k]=h;changed=true}
+  for(const[k,i]of Object.entries(remote.fav||{}))if(!fav[k]){fav[k]=i;changed=true}
+  if(changed){store.set("hist",hist);store.set("fav",fav);render()}
+  track.error="";
+ }catch(e){track.error=trackError(e)}
+ store.set("track",track);
+}
+/* a film or episode counts from two minutes in; it is "done" near the end */
+async function report(item,pos,dur){
+ if(!track||item.kind=="live"||!dur||(pos<120000&&pos/dur<.9))return;
+ const e={type:item.kind=="vod"?"movie":"series",done:pos/dur>=.9,at:Date.now()};
+ const parent=item.parent||item;
+ e.name=parent.name;
+ if(item.kind=="ep"){e.season=+item.s;e.episode=+item.n;if(!(e.season>0&&e.episode>0))return}
+ try{
+  const d=(item.kind=="vod"?await api("get_vod_info",{vod_id:item.id}):await api("get_series_info",{series_id:parent.id})).info||{};
+  e.tmdb=+(d.tmdb_id||d.tmdb)||0;
+  e.year=String(d.releasedate||d.release_date||d.releaseDate||d.year||"").slice(0,4);
+ }catch{}
+ outbox[item.key]={...e,done:e.done||!!outbox[item.key]?.done};
+ store.set("outbox",outbox);await flush();
+}
+function trackSection(){
+ const box=el("div","track");
+ const draw=()=>{
+  if(!track){
+   box.innerHTML=`<h2>חיבור לאפליקציית המעקב</h2><p style="color:var(--dim)">מדביקים כאן את אותו מפתח סנכרון שנמצא בהגדרות של <bdi>Watchlist</bdi>.</p>
+   <form><input type="password" dir="ltr" autocomplete="off" aria-label="מפתח סנכרון" placeholder="ghp_…"><p class="err" role="alert" hidden></p><button class="btn">חבר</button></form>`;
+   const f=box.querySelector("form"),err=f.querySelector(".err");
+   f.onsubmit=async e=>{
+    e.preventDefault();const token=f.querySelector("input").value.trim();if(!token)return;err.hidden=true;
+    try{track={token,id:await findGist(token)};store.set("track",track);toast("מחובר. מעכשיו מה שתצפה יעבור למעקב");pullState();draw()}
+    catch(x){err.textContent=trackError(x);err.hidden=false}
+   };
+  }else{
+   const n=Object.keys(outbox).length;
+   box.innerHTML=`<h2>חיבור לאפליקציית המעקב</h2><p style="color:var(--dim)">${esc(track.error||"מחובר. סרטים ופרקים שתצפה בהם יסומנו ב‑Watchlist, וההתקדמות והמועדפים מסתנכרנים בין כל המכשירים שמחוברים לאותו מפתח.")}${n?` ממתינים לשליחה: ${n}`:""}</p>
+   <form><input type="text" dir="ltr" autocomplete="off" spellcheck="false" aria-label="מפתח סנכרון" value="${esc(track.token)}" placeholder="ghp_…"><p class="err" role="alert" hidden></p><div class="acts"><button class="btn">שמור</button><button type="button" class="btn quiet" data-k="untrack">נתק מהמעקב</button></div></form>`;
+   const f=box.querySelector("form"),err=f.querySelector(".err");
+   f.onsubmit=async e=>{
+    e.preventDefault();const token=f.querySelector("input").value.trim();if(!token)return;err.hidden=true;
+    try{track={token,id:await findGist(token)};store.set("track",track);toast("נשמר. הסנכרון פעיל");pullState();draw()}
+    catch(x){err.textContent=trackError(x);err.hidden=false}
+   };
+   f.querySelector('[data-k=untrack]').onclick=()=>{track=null;outbox={};localStorage.removeItem("track");localStorage.removeItem("outbox");draw()};
+  }
+ };
+ draw();return box;
+}
+
+/* ---------- trailer behind the home hero (needs the TMDB key) ---------- */
+async function trailerFor(hero,i,d){
+ const key=String(store.get("tmdb","")||"").trim();if(!key||!d||!Object.keys(d).length||i.kind=="series"||matchMedia("(pointer:none)").matches)return;
+ try{
+  const cache=store.get("trailers",{}),hit=cache[i.key];
+  let yt=hit&&Date.now()-hit.at<7*864e5?hit.yt:undefined;
+  if(yt===undefined){
+   let id=+(d.tmdb_id||d.tmdb)||0;
+   if(!id){
+    const year=String(d.releasedate||d.release_date||"").slice(0,4);
+    const res=(await tmdb(key,"/search/movie","query="+encodeURIComponent(i.name)+(year?"&year="+year:""))).results||[];
+    const want=plain(i.name),f=res.find(x=>plain(x.title||"")==want||plain(x.original_title||"")==want);
+    id=f?f.id:0;
+   }
+   yt=null;
+   if(id){
+    const v=(await tmdb(key,`/movie/${id}/videos`)).results||[];
+    const pick=v.filter(x=>x.site=="YouTube").sort((a,b)=>(b.type=="Trailer")-(a.type=="Trailer")||(b.official)-(a.official))[0];
+    yt=pick?pick.key:null;
+   }
+   const all=store.get("trailers",{});all[i.key]={at:Date.now(),yt};
+   const ks=Object.keys(all);if(ks.length>300)delete all[ks[0]];
+   store.set("trailers",all);
+  }
+  if(yt&&hero.isConnected)mountTrailer(hero,yt,true);
+ }catch{}
+}
+/* if YouTube refuses to play here (error screen, or no playback within 12 seconds), the trailer is removed and the picture stays */
+let trailerTimer=0;
+addEventListener("message",e=>{
+ if(!/youtube/.test(e.origin))return;
+ let d;try{d=typeof e.data=="string"?JSON.parse(e.data):e.data}catch{return}
+ if(!d)return;
+ if(d.event=="onError"){dropTrailer();return}
+ if(d.event=="infoDelivery"&&d.info&&d.info.playerState==1){clearTimeout(trailerTimer);trailerTimer=0}
+});
+function dropTrailer(){const t=document.querySelector(".hero .trailer");if(t)t.remove();clearTimeout(trailerTimer);trailerTimer=0}
+function mountTrailer(hero,yt,muted){
+ let f=hero.querySelector(".trailer");
+ if(!f){f=el("div","trailer");hero.querySelector(".shade").before(f)}
+ const icon=muted?'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9l5 6M21 9l-5 6"/>':'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>';
+ f.innerHTML=`<iframe allow="autoplay; encrypted-media" referrerpolicy="strict-origin-cross-origin" title="טריילר" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(yt)}?enablejsapi=1&autoplay=1&mute=${muted?1:0}&controls=0&loop=1&playlist=${encodeURIComponent(yt)}&modestbranding=1&rel=0&playsinline=1"></iframe><button class="sound" type="button" aria-label="${muted?"הפעל קול":"השתק"}"><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg></button>`;
+ const frame=f.querySelector("iframe");
+ frame.onload=()=>{try{frame.contentWindow.postMessage(JSON.stringify({event:"listening"}),"*")}catch{}};
+ clearTimeout(trailerTimer);trailerTimer=setTimeout(dropTrailer,12000);
+ f.querySelector(".sound").onclick=()=>mountTrailer(hero,yt,!muted);
+}
+
+/* ---------- key for episode pictures ---------- */
+/* change the server address, user name or password of the Xtream account */
+function xtreamSection(){
+ const box=el("div","xtream");
+ box.innerHTML=`<h2>פרטי השרת (Xtream)</h2><p style="color:var(--dim)">אפשר לשנות כאן את הכתובת, שם המשתמש והסיסמה. אם משאירים את הסיסמה ריקה, נשמרת הסיסמה הקיימת.</p>
+ <form><label>כתובת שרת<input name="s" dir="ltr" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" value="${esc(acc.base)}"></label>
+ <label>שם משתמש<input name="u" dir="ltr" autocapitalize="off" autocomplete="off" spellcheck="false" value="${esc(acc.user)}"></label>
+ <label>סיסמה חדשה<input name="p" dir="ltr" type="password" autocomplete="new-password" placeholder="השאר ריק לשמור על הקיימת"></label>
+ <p class="err" role="alert" hidden></p><button class="btn" type="submit">שמור פרטי שרת</button></form>`;
+ const f=box.querySelector("form"),err=f.querySelector(".err"),btn=f.querySelector(".btn");
+ f.onsubmit=async e=>{
+  e.preventDefault();err.hidden=true;btn.disabled=true;btn.textContent="בודק…";
+  try{
+   const a=parseLogin(f.s.value,f.u.value,f.p.value||acc.pass);
+   const r=await login(a);
+   acc=a;info=r;cache={};for(const k in guides)delete guides[k];
+   store.set("account",a);toast("הפרטים נשמרו");render();
+  }catch(x){err.textContent=x instanceof Fail?x.message:"לא הצלחתי להתחבר עם הפרטים האלה.";err.hidden=false}
+  finally{btn.disabled=false;btn.textContent="שמור פרטי שרת"}
+ };
+ return box;
+}
+function tmdbSection(){
+ const box=el("div","track");
+  const draw=(msg="")=>{
+  const cur=String(store.get("tmdb","")||"").trim();
+  box.innerHTML=`<h2>מפתח TMDB</h2><p style="color:var(--dim)">המפתח מפעיל תמונה נפרדת לכל פרק, וטריילרים ברקע דף הבית.</p><p style="color:var(--dim)">${cur?"המפתח שמור במכשיר הזה ומוצג כאן. כדי להחליף, מחקו והדביקו מפתח חדש ולחצו שמור.":"כדי שלכל פרק תהיה תמונה משלו, הדבק כאן מפתח TMDB. המפתח נשמר רק במכשיר הזה."}</p>
+  <form><input type="text" dir="ltr" autocomplete="off" spellcheck="false" aria-label="מפתח TMDB" value="${esc(cur)}" placeholder="מפתח TMDB"><p class="err" role="alert" hidden></p><div class="acts"><button class="btn">שמור</button>${cur?'<button type="button" class="btn quiet" data-k="check">בדוק מפתח</button><button type="button" class="btn quiet" data-k="rm">הסר</button>':""}</div><p class="status" role="status">${esc(msg)}</p></form>`;
+  const f=box.querySelector("form"),err=f.querySelector(".err");
+  f.onsubmit=e=>{e.preventDefault();const k=f.querySelector("input").value.trim();if(!k){err.textContent="הדבק את המפתח";err.hidden=false;return}store.set("tmdb",k);localStorage.removeItem("stills");toast("נשמר");draw("המפתח נשמר במכשיר")};
+  const chk=f.querySelector('[data-k=check]');if(chk)chk.onclick=async()=>{
+   chk.disabled=true;draw("בודק…");
+   try{await tmdb(cur,"/configuration");draw("המפתח עובד")}
+   catch(x){draw(x.message=="BAD_KEY"?"TMDB דחה את המפתח. בדוק שהעתקת אותו נכון":"לא הצלחתי להתחבר ל‑TMDB ("+x.message+")")}
+  };
+  const rm=f.querySelector('[data-k=rm]');if(rm)rm.onclick=()=>{localStorage.removeItem("tmdb");localStorage.removeItem("stills");toast("הוסר");draw()};
+ };
+ draw();return box;
+}
+
+/* ---------- updates ---------- */
+const VERSION=+$("meta[name=ui-version]").content, SOURCE=window.Native?.source||"https://raw.githubusercontent.com/ofirharel2005/nagan/main/";
+let about=null,latest=null,updating=false,updateButtons=[];
+try{about=JSON.parse(window.Native.about())}catch{}
+async function checkUpdate(){
+ const r=await fetch("/api?u="+encodeURIComponent(SOURCE+"version.json?t="+Date.now()));
+ if(!r.ok)throw new Error("check");
+ latest=await r.json();mark();return latest;
+}
+const hasUpdate=()=>!!latest&&latest.version>VERSION;
+function mark(text){
+ nav.querySelector("[data-tab=account]")?.classList.toggle("new",hasUpdate());
+ updateButtons=updateButtons.filter(b=>b.isConnected);
+ for(const b of updateButtons){b.textContent=text||(hasUpdate()?`עדכן לגרסה ${latest.version}`:"עדכן");b.classList.toggle("quiet",!hasUpdate())}
+}
+function updateButton(){
+ const b=el("button","btn quiet","עדכן");b.type="button";b.dataset.k="update";
+ b.onclick=async()=>{
+  if(updating)return;updating=true;mark("בודק…");
+  try{
+   await checkUpdate();
+   if(!hasUpdate()){updating=false;mark();toast("יש לך כבר את הגרסה האחרונה");return}
+   mark("מוריד…");
+   const p=latest[about.platform],full=p.app&&p.app.version>about.app,f=full?p.app:p.code;
+   store.set("resume",{stack,scroll:main.scrollTop,at:Date.now()});
+   Native.update(full?"app":"code",SOURCE+f.file,f.sha256);
+  }catch{onUpdate("error")}
+ };
+ updateButtons.push(b);setTimeout(mark);return b;
+}
+window.onUpdate=state=>{updating=false;mark();toast(state=="install"?"אשר את ההתקנה במסך שנפתח":"העדכון לא הצליח. בדוק את האינטרנט ונסה שוב.")};
+
+/* ---------- home screen ---------- */
+let featured=null;
+/* the rails under the hero; a rail appears only if the server has a category with one of these words */
+const HOME_RAILS=[
+ {title:"Disney+",vod:["disney"],series:["disney"]},
+ {title:"סדרות אנימה",series:["אנימה","anime"]},
+ {title:"קומדיה",vod:["קומדיה","comedy"],series:["קומדיה","comedy"]},
+ {title:"HBO Max",vod:["hbo"],series:["hbo"]},
+ {title:"סרטי אקשן",vod:["אקשן","action"]}
+];
+const plain=s=>String(s||"").toLowerCase().replace(/[\s+._\-'"]/g,"");
+const sameText=(name,word)=>plain(name).includes(plain(word));
+/* episode pictures from TMDB, with the key the user gave in the account screen */
+async function tmdb(key,path,params=""){
+ const bearer=key.length>60;
+ const r=await fetch("https://api.themoviedb.org/3"+path+"?include_adult=false"+(bearer?"":"&api_key="+encodeURIComponent(key))+(params?"&"+params:""),bearer?{headers:{Authorization:"Bearer "+key}}:undefined);
+ if(r.status==401)throw new Error("BAD_KEY");
+ if(!r.ok)throw new Error("HTTP "+r.status);
+ return r.json();
+}
+async function episodeStills(series,seasons,name,year,hint){
+ const key=String(store.get("tmdb","")||"").trim();
+ if(!key)return null;
+ const cache=store.get("stills",{}),hit=cache[series.id];
+ if(hit&&hit.key==key&&Date.now()-hit.at<7*864e5)return hit.map;
+ let id=+hint||0;
+ if(!id){
+  const res=(await tmdb(key,"/search/tv","query="+encodeURIComponent(name)+(year?"&first_air_date_year="+year:""))).results||[];
+  const want=plain(name),found=res.find(x=>plain(x.name)==want||plain(x.original_name)==want);
+  id=found?found.id:0;
+ }
+ if(!id)return null;
+ const map={};
+ for(const s of Object.keys(seasons)){
+  const j=await tmdb(key,`/tv/${id}/season/${s}`);
+  map[s]=Object.fromEntries((j.episodes||[]).filter(e=>e.still_path).map(e=>[String(e.episode_number),"https://image.tmdb.org/t/p/w300"+e.still_path]));
+ }
+ const all=store.get("stills",{});all[series.id]={key,at:Date.now(),map};
+ const ids=Object.keys(all);if(ids.length>300)delete all[ids[0]];
+ store.set("stills",all);
+ return map;
+}
+function continuing(){
+ const shows=new Set();
+ /* what was watched before this moment is hidden from the row (the history itself stays) */
+ const CONT_CLEARED_AT=Date.parse("2026-12-24T16:46:00Z");
+ return Object.values(hist).sort((a,b)=>b.at-a.at).filter(h=>{
+  if(h.at<=CONT_CLEARED_AT)return false;
+  if(h.item.kind=="ep"){const p=h.item.parent.key;if(shows.has(p))return false;shows.add(p);return true}return!done(h)}).slice(0,12);
+}
+/* providers write "Show - S01E02 - Title": keep the title */
+function episodeName(t,n){
+ const s=String(t||"").replace(/^.*?\bS\d{1,2}\s*[.\- ]?\s*E\d{1,4}\b\s*[-–:|.]*\s*/i,"").trim();
+ return s||`פרק ${n}`;
+}
+/* one line that scrolls sideways; arrows appear only with a mouse */
+function rail(box,id,title,items,all){
+ const top=el("div","railtop",`<h2 dir="auto">${esc(title)}</h2>`),line=el("div","rail");
+ if(all){const b=el("button","all","הכל");b.dataset.k=id+":all";b.onclick=all;top.append(b)}
+ for(const[dir,label,turn]of[[1,"הקודם",""],[-1,"הבא"," style=\"transform:scaleX(-1)\""]]){
+  const b=el("button","icon nudge",`<span${turn}>${svg("back")}</span>`);b.setAttribute("aria-label",label);b.tabIndex=-1;
+  b.onclick=()=>line.scrollBy({left:dir*line.clientWidth*.8,behavior:"smooth"});top.append(b);
+ }
+ line.append(...items.slice(0,20).map(i=>{
+  const c=card(i,i.open||(()=>openItem(i)));c.dataset.k=id+":"+i.key;
+  if(i.kind=="live")c.classList.add("tv");
+  else{c.classList.add("wide");c.querySelectorAll(".poster img").forEach(x=>x.remove());wideArt(c,i)}
+  return c}));
+ box.append(top,line);
+}
+/* wide cards show the title's own landscape picture (its backdrop), whole; without one the card shows the title */
+const artQ=[];let artBusy=0;
+const artSeen="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){artSeen.unobserve(e.target);artQ.push({c:e.target,i:e.target._item});runArt()}}),{rootMargin:"150px"}):null;
+function wideArt(c,i){c._item=i;if(artSeen)artSeen.observe(c);else{artQ.push({c,i});runArt()}}
+function runArt(){while(artBusy<2&&artQ.length){const{c,i}=artQ.shift();artBusy++;artOne(c,i).catch(()=>{}).finally(()=>{artBusy--;runArt()})}}
+/* a title the provider sends without a picture: TMDB's picture for the same name, when a TMDB key is saved */
+async function tmdbArt(base,series){
+ const key=String(store.get("tmdb","")||"").trim();
+ if(!key)return"";
+ const m=String(base.name||"").match(/^(.*?)\s*\((\d{4})\)\s*$/),name=(m?m[1]:String(base.name||"")).trim(),year=m?m[2]:"";
+ if(!name)return"";
+ try{
+  const q="query="+encodeURIComponent(name)+(year?(series?"&first_air_date_year=":"&year=")+year:"");
+  /* the titles are in Hebrew, so search in Hebrew first, then in the default language */
+  for(const lang of ["&language=he-IL",""]){
+   const hit=((await tmdb(key,series?"/search/tv":"/search/movie",q+lang)).results||[]).find(x=>x.backdrop_path||x.poster_path);
+   if(hit)return"https://image.tmdb.org/t/p/w780"+(hit.backdrop_path||hit.poster_path);
+  }
+  return"";
+ }catch{return""}
+}
+async function artOne(c,i){
+ const base=i.parent||i,series=i.kind=="ep"||base.kind=="series"||i.kind=="series";
+ const cache=store.get("art2",{}),hit=cache[base.key];
+ let url=hit&&Date.now()-hit.at<(hit.url?7:1)*864e5?hit.url:undefined;
+ if(url===undefined){
+  let d={};
+  try{d=(await api(series?"get_series_info":"get_vod_info",series?{series_id:base.id}:{vod_id:base.id})).info||{}}catch{return}
+  url=[].concat(d.backdrop_path||[])[0]||"";
+  if(!url)url=await tmdbArt(base,series);
+  const all=store.get("art2",{});all[base.key]={url,at:Date.now()};
+  const ks=Object.keys(all);if(ks.length>400)delete all[ks[0]];
+  store.set("art2",all);
+ }
+ if(url&&/^https?:/i.test(url)&&c.isConnected){c.querySelector(".poster").insertAdjacentHTML("afterbegin",`<img loading="lazy" decoding="async" alt="" src="${esc(url)}" referrerpolicy="no-referrer" onerror="imgFail(this)">`)}
+}
+
+/* ---------- screens ---------- */
+const S={
+ login(){
+  const f=document.createElement("form");
+  f.innerHTML=`<h1>הנגן שלי</h1><p style="color:var(--dim)">הזן את פרטי ה‑Xtream Codes שקיבלת מהספק שלך. אפשר גם להדביק קישור M3U מלא בשדה הראשון ולהשאיר את השאר ריק.</p>
+  <label>כתובת שרת<input name="s" dir="ltr" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="http://example.com:8080"></label>
+  <label>שם משתמש<input name="u" dir="ltr" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+  <label>סיסמה<input name="p" dir="ltr" type="password" autocomplete="off"></label>
+  <p class="err" role="alert" hidden></p><button class="btn">כניסה</button>`;
+  const err=f.querySelector(".err"),btn=f.querySelector(".btn");
+  f.onsubmit=async e=>{
+   e.preventDefault();err.hidden=true;btn.disabled=true;btn.textContent="מתחבר…";
+   try{const a=parseLogin(f.s.value,f.u.value,f.p.value);info=await login(a);acc=a;cache={};store.set("account",a);home("home")}
+   catch(x){err.textContent=x instanceof Fail?x.message:"משהו השתבש. נסה שוב.";err.hidden=false;btn.disabled=false;btn.textContent="כניסה"}
+  };
+  main.append(f);
+  if(about){const u=updateButton();f.append(u)}
+ },
+ async browse(v,ok){
+  const K=KIND[v.kind];main.append(head(K.title));
+  const wait=note("טוען…");main.append(wait);
+  const cats=list(await api(K.cats));if(!ok())return;wait.remove();
+  if(!cats.length){main.append(note("השרת לא מציע תוכן כאן."));return}
+  if(!v.cat){
+   /* the category tiles, like the TV's own list: tap one to open it */
+   const grid=el("div","catgrid");
+   for(const c of cats){const b=el("button","",esc(c.category_name));b.dir="auto";b.onclick=()=>{v.cat=String(c.category_id);render()};grid.append(b)}
+   main.append(grid);
+   return;
+  }
+  const bar=el("div","cats"),box=el("div","");main.append(bar,box);
+  const back=el("button","","כל הקטגוריות");back.onclick=()=>{v.cat=null;render()};bar.append(back);
+  let turn=0;
+  const load=async()=>{
+   const my=++turn;for(const b of bar.children)b.classList.toggle("on",b.dataset.id==v.cat);
+   const fresh=el("div","");bar.nextSibling&&[...main.children].slice([...main.children].indexOf(bar)+1).forEach(x=>x.remove());main.append(fresh);
+   fresh.append(note("טוען…"));
+   try{
+    const items=list(await api(K.items,{category_id:v.cat})).map(x=>norm(v.kind,x));
+    if(my!=turn||!ok())return;fresh.textContent="";
+    if(items.length)show(v.kind,items,fresh);else fresh.append(note("הקטגוריה הזאת ריקה."));
+   }catch(e){if(my==turn&&ok()){fresh.textContent="";fresh.append(note(e.message,load))}}
+  };
+  for(const c of cats){const b=el("button","",esc(c.category_name));b.dir="auto";b.dataset.id=c.category_id;b.onclick=()=>{v.cat=String(c.category_id);load()};bar.append(b)}
+  await load();bar.querySelector(".on")?.scrollIntoView({inline:"center",block:"nearest"});
+ },
+ async film(v,ok){
+  const i=v.item,page=el("div","sp");main.append(page);
+  const draw=(d={})=>{
+   const h=hist[i.key],going=h&&!done(h),at=document.activeElement?.dataset?.k;
+   const back=[].concat(d.backdrop_path||[])[0]||"";
+   const secs=+d.duration_secs||String(d.duration||"").split(":").reduce((t,n)=>t*60+(+n||0),0);
+   const meta=[String(d.releasedate||d.release_date||d.year||"").slice(0,4),secs?Math.round(secs/60)+" דקות":"",+d.rating?"דירוג "+d.rating:""].filter(Boolean).join(" · ");
+   page.innerHTML=`<div class="hero${back?"":" soft"}">${fillPic(back||i.img,"back")}<div class="shade"></div>
+    <button class="round back-btn" aria-label="חזרה">${svg("back")}</button>
+    <div class="info"><h1 dir="auto">${esc(i.name)}</h1>
+    ${going?`<div class="seen"><div class="bar"><i style="width:${share(h)*100}%"></i></div><span>${Math.round(h.pos/6e4)} מתוך ${Math.round(h.dur/6e4)} דקות</span></div>`:""}
+    <div class="acts"><button class="btn white" data-k="go">${svg("play")}${going?"המשך":"נגן"}</button>${going?'<button class="btn quiet" data-k="re">מההתחלה</button>':""}<button class="round" data-k="fav"></button></div></div></div>
+    <div class="about"><div><p class="meta">${esc(meta)}</p><p class="story" dir="auto">${esc(d.plot||d.description||"")}</p></div>
+    <dl>${[["בהשתתפות",d.cast||d.actors],["ז'אנרים",heGenres(d.genre)],["בימוי",d.director]].filter(r=>r[1]).map(r=>`<div><dt>${r[0]}: </dt><dd><bdi>${esc(r[1])}</bdi></dd></div>`).join("")}</dl></div>`;
+   page.querySelector(".back-btn").onclick=()=>goBack();
+   page.querySelector("[data-k=go]").onclick=()=>play([i],0);
+   const re=page.querySelector("[data-k=re]");if(re)re.onclick=()=>play([i],0,true);
+   const f=page.querySelector("[data-k=fav]"),lab=()=>{const on=!!fav[i.key];f.innerHTML=on?"✓":"+";f.setAttribute("aria-label",on?"הסר מהמועדפים":"הוסף למועדפים");f.setAttribute("aria-pressed",on)};
+   lab();f.onclick=()=>{toggleFav(i);lab();toast(fav[i.key]?"נוסף למועדפים":"הוסר מהמועדפים")};
+   if(at)page.querySelector(`[data-k="${at}"]`)?.focus({preventScroll:true});
+  };
+  draw();focusMain();
+  const r=await api("get_vod_info",{vod_id:i.id}).catch(()=>null);
+  if(r&&ok()){if(r.movie_data?.container_extension)i.ext=r.movie_data.container_extension;draw(r.info||{})}
+ },
+ async show(v,ok){
+  const i=v.item,title=head(i.name),wait=note("טוען…");main.append(title,wait);
+  const r=await api("get_series_info",{series_id:i.id});if(!ok())return;wait.remove();
+  const d=r.info||{},seasons={},extra={};
+  for(const e of list(r.episodes).flat())(seasons[e.season??1]??=[]).push(e);
+  const order=Object.keys(seasons).sort((a,b)=>a-b);
+  const all=order.flatMap(s=>seasons[s].sort((a,b)=>a.episode_num-b.episode_num).map(e=>{
+   const key=`ep:${i.id}:${e.id}`,x=e.info||{},clean=episodeName(e.title,e.episode_num);
+   const secs=+x.duration_secs||String(x.duration||"").split(":").reduce((t,n)=>t*60+(+n||0),0);
+   extra[key]={title:clean,plot:x.plot||x.overview||"",img:x.movie_image||x.cover_big||"",mins:Math.round(secs/60)};
+   return{key,kind:"ep",id:e.id,ext:e.container_extension||"mp4",name:clean,full:`${i.name} · ע${s} פ${e.episode_num}`,img:i.img,s,n:e.episode_num,parent:i,tmdb:+(d.tmdb_id||d.tmdb)||0}}));
+  if(!all.length){main.append(note("אין עדיין פרקים בסדרה הזאת."));return}
+  /* continue: the last episode watched, or the one after it if it was finished */
+  const last=all.filter(e=>hist[e.key]).sort((a,b)=>hist[b.key].at-hist[a.key].at)[0];
+  let next=last?all.indexOf(last):0;if(last&&done(hist[last.key])&&next+1<all.length)next++;
+  const cur=all[next],h=hist[cur.key],going=h&&!done(h),x=extra[cur.key];
+  v.s=v.s&&seasons[v.s]?v.s:cur.s;
+  const back=[].concat(d.backdrop_path||[])[0]||"",year=String(d.releaseDate||d.release_date||"").slice(0,4);
+  const page=el("div","sp",`<div class="hero${back?"":" soft"}">${fillPic(back||i.img,"back")}<div class="shade"></div>
+   <button class="round back-btn" aria-label="חזרה">${svg("back")}</button>
+   <div class="info"><h1 dir="auto">${esc(i.name)}</h1>
+   <p class="hmeta" dir="auto">${esc([order.length==1?"עונה אחת":order.length+" עונות",year,heGenres(d.genre),+d.rating?"דירוג "+d.rating:""].filter(Boolean).join(" • "))}</p>
+   <p class="hdesc" dir="auto">${esc(d.plot||"")}</p>
+   ${going?`<div class="seen"><div class="bar"><i style="width:${share(h)*100}%"></i></div><span>${Math.round(h.pos/6e4)} מתוך ${Math.round(h.dur/6e4)} דקות</span></div>`:""}
+   <div class="acts"><button class="btn white" data-k="go">${svg("play")}${last?"המשך":"נגן"} ע${esc(cur.s)} פ${esc(cur.n)}</button><button class="round" data-k="fav"></button></div></div></div>
+   <div class="stabs" role="tablist">${order.map(s=>`<button class="stab" data-s="${esc(s)}">עונה ${esc(s)}</button>`).join("")}</div>
+   <div class="erail"></div>`);
+  title.remove();main.append(page);
+  page.querySelector(".back-btn").onclick=()=>goBack();
+  page.querySelector("[data-k=go]").onclick=()=>play(all,next);
+  const f=page.querySelector("[data-k=fav]"),lab=()=>{const on=!!fav[i.key];f.innerHTML=on?"✓":"+";f.setAttribute("aria-label",on?"הסר מהמועדפים":"הוסף למועדפים");f.setAttribute("aria-pressed",on)};
+  lab();f.onclick=()=>{toggleFav(i);lab();toast(fav[i.key]?"נוסף למועדפים":"הוסר מהמועדפים")};
+  const box=page.querySelector(".erail"),tabs=page.querySelectorAll(".stab");
+  const draw=()=>{
+   tabs.forEach(b=>b.classList.toggle("on",b.dataset.s==v.s));
+   box.textContent="";
+   box.append(...all.filter(e=>e.s==v.s).map(e=>{
+    const h=hist[e.key],x=extra[e.key],o=el("button","ecard"+(e==cur?" now":""),`<span class="ethumb">${pic(x.img||back||i.img)}<span class="eb">ע${esc(e.s)} פ${esc(e.n)}</span>${h?`<span class="bar"><i style="width:${done(h)?100:share(h)*100}%"></i></span>`:""}</span><b dir="auto">${esc(x.title)}</b><small dir="auto">${esc(x.plot)}</small>`);
+    o.dataset.k=e.key;o.onclick=()=>play(all,all.indexOf(e));return o}));
+  };
+  tabs.forEach(b=>b.onclick=()=>{v.s=b.dataset.s;draw()});
+  draw();
+  if(String(store.get("tmdb","")||"").trim())episodeStills(i,seasons,i.name,year,d.tmdb||d.tmdb_id).then(map=>{
+   if(!map||!ok()||!page.isConnected)return;
+   for(const e of all){const p=map[e.s]?.[String(e.n)];if(p)extra[e.key].img=p}
+   draw();
+  }).catch(err=>{if(String(err.message)=="BAD_KEY"&&ok())toast("מפתח TMDB לא תקין. אפשר לתקן בהגדרות")});
+ },
+ async guide(v,ok){
+  const i=v.item;main.append(head(i.name));
+  const b=el("button","btn",svg("play")+"צפה בערוץ");b.onclick=()=>play([i],0);const a=el("div","acts");a.append(b);main.append(a);
+  const wait=note("טוען…");main.append(wait);
+  const l=await epg(i.id);if(!ok())return;wait.remove();
+  if(!l.length){main.append(note("הספק לא מפרסם לוח שידורים לערוץ הזה."));return}
+  const t=x=>new Date(x*1000).toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit"}),now=Date.now()/1000;
+  const box=el("div","facts");box.style.maxWidth="680px";
+  box.innerHTML=l.filter(p=>p.to>now).map(p=>`<div style="justify-content:start"><span style="white-space:nowrap" dir="ltr">${t(p.from)}</span><section><b dir="auto">${esc(p.title)}</b>${p.from<=now?' <small style="color:var(--hot)">עכשיו</small>':""}<br><small dir="auto">${esc(p.text)}</small></section></div>`).join("");
+  main.append(box);
+ },
+ async home(v,ok){
+  const box=el("div","home"),hero=el("div","hero wait");main.append(box);
+  const slot=()=>{const d=el("div","");box.append(d);return d};
+  const cont=continuing();
+  if(cont.length)rail(slot(),"cont","המשך צפייה",cont.map(h=>({...h.item,open:()=>openItem(h.item.parent||h.item)})));
+  /* the home screen shows only "continue watching" */
+  if(!cont.length)box.append(note("אין עדיין מה להמשיך לצפות"));
+  return;
+  const f=Object.values(fav),favLive=f.filter(i=>i.kind=="live"),favRest=f.filter(i=>i.kind!="live");
+  if(favLive.length)rail(slot(),"live","ערוצים מועדפים",favLive);
+  if(favRest.length)rail(slot(),"fav","הרשימה שלי",favRest);
+  const lines=HOME_RAILS.map(()=>slot());
+  let vc,sc;
+  try{[vc,sc]=await Promise.all([api("get_vod_categories"),api("get_series_categories")])}
+  catch(e){if(ok())box.append(note(e.message,()=>render()));return}
+  if(!ok())return;
+  /* only the categories the home rails show are downloaded, one small request for each */
+  const cats={vod:list(vc),series:list(sc)},need={vod:new Set(),series:new Set()};
+  for(const w of HOME_RAILS)for(const kind of["vod","series"]){const words=w[kind];if(!words)continue;for(const c of cats[kind])if(words.some(x=>sameText(c.category_name,x)))need[kind].add(String(c.category_id))}
+  /* one category at a time per worker, three workers, and a second try for a category that failed (the screens do one at a time) */
+  const fetchCat=async(kind,id)=>{for(let t=0;t<2;t++){try{return list(await api(kind=="vod"?"get_vod_streams":"get_series",{category_id:id}))}catch{await new Promise(r=>setTimeout(r,1000))}}return[]};
+  const jobs=["vod","series"].flatMap(kind=>[...need[kind]].map(id=>({kind,id})));
+  const got={vod:[],series:[]};
+  const worker=async()=>{for(let j;(j=jobs.shift());)got[j.kind].push(...await fetchCat(j.kind,j.id))};
+  await Promise.all([worker(),worker(),worker()]);
+  if(!ok())return;
+  const src={vod:{cats:cats.vod,items:got.vod,date:"added"},series:{cats:cats.series,items:got.series,date:"last_modified"}};
+  /* titles the user asked to keep off the home screen */
+  const HIDE_HOME=["קצת סוכר"];
+  const hiddenHome=x=>HIDE_HOME.some(w=>String(x.name||"").includes(w));
+  src.vod.items=src.vod.items.filter(x=>!hiddenHome(x));src.series.items=src.series.items.filter(x=>!hiddenHome(x));
+  /* the hero: a newest film or series that is drama, comedy, action and the like (no music, Israeli or TV shows), changes on each visit */
+  const skip=/מוזיק|שיר|הופע|קונצרט|ישראל|ישראלי|טלוויז|תוכני|כאן|ריאליטי|חדשות|ילדים|music|concert|israel|reality|news|kids|talk|live/i;
+  const catOk=(cats,x)=>{const c=cats.find(c=>String(c.category_id)==String(x.category_id));return!skip.test(c?.category_name||"")&&!skip.test(x.name||"")};
+  const pickNew=(list,cats,date,kind)=>list.filter(x=>catOk(cats,x)).sort((a,b)=>(+b[date]||0)-(+a[date]||0)).slice(0,12).map(x=>({x,kind}));
+  /* the big picture at the top of the home screen is off */
+  const HERO_ON=false;
+  const pool=HERO_ON?[...pickNew(src.vod.items,src.vod.cats,"added","vod"),...pickNew(src.series.items,src.series.cats,"last_modified","series")].filter(e=>e.x.stream_icon||e.x.cover):[];
+  let heroInfo=null;
+  if(!HERO_ON||!pool.length)hero.remove();
+  else{
+   const pickOne=pool[Math.floor(Math.random()*pool.length)];
+   if(!featured||!pool.some(e=>e.kind+":"+(e.x.stream_id||e.x.series_id)==featured))featured=pickOne.kind+":"+(pickOne.x.stream_id||pickOne.x.series_id);
+   const sel=pool.find(e=>e.kind+":"+(e.x.stream_id||e.x.series_id)==featured)||pickOne;
+   const i=norm(sel.kind,sel.x);heroInfo=i;
+   const draw=(d={})=>{
+    const back=[].concat(d.backdrop_path||[])[0]||"",h=hist[i.key],at=document.activeElement?.dataset?.k;
+    hero.className="hero"+(back?"":" soft");
+    const meta=[heGenres(d.genre),String(d.releasedate||d.releaseDate||d.release_date||d.year||"").slice(0,4),+d.rating?"דירוג "+d.rating:""].filter(Boolean).join(" • ");
+    hero.innerHTML=`${fillPic(back||i.img,"back")}<div class="shade"></div><div class="info"><h1 dir="auto">${esc(i.name)}</h1>
+    <p class="hmeta" dir="auto">${esc(meta)}</p>
+    <div class="acts"><button class="btn white" data-k="hero-play">${svg("play")}${i.kind=="series"?"פתח":h&&!done(h)?"המשך צפייה":"הפעל"}</button><button class="btn quiet" data-k="hero-info">מידע נוסף</button></div></div>`;
+    hero.querySelector("[data-k=hero-play]").onclick=()=>i.kind=="series"?openItem(i):play([i],0);
+    hero.querySelector("[data-k=hero-info]").onclick=()=>openItem(i);
+    if(at?.startsWith("hero"))hero.querySelector(`[data-k="${at}"]`).focus({preventScroll:true});
+    if(Object.keys(d).length)trailerFor(hero,i,d);
+   };
+   draw();
+   api(i.kind=="series"?"get_series_info":"get_vod_info",i.kind=="series"?{series_id:i.id}:{vod_id:i.id}).then(r=>{if(ok()&&hero.isConnected)draw(r.info||{})}).catch(()=>{});
+  }
+  /* the rails, matched by the category names the provider sends */
+  HOME_RAILS.forEach((w,n)=>{
+   const found=[],hits=[];
+   for(const kind of["vod","series"]){
+    const words=w[kind];if(!words)continue;
+    const S=src[kind];
+    for(const c of S.cats){
+     if(!words.some(x=>sameText(c.category_name,x)))continue;
+     hits.push({kind,id:String(c.category_id)});
+     for(const x of S.items)if(String(x.category_id)==String(c.category_id))found.push({x,kind});
+    }
+   }
+   const seen=new Set(),items=found.sort((a,b)=>(+b.x[src[b.kind].date]||0)-(+a.x[src[a.kind].date]||0))
+    .map(({x,kind})=>norm(kind,x)).filter(i=>!seen.has(i.key)&&seen.add(i.key)).slice(0,30);
+   if(!items.length){lines[n].remove();return}
+   rail(lines[n],"w"+n,w.title,items,hits.length==1?()=>open("browse",{kind:hits[0].kind,cat:hits[0].id}):null);
+  });
+  if(heroInfo){
+   const r=await api("get_vod_info",{vod_id:heroInfo.id}).catch(()=>null);
+   if(r&&ok()&&hero.isConnected){const i=heroInfo;if(r.movie_data?.container_extension)i.ext=r.movie_data.container_extension;
+    const d=r.info||{},back=[].concat(d.backdrop_path||[])[0]||"";
+    hero.querySelector(".info p")&&(hero.querySelector(".info p").textContent=d.plot||d.description||"")}
+  }
+ },
+ mine(){
+  main.append(head("שלי"));
+  const cont=continuing();
+  const part=(t,kind,items)=>{if(!items.length)return;main.append(el("h2","",t));const b=el("div","");main.append(b);kind=="cont"?(b.className="grid",b.append(...items.map(h=>card(h.item,()=>openItem(h.item.parent||h.item))))):show(kind,items,b)};
+  part("המשך צפייה","cont",cont);
+  const f=Object.values(fav);
+  for(const k of["live","vod","series"])part(k=="live"?"ערוצים מועדפים":k=="vod"?"סרטים מועדפים":"סדרות מועדפות",k,f.filter(i=>i.kind==k));
+  if(!cont.length&&!f.length)main.append(note("כאן יופיעו המועדפים שלך, ומה שהתחלת לראות ולא סיימת."));
+ },
+ async search(v,ok){
+  main.append(head("חיפוש"));
+  const q=el("input","");q.type="search";q.placeholder="שם ערוץ, סרט או סדרה";q.setAttribute("aria-label","חיפוש");q.value=v.q||"";q.dir="auto";main.append(q);
+  const out=el("div","");main.append(out);let turn=0,timer;
+  const run=async()=>{
+   const my=++turn,s=(v.q=q.value).trim().toLowerCase();out.textContent="";if(s.length<2)return;
+   out.append(note("מחפש…"));
+   const kinds=Object.keys(KIND),res=await Promise.allSettled(kinds.map(k=>api(KIND[k].items)));
+   if(my!=turn||!ok())return;out.textContent="";let any=false;
+   res.forEach((r,n)=>{if(r.status!="fulfilled")return;
+    const hit=list(r.value).filter(x=>String(x.name||"").toLowerCase().includes(s)).slice(0,120).map(x=>norm(kinds[n],x));
+    if(!hit.length)return;any=true;out.append(el("h2","",KIND[kinds[n]].title));const b=el("div","");out.append(b);show(kinds[n],hit,b)});
+   if(!any)out.append(res.every(r=>r.status=="rejected")?note(res[0].reason.message,run):note("לא נמצא כלום בשם הזה. נסה מילה קצרה יותר, או את השם באנגלית."));
+  };
+  q.oninput=()=>{clearTimeout(timer);timer=setTimeout(run,350)};
+  if(v.q)await run();else q.focus();
+ },
+ async account(v,ok){
+  main.append(head("הגדרות"));
+  const box=el("div","facts");main.append(box);
+  const draw=u=>{
+   const st={Active:"פעיל",Expired:"פג תוקף",Banned:"חסום",Disabled:"מושבת"}[u?.status]||u?.status||"";
+   const rows=[["שרת",acc.base],["שם משתמש",acc.user],["מצב המנוי",st],["בתוקף עד",u?(+u.exp_date?new Date(u.exp_date*1000).toLocaleDateString("he-IL"):"ללא הגבלה"):""],["צפיות במקביל",u?.max_connections||""],["גרסת האפליקציה",VERSION]];
+   box.innerHTML=rows.filter(r=>r[1]).map(r=>`<div><span>${r[0]}</span><b dir="auto">${esc(r[1])}</b></div>`).join("")};
+  draw(info?.user_info);
+  const acts=el("div","acts"),re=el("button","btn quiet","רענן רשימות"),out=el("button","btn quiet","התנתק");
+  re.onclick=()=>{cache={};info=null;for(const k in guides)delete guides[k];toast("הרשימות ייטענו מחדש")};
+  out.onclick=()=>{if(out.dataset.sure){acc=info=null;cache={};fav={};hist={};track=null;outbox={};["account","fav","hist","track","outbox"].forEach(k=>localStorage.removeItem(k));stack=[{name:"login"}];render()}
+   else{out.dataset.sure=1;out.textContent="לחץ שוב: המועדפים וההיסטוריה יימחקו"}};
+  if(about)acts.append(updateButton());acts.append(re,out);main.append(acts,xtreamSection(),tmdbSection(),trackSection());
+  if(!info){const r=await login(acc);if(ok()){info=r;draw(r.user_info)}}
+ }
+};
+const TABS=[["home","בית"],["live","ערוצים"],["vod","סרטים"],["series","סדרות"],["mine","שלי"],["search","חיפוש"],["account","הגדרות"]];
+async function render(keep){
+ const v=stack.at(-1),my=++token,ok=()=>my==token;
+ const at=keep?document.activeElement?.dataset?.k:v.at,y=keep?main.scrollTop:v.y||0;
+ waiting=[];main.textContent="";
+ nav.hidden=v.name=="login";
+ const tab=stack[0].kind||stack[0].name;
+ nav.innerHTML=TABS.map(([k,t])=>`<button data-tab="${k}" class="${k==tab?"on":""}${["search","account"].includes(k)?" ico":""}"${k==tab?' aria-current="page"':""}>${svg(k)}${t}</button>`).join("");mark();
+ for(const b of nav.children)b.onclick=()=>home(b.dataset.tab);
+ try{await S[v.name](v,ok)}catch(e){if(ok()){main.querySelectorAll(".msg").forEach(x=>x.remove());main.append(note(e instanceof Fail?e.message:"משהו השתבש בטעינה.",()=>render()))}}
+ if(!ok())return;
+ if(y)main.scrollTop=y;
+ const b=at&&[...main.querySelectorAll("[data-k]")].find(x=>x.dataset.k==at);
+ if(b)b.focus({preventScroll:!!y});else focusMain();
+}
+function focusMain(){
+ if(main.contains(document.activeElement))return;
+ (main.querySelector("form input,.go,.card,.btn,.cats .on")||main.querySelector("input,button"))?.focus({preventScroll:true});
+}
+function leave(){const v=stack.at(-1);if(v){v.at=document.activeElement?.dataset?.k;v.y=main.scrollTop}}
+function open(name,p){leave();stack.push({name,...p});render()}
+function home(tab){stack=[KIND[tab]?{name:"browse",kind:tab}:{name:tab}];render()}
+window.goBack=()=>{
+ if(stack.length>1){stack.pop();render();return true}
+ if(acc&&stack[0].kind!="home"&&stack[0].name!="home"){home("home");return true}
+ return false;
+};
+
+/* ---------- remote control: arrows move to the nearest item in that direction ---------- */
+addEventListener("keydown",e=>{
+ const D={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(!D)return;
+ const a=document.activeElement;
+ if(a?.tagName=="INPUT"&&D[0]&&a.value)return;
+ const f=a&&a!=document.body?a.getBoundingClientRect():null;
+ e.preventDefault();if(!f){focusMain();return}
+ let best=null,score=1e9;
+ const inBar=a.closest(".cats,nav");
+ for(const b of document.querySelectorAll("button,input,select")){
+  if(b.classList.contains("nudge"))continue;
+  if(b==a||b.disabled||!b.offsetParent)continue;
+  const r=b.getBoundingClientRect();
+  const ahead=D[0]?(D[0]>0?r.left-f.right:f.left-r.right):(D[1]>0?r.top-f.bottom:f.top-r.bottom);
+  if(ahead<-4)continue;
+  const gap=D[0]?Math.max(0,r.top-f.bottom,f.top-r.bottom):Math.max(0,r.left-f.right,f.left-r.right);
+  if(D[0]&&gap>0&&!b.closest("nav")&&!a.closest("nav"))continue; /* sideways stays in its line */
+  if(D[0]&&inBar&&inBar.matches(".cats")&&!inBar.contains(b)&&!b.closest("nav"))continue;
+  const off=D[0]?Math.abs(r.top+r.height/2-f.top-f.height/2):Math.abs(r.left+r.width/2-f.left-f.width/2);
+  const s=Math.max(0,ahead)*1.5+gap*3+off*.25;
+  if(s<score){score=s;best=b}
+ }
+ if(D[1]&&best?.closest(".cats"))best=best.closest(".cats").querySelector(".on")||best;
+ if(best){best.focus({preventScroll:true});best.scrollIntoView({block:"center",inline:best.closest(".cats")?"center":"nearest"})}
+ else if(D[1]<0)main.scrollTop=0;
+});
+
+/* mouse: the wheel moves the category line sideways */
+main.addEventListener("wheel",e=>{const c=e.target.closest?.(".cats");if(!c||e.deltaX||c.scrollWidth<=c.clientWidth)return;e.preventDefault();c.scrollLeft-=e.deltaY},{passive:false});
+const resume=store.get("resume",null);localStorage.removeItem("resume");
+if(acc&&resume&&Date.now()-resume.at<6e5&&Array.isArray(resume.stack)&&resume.stack.length){stack=resume.stack;render();setTimeout(()=>main.scrollTop=resume.scroll||0,400)}
+else if(acc)home("home");else{stack=[{name:"login"}];render()}
+if(acc){flush();pullState()}
+if(about){window.Native.ready();checkUpdate().catch(()=>{})}
+</script>
+</body>
+</html>

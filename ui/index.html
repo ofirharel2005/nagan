@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="48">
+<meta name="ui-version" content="49">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -718,7 +718,7 @@ const S={
   if(!v.cat){
    /* the category tiles, like the TV's own list: tap one to open it */
    const grid=el("div","catgrid");
-   for(const c of cats){const b=el("button","",`<i>${esc(String(c.category_id))}</i>${esc(c.category_name)}`);b.dir="auto";b.onclick=()=>{v.cat=String(c.category_id);render()};grid.append(b)}
+   for(const c of cats){const b=el("button","",esc(c.category_name));b.dir="auto";b.onclick=()=>{v.cat=String(c.category_id);render()};grid.append(b)}
    main.append(grid);
    return;
   }
