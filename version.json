@@ -1,10 +1,10 @@
 {
- "version": 21,
- "notes": "דף בית בסגנון ההירו המלא עם טריילר",
+ "version": 22,
+ "notes": "מפתח TMDB בראש ההגדרות",
  "android": {
   "code": {
-   "file": "r/21/index.html",
-   "sha256": "41dc6e46369221fc6bee7c3838fc69df823a8ae40b591f1ad371e83b4463fee6"
+   "file": "r/22/index.html",
+   "sha256": "6dd3003756098ab020fadebe3b2cba3f4e8804b4eeb585341a1edbd1881e8dfb"
   },
   "app": {
    "version": 3,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/21/pc.json",
-   "sha256": "256e92709c584f7b7dab6c3da63c2fd3be4237f8a4cc9e18218345c325ef2ecb"
+   "file": "r/22/pc.json",
+   "sha256": "ddc2ad67d843c57cd39c3b466ab8ad79fd124adaf6040bd5b1eea37f1d3164de"
   }
  }
 }
