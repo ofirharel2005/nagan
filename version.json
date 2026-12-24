@@ -1,10 +1,10 @@
 {
- "version": 74,
- "notes": "תמונות גדולות של סרטים וסדרות: איכות מלאה מ-TMDB, והתמונות נטענות מחדש",
+ "version": 75,
+ "notes": "תמונות גדולות: TMDB בגודל מלא קודם, גם בלי מזהה מהספק, ובכרטיסי הבית",
  "android": {
   "code": {
-   "file": "r/74/index.html",
-   "sha256": "34291676a62de20b3b72aa855076701b65959661a4d23d00d6fd64479c418ccd"
+   "file": "r/75/index.html",
+   "sha256": "3d040d329273a3949388f7eb02dd1f00e986e6609a2204810ec8ffbb81640256"
   },
   "app": {
    "version": 5,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/74/pc.json",
-   "sha256": "915a09858bb3d3bb8b7f2b24667af2b658421cdfd76e81fde61371ef89110dda"
+   "file": "r/75/pc.json",
+   "sha256": "f8bd74423a6cc0427959ff66b87f986a02fcf94bdddf4e5f137c63663f5c9c97"
   }
  }
 }
