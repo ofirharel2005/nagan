@@ -1,10 +1,10 @@
 {
- "version": 40,
- "notes": "החזרה לטעינה הקודמת של דף הבית",
+ "version": 41,
+ "notes": "תמונה מ‑TMDB לכותרות שהספק שולח בלי תמונה",
  "android": {
   "code": {
-   "file": "r/40/index.html",
-   "sha256": "425fbaeacaf460a590770d154985bce90a19861cd827343368acf93154445bfa"
+   "file": "r/41/index.html",
+   "sha256": "ab5e5a87c13c1e93d11d1d461b8132d4f60f7cc29cffaf62e0ad4c832424667a"
   },
   "app": {
    "version": 4,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/40/pc.json",
-   "sha256": "7f41d3fbc652820f5b968e4aa7a5852f5070230cf2b9e0deff5702dfc1161164"
+   "file": "r/41/pc.json",
+   "sha256": "d4de04ab99849c78f3b834010d54540ce445dc1544e1cdcacb27723f7b3c1919"
   }
  }
 }

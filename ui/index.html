@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="40">
+<meta name="ui-version" content="41">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -632,14 +632,27 @@ const artQ=[];let artBusy=0;
 const artSeen="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){artSeen.unobserve(e.target);artQ.push({c:e.target,i:e.target._item});runArt()}}),{rootMargin:"150px"}):null;
 function wideArt(c,i){c._item=i;if(artSeen)artSeen.observe(c);else{artQ.push({c,i});runArt()}}
 function runArt(){while(artBusy<2&&artQ.length){const{c,i}=artQ.shift();artBusy++;artOne(c,i).catch(()=>{}).finally(()=>{artBusy--;runArt()})}}
+/* a title the provider sends without a picture: TMDB's picture for the same name, when a TMDB key is saved */
+async function tmdbArt(base,series){
+ const key=String(store.get("tmdb","")||"").trim();
+ if(!key)return"";
+ const m=String(base.name||"").match(/^(.*?)\s*\((\d{4})\)\s*$/),name=(m?m[1]:String(base.name||"")).trim(),year=m?m[2]:"";
+ if(!name)return"";
+ try{
+  const q="query="+encodeURIComponent(name)+(year?(series?"&first_air_date_year=":"&year=")+year:"");
+  const hit=((await tmdb(key,series?"/search/tv":"/search/movie",q)).results||[]).find(x=>x.backdrop_path||x.poster_path);
+  return hit?"https://image.tmdb.org/t/p/w780"+(hit.backdrop_path||hit.poster_path):"";
+ }catch{return""}
+}
 async function artOne(c,i){
  const base=i.parent||i,series=i.kind=="ep"||base.kind=="series"||i.kind=="series";
  const cache=store.get("art",{}),hit=cache[base.key];
- let url=hit&&Date.now()-hit.at<7*864e5?hit.url:undefined;
+ let url=hit&&Date.now()-hit.at<(hit.url?7:1)*864e5?hit.url:undefined;
  if(url===undefined){
   let d={};
   try{d=(await api(series?"get_series_info":"get_vod_info",series?{series_id:base.id}:{vod_id:base.id})).info||{}}catch{return}
   url=[].concat(d.backdrop_path||[])[0]||"";
+  if(!url)url=await tmdbArt(base,series);
   const all=store.get("art",{});all[base.key]={url,at:Date.now()};
   const ks=Object.keys(all);if(ks.length>400)delete all[ks[0]];
   store.set("art",all);
