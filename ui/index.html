@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="17">
+<meta name="ui-version" content="19">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -17,8 +17,11 @@ button{cursor:pointer;text-align:start;padding:0}
 svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 [hidden]{display:none!important}
 #app{height:100%;display:flex;flex-direction:column}
-nav{order:2;display:flex;background:var(--panel);border-top:1px solid var(--line)}
-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 2px 8px;font-size:12.5px;color:var(--dim)}
+nav{order:-1;display:flex;align-items:center;gap:2px;background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;position:relative;z-index:5;padding:0 8px}
+nav::-webkit-scrollbar{display:none}
+nav::before{content:"הנגן שלי";font-weight:800;color:var(--hot);font-size:18px;white-space:nowrap;padding:0 10px 0 6px;margin-inline-end:6px}
+nav button{flex:none;display:flex;flex-direction:row;align-items:center;gap:6px;padding:14px 10px;font-size:14px;white-space:nowrap;color:var(--dim)}
+nav button svg{width:20px;height:20px}
 nav button.new::before{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:var(--hot);margin-inline-start:26px}
 nav button.on{color:var(--hot);font-weight:600}
 nav button:focus-visible{outline-offset:-3px}
@@ -77,6 +80,10 @@ input::placeholder{color:#7f9796}
 .home>.hero{padding:0}
 .hero .back{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top}
 .hero.soft .back{filter:brightness(.85)}
+.trailer{position:absolute;inset:0;overflow:hidden;container-type:size;pointer-events:none;background:#000}
+.trailer iframe{position:absolute;left:50%;top:50%;width:100%;height:100%;transform:translate(-50%,-50%);border:0}
+@supports(width:1cqw){.trailer iframe{width:max(100cqw,177.78cqh);height:max(100cqh,56.25cqw)}}
+.trailer .sound{position:absolute;top:14px;inset-inline-end:14px;pointer-events:auto;background:rgba(14,23,25,.6);color:var(--text,#eef3f1);border:2px solid rgba(238,243,241,.55);border-radius:20px;padding:6px 14px;font-size:14px}
 .shade{position:absolute;inset:0;background:linear-gradient(to top,var(--bg) 2%,rgba(14,23,25,.82) 32%,rgba(14,23,25,0) 75%)}
 .info{position:relative;padding:0 16px 4px;max-width:620px}
 .info h1{font-size:30px;text-align:right}
@@ -160,8 +167,8 @@ select{font:inherit;color:var(--text);background:var(--panel);border:1px solid v
  .rail{margin:0 -28px;padding:5px 28px}
  .rail .card{flex-basis:142px}
  .rail .card.tv{flex-basis:190px}
- #app{flex-direction:row}
- nav{order:0;flex-direction:column;width:118px;border-top:0;border-inline-end:1px solid var(--line);padding:14px 8px;gap:6px;justify-content:center}
+ #app{flex-direction:column}
+ nav{padding:0 24px;gap:6px}
  nav button{flex:none;padding:12px 4px;border-radius:10px;font-size:14px}
  nav button.on{background:var(--raise)}
  main{padding:24px 28px 40px}
@@ -409,6 +416,40 @@ function trackSection(){
   }
  };
  draw();return box;
+}
+
+/* ---------- trailer behind the home hero (needs the TMDB key) ---------- */
+async function trailerFor(hero,i,d){
+ const key=String(store.get("tmdb","")||"").trim();if(!key||!d||!Object.keys(d).length)return;
+ try{
+  const cache=store.get("trailers",{}),hit=cache[i.key];
+  let yt=hit&&Date.now()-hit.at<7*864e5?hit.yt:undefined;
+  if(yt===undefined){
+   let id=+(d.tmdb_id||d.tmdb)||0;
+   if(!id){
+    const year=String(d.releasedate||d.release_date||"").slice(0,4);
+    const res=(await tmdb(key,"/search/movie","query="+encodeURIComponent(i.name)+(year?"&year="+year:""))).results||[];
+    const want=plain(i.name),f=res.find(x=>plain(x.title||"")==want||plain(x.original_title||"")==want);
+    id=f?f.id:0;
+   }
+   yt=null;
+   if(id){
+    const v=(await tmdb(key,`/movie/${id}/videos`)).results||[];
+    const pick=v.filter(x=>x.site=="YouTube").sort((a,b)=>(b.type=="Trailer")-(a.type=="Trailer")||(b.official)-(a.official))[0];
+    yt=pick?pick.key:null;
+   }
+   const all=store.get("trailers",{});all[i.key]={at:Date.now(),yt};
+   const ks=Object.keys(all);if(ks.length>300)delete all[ks[0]];
+   store.set("trailers",all);
+  }
+  if(yt&&hero.isConnected)mountTrailer(hero,yt,true);
+ }catch{}
+}
+function mountTrailer(hero,yt,muted){
+ let f=hero.querySelector(".trailer");
+ if(!f){f=el("div","trailer");hero.querySelector(".shade").before(f)}
+ f.innerHTML=`<iframe allow="autoplay; encrypted-media" title="טריילר" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(yt)}?autoplay=1&mute=${muted?1:0}&controls=0&loop=1&playlist=${encodeURIComponent(yt)}&modestbranding=1&rel=0&playsinline=1"></iframe><button class="sound" type="button">${muted?"הפעל קול":"השתק"}</button>`;
+ f.querySelector(".sound").onclick=()=>mountTrailer(hero,yt,!muted);
 }
 
 /* ---------- key for episode pictures ---------- */
@@ -686,8 +727,10 @@ const S={
     hero.querySelector("[data-k=hero-play]").onclick=()=>play([i],0);
     hero.querySelector("[data-k=hero-info]").onclick=()=>openItem(i);
     if(at?.startsWith("hero"))hero.querySelector(`[data-k="${at}"]`).focus({preventScroll:true});
+    if(Object.keys(d).length)trailerFor(hero,i,d);
    };
    draw();
+   api("get_vod_info",{vod_id:i.id}).then(r=>{if(ok()&&hero.isConnected)draw(r.info||{})}).catch(()=>{});
   }
   /* the rails, matched by the category names the provider sends */
   HOME_RAILS.forEach((w,n)=>{
@@ -801,7 +844,6 @@ addEventListener("keydown",e=>{
   const gap=D[0]?Math.max(0,r.top-f.bottom,f.top-r.bottom):Math.max(0,r.left-f.right,f.left-r.right);
   if(D[0]&&gap>0&&!b.closest("nav")&&!a.closest("nav"))continue; /* sideways stays in its line */
   if(D[0]&&inBar&&inBar.matches(".cats")&&!inBar.contains(b)&&!b.closest("nav"))continue;
-  if(D[1]&&!!a.closest("nav")!=!!b.closest("nav")&&innerWidth>=760)continue;
   const off=D[0]?Math.abs(r.top+r.height/2-f.top-f.height/2):Math.abs(r.left+r.width/2-f.left-f.width/2);
   const s=Math.max(0,ahead)*1.5+gap*3+off*.25;
   if(s<score){score=s;best=b}
