@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="27">
+<meta name="ui-version" content="28">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -126,8 +126,9 @@ input::placeholder{color:#7f9796}
 .home .railtop{margin:26px 4px 6px}
 .home .railtop h2{font-size:clamp(17px,2.2vw,22px);font-weight:700}
 .home .rail{padding-inline:4px}
-.home .rail .card{flex:0 0 clamp(120px,15vw,170px)}
-.home .rail .card .poster{aspect-ratio:2/3;border-radius:8px}
+.home .rail .card{flex:0 0 clamp(210px,26vw,270px)}
+.home .rail .card .poster{aspect-ratio:16/9;border-radius:8px}
+.home .rail .card .poster span{padding:10px;font-size:15px;font-weight:600;color:var(--text)}
 
 .home .rail .card b{font-size:13.5px;margin-top:6px}
 .home .rail .card .poster:hover,.home .rail .card:focus-visible .poster{transform:scale(1.04)}
@@ -586,8 +587,27 @@ function rail(box,id,title,items,all){
  line.append(...items.map(i=>{
   const c=card(i,i.open||(()=>openItem(i)));c.dataset.k=id+":"+i.key;
   if(i.kind=="live")c.classList.add("tv");
+  else{c.classList.add("wide");c.querySelectorAll(".poster img").forEach(x=>x.remove());wideArt(c,i)}
   return c}));
  box.append(top,line);
+}
+/* wide cards show the title's own landscape picture (its backdrop), whole; without one the card shows the title */
+const artQ=[];let artBusy=0;
+function wideArt(c,i){artQ.push({c,i});runArt()}
+function runArt(){while(artBusy<3&&artQ.length){const{c,i}=artQ.shift();artBusy++;artOne(c,i).catch(()=>{}).finally(()=>{artBusy--;runArt()})}}
+async function artOne(c,i){
+ const base=i.parent||i,series=i.kind=="ep"||base.kind=="series"||i.kind=="series";
+ const cache=store.get("art",{}),hit=cache[base.key];
+ let url=hit&&Date.now()-hit.at<7*864e5?hit.url:undefined;
+ if(url===undefined){
+  let d={};
+  try{d=(await api(series?"get_series_info":"get_vod_info",series?{series_id:base.id}:{vod_id:base.id})).info||{}}catch{return}
+  url=[].concat(d.backdrop_path||[])[0]||"";
+  const all=store.get("art",{});all[base.key]={url,at:Date.now()};
+  const ks=Object.keys(all);if(ks.length>400)delete all[ks[0]];
+  store.set("art",all);
+ }
+ if(url&&/^https?:/i.test(url)&&c.isConnected){c.querySelector(".poster").insertAdjacentHTML("afterbegin",`<img loading="lazy" decoding="async" alt="" src="${esc(url)}" referrerpolicy="no-referrer" onerror="imgFail(this)">`)}
 }
 
 /* ---------- screens ---------- */

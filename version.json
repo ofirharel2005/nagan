@@ -1,10 +1,10 @@
 {
- "version": 27,
- "notes": "כרטיסים בפורמט פוסטר, התמונה מלאה בלי מתיחה",
+ "version": 28,
+ "notes": "כרטיסים רחבים עם תמונת הרקע של כל סרט",
  "android": {
   "code": {
-   "file": "r/27/index.html",
-   "sha256": "d16d0c909eb20cd6405b61ab27593b8b006a9c4e9749950d8934be5cd1929780"
+   "file": "r/28/index.html",
+   "sha256": "84208a431ed1482c0852828bc0f21067ff560066a5aa3a906321183c77a1ee1f"
   },
   "app": {
    "version": 3,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/27/pc.json",
-   "sha256": "b43d05694ef799ecd2651f3086acc91a2ae7b982f6585e9d80f0435cad7d8869"
+   "file": "r/28/pc.json",
+   "sha256": "2320469449ff17f21662a36bad1736686adfc835668037177637a34b6e008c4f"
   }
  }
 }
