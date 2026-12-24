@@ -1,10 +1,10 @@
 {
- "version": 98,
- "notes": "טלפון: הסרגל בצד במקום למעלה",
+ "version": 99,
+ "notes": "נגן במחשב: סרגל מינימלי",
  "android": {
   "code": {
-   "file": "r/98/index.html",
-   "sha256": "f2eb53aa6eec4a97681aaedbcedb759de2166f558f34f8c22dfd6845ef2df6aa"
+   "file": "r/99/index.html",
+   "sha256": "4a8730463112825c31b2f4a2c3e4ff42c57d4f3a5ff6d5a2ce4023300eed23a8"
   },
   "app": {
    "version": 6,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/98/pc.json",
-   "sha256": "340ac2ce3a2633a4108f9c8a51f2ef5479442cdec7ffddb58fe239c3bd909d9d"
+   "file": "r/99/pc.json",
+   "sha256": "53a3a928ceb95ce41d614bb50d96202d18253b90b42e2562a23898ccd609fa00"
   }
  }
 }
