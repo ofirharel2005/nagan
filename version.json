@@ -1,10 +1,10 @@
 {
- "version": 8,
- "notes": "מסך בית: דיסני+, אנימה, קומדיה, HBO Max, אקשן",
+ "version": 9,
+ "notes": "תמונות לכל פרק מ-TMDB",
  "android": {
   "code": {
-   "file": "r/8/index.html",
-   "sha256": "54a68f190dd42c18d9227569277fe932b36c41b566b9a7a0caa167d2ce0d01f4"
+   "file": "r/9/index.html",
+   "sha256": "574c43c312b6092014341c2e43254c4c762afa8f014f83f08fb7ebcc008b8557"
   },
   "app": {
    "version": 3,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/8/pc.json",
-   "sha256": "71dd0686059c8b85053884a8fa2447ad8edb6e00c7989986034be17fc6473a91"
+   "file": "r/9/pc.json",
+   "sha256": "28d99165bc3a948259f1d496a046fa2d14cd0ddccb291bfb7861b6405ed4d935"
   }
  }
 }

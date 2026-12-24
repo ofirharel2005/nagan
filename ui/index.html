@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="8">
+<meta name="ui-version" content="9">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -366,6 +366,20 @@ function trackSection(){
  draw();return box;
 }
 
+/* ---------- key for episode pictures ---------- */
+function tmdbSection(){
+ const box=el("div","track");
+ const draw=()=>{
+  const cur=String(store.get("tmdb","")||"").trim();
+  box.innerHTML=`<h2>תמונות לפרקים</h2><p style="color:var(--dim)">${cur?"מופעל. כל פרק מקבל את התמונה שלו מ‑TMDB.":"כדי שלכל פרק תהיה תמונה משלו, הדבק כאן מפתח TMDB. המפתח נשמר רק במכשיר הזה."}</p>
+  <form><input type="password" dir="ltr" autocomplete="off" aria-label="מפתח TMDB" placeholder="מפתח TMDB"><p class="err" role="alert" hidden></p><div class="acts"><button class="btn">שמור</button>${cur?'<button type="button" class="btn quiet">הסר</button>':""}</div></form>`;
+  const f=box.querySelector("form"),err=f.querySelector(".err");
+  f.onsubmit=e=>{e.preventDefault();const k=f.querySelector("input").value.trim();if(!k){err.textContent="הדבק את המפתח";err.hidden=false;return}store.set("tmdb",k);localStorage.removeItem("stills");toast("נשמר");draw()};
+  const rm=f.querySelector(".quiet");if(rm)rm.onclick=()=>{localStorage.removeItem("tmdb");localStorage.removeItem("stills");toast("הוסר");draw()};
+ };
+ draw();return box;
+}
+
 /* ---------- updates ---------- */
 const VERSION=+$("meta[name=ui-version]").content, SOURCE=window.Native?.source||"https://raw.githubusercontent.com/ofirharel2005/nagan/main/";
 let about=null,latest=null,updating=false,updateButtons=[];
@@ -409,6 +423,36 @@ const HOME_RAILS=[
 ];
 const plain=s=>String(s||"").toLowerCase().replace(/[\s+._\-'"]/g,"");
 const sameText=(name,word)=>plain(name).includes(plain(word));
+/* episode pictures from TMDB, with the key the user gave in the account screen */
+async function tmdb(key,path,params=""){
+ const bearer=key.length>60;
+ const r=await fetch("https://api.themoviedb.org/3"+path+"?include_adult=false"+(bearer?"":"&api_key="+encodeURIComponent(key))+(params?"&"+params:""),bearer?{headers:{Authorization:"Bearer "+key}}:undefined);
+ if(r.status==401)throw new Error("BAD_KEY");
+ if(!r.ok)throw new Error("HTTP "+r.status);
+ return r.json();
+}
+async function episodeStills(series,seasons,name,year,hint){
+ const key=String(store.get("tmdb","")||"").trim();
+ if(!key)return null;
+ const cache=store.get("stills",{}),hit=cache[series.id];
+ if(hit&&hit.key==key&&Date.now()-hit.at<7*864e5)return hit.map;
+ let id=+hint||0;
+ if(!id){
+  const res=(await tmdb(key,"/search/tv","query="+encodeURIComponent(name)+(year?"&first_air_date_year="+year:""))).results||[];
+  const want=plain(name),found=res.find(x=>plain(x.name)==want||plain(x.original_name)==want);
+  id=found?found.id:0;
+ }
+ if(!id)return null;
+ const map={};
+ for(const s of Object.keys(seasons)){
+  const j=await tmdb(key,`/tv/${id}/season/${s}`);
+  map[s]=Object.fromEntries((j.episodes||[]).filter(e=>e.still_path).map(e=>[String(e.episode_number),"https://image.tmdb.org/t/p/w300"+e.still_path]));
+ }
+ const all=store.get("stills",{});all[series.id]={key,at:Date.now(),map};
+ const ids=Object.keys(all);if(ids.length>300)delete all[ids[0]];
+ store.set("stills",all);
+ return map;
+}
 function continuing(){
  const shows=new Set();
  return Object.values(hist).sort((a,b)=>b.at-a.at).filter(h=>{
@@ -543,6 +587,11 @@ const S={
   };
   sel.onchange=()=>{v.s=sel.value;draw()};
   draw();
+  if(String(store.get("tmdb","")||"").trim())episodeStills(i,seasons,i.name,year,d.tmdb||d.tmdb_id).then(map=>{
+   if(!map||!ok()||!page.isConnected)return;
+   for(const e of all){const p=map[e.s]?.[String(e.n)];if(p)extra[e.key].img=p}
+   draw();
+  }).catch(err=>{if(String(err.message)=="BAD_KEY"&&ok())toast("מפתח TMDB לא תקין. אפשר לתקן בחשבון")});
  },
  async guide(v,ok){
   const i=v.item;main.append(head(i.name));
@@ -651,7 +700,7 @@ const S={
   re.onclick=()=>{cache={};info=null;for(const k in guides)delete guides[k];toast("הרשימות ייטענו מחדש")};
   out.onclick=()=>{if(out.dataset.sure){acc=info=null;cache={};fav={};hist={};track=null;outbox={};["account","fav","hist","track","outbox"].forEach(k=>localStorage.removeItem(k));stack=[{name:"login"}];render()}
    else{out.dataset.sure=1;out.textContent="לחץ שוב: המועדפים וההיסטוריה יימחקו"}};
-  if(about)acts.append(updateButton());acts.append(re,out);main.append(acts,trackSection());
+  if(about)acts.append(updateButton());acts.append(re,out);main.append(acts,trackSection(),tmdbSection());
   if(!info){const r=await login(acc);if(ok()){info=r;draw(r.user_info)}}
  }
 };
