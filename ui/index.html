@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="58">
+<meta name="ui-version" content="59">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -341,6 +341,19 @@ async function epg(id){
  guides[id]={at:Date.now(),l};return l;
 }
 /* long lists are added in portions while scrolling */
+/* the device keeps each full list (films, series, channels) in IndexedDB, so search does not wait for the server every time */
+const DB_NAME="hanagan",DB_STORE="lists";
+let dbP=null;
+function db(){return dbP??=new Promise((res,rej)=>{const r=indexedDB.open(DB_NAME,1);r.onupgradeneeded=()=>r.result.createObjectStore(DB_STORE);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function idbGet(k){const d=await db();return new Promise((res,rej)=>{const q=d.transaction(DB_STORE).objectStore(DB_STORE).get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>rej(q.error)})}
+async function idbSet(k,v){const d=await db();return new Promise((res,rej)=>{const t=d.transaction(DB_STORE,"readwrite");t.objectStore(DB_STORE).put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
+/* the full list of one kind: from the device when it is there (refreshed in the background once a day), otherwise from the server */
+async function fullList(kind){
+ const key="all:"+kind,hit=await idbGet(key).catch(()=>null);
+ const refresh=async()=>{const items=list(await api(KIND[kind].items));await idbSet(key,{items,at:Date.now()}).catch(()=>{});return items};
+ if(hit){if(Date.now()-hit.at>=864e5)refresh().catch(()=>{});return hit.items}
+ return refresh();
+}
 /* on a TV (no pointer) the lists come in smaller steps, so the picture requests do not hold up the list itself */
 const TV_SCREEN=matchMedia("(pointer:none)").matches;
 function fill(box,items,make){
@@ -935,7 +948,7 @@ const S={
   const run=async()=>{
    const my=++turn,s=(v.q=q.value).trim().toLowerCase();out.textContent="";if(s.length<2)return;
    out.append(note("מחפש…"));
-   const kinds=Object.keys(KIND),res=await Promise.allSettled(kinds.map(k=>api(KIND[k].items)));
+   const kinds=Object.keys(KIND),res=await Promise.allSettled(kinds.map(k=>fullList(k)));
    if(my!=turn||!ok())return;out.textContent="";let any=false;
    res.forEach((r,n)=>{if(r.status!="fulfilled")return;
     const hit=list(r.value).filter(x=>String(x.name||"").toLowerCase().includes(s)).slice(0,120).map(x=>norm(kinds[n],x));
@@ -955,7 +968,7 @@ const S={
   draw(info?.user_info);
   const acts=el("div","acts"),re=el("button","btn quiet","רענן רשימות"),out=el("button","btn quiet","התנתק");
   re.onclick=()=>{cache={};info=null;for(const k in guides)delete guides[k];toast("הרשימות ייטענו מחדש")};
-  out.onclick=()=>{if(out.dataset.sure){acc=info=null;cache={};fav={};hist={};track=null;outbox={};["account","fav","hist","track","outbox"].forEach(k=>localStorage.removeItem(k));stack=[{name:"login"}];render()}
+  out.onclick=()=>{if(out.dataset.sure){acc=info=null;cache={};fav={};hist={};track=null;outbox={};["account","fav","hist","track","outbox"].forEach(k=>localStorage.removeItem(k));try{indexedDB.deleteDatabase(DB_NAME);dbP=null}catch{}stack=[{name:"login"}];render()}
    else{out.dataset.sure=1;out.textContent="לחץ שוב: המועדפים וההיסטוריה יימחקו"}};
   if(about)acts.append(updateButton());acts.append(re,out);main.append(acts,xtreamSection(),tmdbSection(),trackSection());
   if(!info){const r=await login(acc);if(ok()){info=r;draw(r.user_info)}}

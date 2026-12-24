@@ -1,10 +1,10 @@
 {
- "version": 58,
- "notes": "בטלוויזיה הרשימות נטענות בצעדים קטנים יותר, כדי שהתמונות לא יעכבו את הרשימה",
+ "version": 59,
+ "notes": "חיפוש: הקטלוג נשמר במכשיר ב‑IndexedDB ומתעדכן פעם ביום",
  "android": {
   "code": {
-   "file": "r/58/index.html",
-   "sha256": "99f64a068baadf7fabc5396e2bf9e44ab122bee75a59ffc42468d414f528c120"
+   "file": "r/59/index.html",
+   "sha256": "454f8ef80645da842414152ae63207b9e386caf112520b2c43f5e178ba5c01fe"
   },
   "app": {
    "version": 5,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/58/pc.json",
-   "sha256": "a81d606b52ec5f41170a16662b73334152271839e6ea2213a3baee77e328f473"
+   "file": "r/59/pc.json",
+   "sha256": "a42bd6bdf2ac211d9da386c67e7890d60ab0afbdcbcf9ddd64d17426fd58a0cb"
   }
  }
 }
