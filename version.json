@@ -1,10 +1,10 @@
 {
- "version": 61,
- "notes": "החזרה: בלי עדכון אוטומטי ובלי שליחה מיותרת בהפעלה",
+ "version": 62,
+ "notes": "כניסה לסדרה: אם הספק לא עונה, מוצגת הודעה ואפשרות לנסות שוב",
  "android": {
   "code": {
-   "file": "r/61/index.html",
-   "sha256": "0e34d9a7abcb3ae01000298f84eec755bf6378143b3b53e28489fd185072b869"
+   "file": "r/62/index.html",
+   "sha256": "0e0652cb31b04e839dceebfef64598900fc0f3a3aa6955caaf2221e70dec52d5"
   },
   "app": {
    "version": 5,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/61/pc.json",
-   "sha256": "33a47c4e032e9d29c4bd27f256a42b9404297bc78f8f4c687cd368fa7d359821"
+   "file": "r/62/pc.json",
+   "sha256": "04b9d09a935dba1e566af4e134964bd91612c4de01fa030728c7c2251ccff106"
   }
  }
 }

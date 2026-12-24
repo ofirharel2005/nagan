@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="61">
+<meta name="ui-version" content="62">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -791,7 +791,9 @@ const S={
  },
  async show(v,ok){
   const i=v.item,title=head(i.name),wait=note("טוען…");main.append(title,wait);
-  const r=await api("get_series_info",{series_id:i.id});if(!ok())return;wait.remove();
+  /* when the provider does not answer, the page says so and offers a retry, instead of staying on "loading" */
+  let r;try{r=await api("get_series_info",{series_id:i.id})}catch{if(ok()){wait.remove();main.append(note("לא הצלחתי לטעון את הסדרה כרגע.",()=>render()))}return}
+  if(!ok())return;wait.remove();
   const d=r.info||{},seasons={},extra={};
   for(const e of list(r.episodes).flat())(seasons[e.season??1]??=[]).push(e);
   const order=Object.keys(seasons).sort((a,b)=>a-b);
