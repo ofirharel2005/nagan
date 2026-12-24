@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="72">
+<meta name="ui-version" content="73">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -671,6 +671,18 @@ async function officialPlot(tid,kind){
  if(out){const all=store.get("plots",{});all[ck]=out;store.set("plots",all)}
  return out;
 }
+/* the big picture of a series or film at full size (4K when TMDB has it), found by the TMDB id and kept on the device */
+async function hdPicture(tid,kind){
+ tid=+tid||0;
+ const key=String(store.get("tmdb","")||"").trim();
+ if(!tid||!key)return"";
+ const cache=store.get("hdpic",{}),ck=kind+":"+tid;
+ if(cache[ck])return cache[ck];
+ const j=await tmdb(key,`/${kind=="series"?"tv":"movie"}/${tid}`,"");
+ const u=j.backdrop_path?"https://image.tmdb.org/t/p/original"+j.backdrop_path:"";
+ if(u){const all=store.get("hdpic",{});all[ck]=u;store.set("hdpic",all)}
+ return u;
+}
 /* a series or film description: the official Hebrew text when there is one, otherwise the provider's text, translated only if it has no Hebrew */
 async function descriptionFor(text,tid,kind){
  const off=await officialPlot(tid,kind).catch(()=>"");
@@ -871,6 +883,7 @@ const S={
    page.querySelector(".back-btn").onclick=()=>goBack();
    const story=page.querySelector(".story"),src=d.plot||d.description||"";
    descriptionFor(src,d.tmdb_id||d.tmdb,"movie").then(t=>{if(t&&ok()&&story.isConnected)story.textContent=t}).catch(()=>{});
+   hdPicture(d.tmdb_id||d.tmdb,"movie").then(u=>{const im=u&&ok()&&page.isConnected&&page.querySelector(".hero img.back");if(im)im.src=u}).catch(()=>{});
    page.querySelector("[data-k=go]").onclick=()=>play([i],0);
    const re=page.querySelector("[data-k=re]");if(re)re.onclick=()=>play([i],0,true);
    const rmc=page.querySelector("[data-k=rmc]");if(rmc)rmc.onclick=()=>{hideCont(i.key);rmc.remove()};
@@ -915,6 +928,7 @@ const S={
   title.remove();main.append(page);
   const rmc=page.querySelector("[data-k=rmc]");if(rmc)rmc.onclick=()=>{hideCont(i.key);rmc.remove()};
   descriptionFor(d.plot||"",d.tmdb_id||d.tmdb,"series").then(t=>{if(t&&ok()&&page.isConnected)page.querySelector(".hdesc").textContent=t}).catch(()=>{});
+  hdPicture(d.tmdb_id||d.tmdb,"series").then(u=>{const im=u&&ok()&&page.isConnected&&page.querySelector(".hero img.back");if(im)im.src=u}).catch(()=>{});
   page.querySelector(".back-btn").onclick=()=>goBack();
   page.querySelector("[data-k=go]").onclick=()=>play(all,next);
   const f=page.querySelector("[data-k=fav]"),lab=()=>{const on=!!fav[i.key];f.innerHTML=on?"✓":"+";f.setAttribute("aria-label",on?"הסר מהמועדפים":"הוסף למועדפים");f.setAttribute("aria-pressed",on)};

@@ -1,10 +1,10 @@
 {
- "version": 72,
- "notes": "המשך צפייה: אפשר להסיר פריט מהשורה מעמוד הסדרה או הסרט",
+ "version": 73,
+ "notes": "תמונה גדולה בעמוד סדרה וסרט: איכות 4K כשיש ב-TMDB",
  "android": {
   "code": {
-   "file": "r/72/index.html",
-   "sha256": "a9bad6d1882ea879bb3b1deba84273a5af77e87768dcd8770e285b72ca48f331"
+   "file": "r/73/index.html",
+   "sha256": "71d5c2be84dee9fe7d3149ef943211f52a3c23d8d51bb795be056e30fac49768"
   },
   "app": {
    "version": 5,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/72/pc.json",
-   "sha256": "4627540fe780aa4d2ef8032356aefeeffd4a27188c58613f920f8c0d37665b22"
+   "file": "r/73/pc.json",
+   "sha256": "c303273e948e32d609270ad30fc7a5ac9664a94c2a76298967f449f03d5bea0a"
   }
  }
 }
