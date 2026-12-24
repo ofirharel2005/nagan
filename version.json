@@ -1,10 +1,10 @@
 {
- "version": 55,
- "notes": "שמות הפרקים בפורמט S ו‑E, וניקוי היסטוריית הצפייה",
+ "version": 56,
+ "notes": "שמות ותיאורים של פרקים בעברית מ‑TMDB, תמונות פרקים שמופיעות מהר יותר בדף סדרה",
  "android": {
   "code": {
-   "file": "r/55/index.html",
-   "sha256": "6d4dc916561f01e8023a0a0ac2a6b79642aa5d0136672d0d04027aee6b505565"
+   "file": "r/56/index.html",
+   "sha256": "c7f2a6eb3175bfa25650ebb86bec22839ad60d5d95ed27c2f35186aa470af244"
   },
   "app": {
    "version": 5,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/55/pc.json",
-   "sha256": "2acda506ae081fc3691639bfec2d9c9e2f749c6cf56a8d487fc679a6b7d71e53"
+   "file": "r/56/pc.json",
+   "sha256": "6dc27cf14eecd2e7b1e71a31092f4fd514f5affc0eff2e5998ffabbb46299cbb"
   }
  }
 }

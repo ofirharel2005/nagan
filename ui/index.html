@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="55">
+<meta name="ui-version" content="56">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -608,10 +608,10 @@ async function tmdb(key,path,params=""){
  if(!r.ok)throw new Error("HTTP "+r.status);
  return r.json();
 }
-async function episodeStills(series,seasons,name,year,hint){
+async function episodeStills(series,seasons,name,year,hint,onSeason){
  const key=String(store.get("tmdb","")||"").trim();
  if(!key)return null;
- const cache=store.get("stills",{}),hit=cache[series.id];
+ const cache=store.get("stills2",{}),hit=cache[series.id];
  if(hit&&hit.key==key&&Date.now()-hit.at<7*864e5)return hit.map;
  let id=+hint||0;
  if(!id){
@@ -621,13 +621,15 @@ async function episodeStills(series,seasons,name,year,hint){
  }
  if(!id)return null;
  const map={};
- for(const s of Object.keys(seasons)){
-  const j=await tmdb(key,`/tv/${id}/season/${s}`);
-  map[s]=Object.fromEntries((j.episodes||[]).filter(e=>e.still_path).map(e=>[String(e.episode_number),"https://image.tmdb.org/t/p/w300"+e.still_path]));
- }
- const all=store.get("stills",{});all[series.id]={key,at:Date.now(),map};
+ /* all seasons at once; each one's pictures appear as soon as it arrives */
+ await Promise.all(Object.keys(seasons).map(async s=>{
+  const j=await tmdb(key,`/tv/${id}/season/${s}`,"language=he-IL").catch(err=>{if(String(err.message)=="BAD_KEY")throw err;return{}});
+  map[s]=Object.fromEntries((j.episodes||[]).map(e=>[String(e.episode_number),{img:e.still_path?"https://image.tmdb.org/t/p/w300"+e.still_path:"",name:/^episode\s*\d+$/i.test(e.name||"")?"":(e.name||""),plot:e.overview||""}]));
+  if(onSeason)onSeason(map);
+ }));
+ const all=store.get("stills2",{});all[series.id]={key,at:Date.now(),map};
  const ids=Object.keys(all);if(ids.length>300)delete all[ids[0]];
- store.set("stills",all);
+ store.set("stills2",all);
  return map;
 }
 function continuing(){
@@ -641,7 +643,8 @@ function continuing(){
 /* providers write "Show - S01E02 - Title": keep the title */
 function episodeName(t,n){
  const s=String(t||"").replace(/^.*?\bS\d{1,2}\s*[.\- ]?\s*E\d{1,4}\b\s*[-–:|.]*\s*/i,"").trim();
- return s||`פרק ${n}`;
+ /* a name without Hebrew letters (like "Episode 1") is shown as "פרק N" */
+ return /[\u0590-\u05FF]/.test(s)?s:`פרק ${n}`;
 }
 /* one line that scrolls sideways; arrows appear only with a mouse */
 function rail(box,id,title,items,all){
@@ -808,10 +811,10 @@ const S={
   };
   tabs.forEach(b=>b.onclick=()=>{v.s=b.dataset.s;draw()});
   draw();
-  if(String(store.get("tmdb","")||"").trim())episodeStills(i,seasons,i.name,year,d.tmdb||d.tmdb_id).then(map=>{
+  const putPics=m=>{if(!ok()||!page.isConnected)return;for(const e of all){const p=m[e.s]?.[String(e.n)];if(!p)continue;if(p.img)extra[e.key].img=p.img;if(p.name)extra[e.key].title=p.name;if(p.plot)extra[e.key].plot=p.plot}draw()};
+  if(String(store.get("tmdb","")||"").trim())episodeStills(i,seasons,i.name,year,d.tmdb||d.tmdb_id,putPics).then(map=>{
    if(!map||!ok()||!page.isConnected)return;
-   for(const e of all){const p=map[e.s]?.[String(e.n)];if(p)extra[e.key].img=p}
-   draw();
+   putPics(map);
   }).catch(err=>{if(String(err.message)=="BAD_KEY"&&ok())toast("מפתח TMDB לא תקין. אפשר לתקן בהגדרות")});
  },
  async guide(v,ok){
