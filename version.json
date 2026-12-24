@@ -1,10 +1,10 @@
 {
- "version": 38,
- "notes": "דילוג על הפתיח בטלפון ובטלוויזיה",
+ "version": 39,
+ "notes": "דף הבית נטען מהר יותר: רק הקטגוריות שמוצגות בו",
  "android": {
   "code": {
-   "file": "r/38/index.html",
-   "sha256": "a5874d328a508e40fc51b34c79b6cf7f9330bbbd5f85e8c4bc3151b7248f04c9"
+   "file": "r/39/index.html",
+   "sha256": "539d4e8d9f9071341e0caf8680922eca14b73f0cbdfd1421555b9c14883df7ae"
   },
   "app": {
    "version": 4,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/38/pc.json",
-   "sha256": "f6a0ce95ef62c6fb2ca5de48eb5f0758d2b6757c059eaccf6e90a8cb1b3bdc55"
+   "file": "r/39/pc.json",
+   "sha256": "1f4113e8d91fbb350d2471d45c4973c61998c85fdd12dffeda91f1b03dbadf69"
   }
  }
 }
