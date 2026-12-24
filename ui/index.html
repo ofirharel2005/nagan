@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="77">
+<meta name="ui-version" content="78">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -106,8 +106,8 @@ input::placeholder{color:#7f9796}
 .stab.on{background:#2b3236;color:#fff;font-weight:600}
 .erail{display:flex;gap:12px;overflow-x:auto;padding:10px 4px 22px;scrollbar-width:none}
 .erail::-webkit-scrollbar{display:none}
-/* on the TV the episodes go down in rows, so they are all seen by scrolling down, not sideways */
-@media (pointer:none){.erail{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));overflow:visible;gap:14px}}
+/* the episodes go down in rows, so they are all seen by scrolling down, not sideways */
+.erail{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));overflow:visible;gap:14px}
 .ecard{flex:0 0 clamp(240px,28vw,300px);background:#1c2326;border:0;border-radius:8px;overflow:hidden;text-align:right;color:var(--text);padding:0 0 12px;display:flex;flex-direction:column;gap:6px;font:inherit}
 .ecard.now{outline:2px solid #fff;outline-offset:-2px}
 .ecard .ethumb{position:relative;display:block;aspect-ratio:16/9;background:#000}

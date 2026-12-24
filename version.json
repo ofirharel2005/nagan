@@ -1,10 +1,10 @@
 {
- "version": 77,
- "notes": "טלוויזיה: הפרקים של סדרה יורדים לשורות למטה במקום להמשיך הצידה",
+ "version": 78,
+ "notes": "פרקים: יורדים לשורות למטה בכל המכשירים",
  "android": {
   "code": {
-   "file": "r/77/index.html",
-   "sha256": "961d9eb312cc6220e579362286cfae6713896c98c5372fa2e131cd8e493b360b"
+   "file": "r/78/index.html",
+   "sha256": "50bc4d3906f5b53f29221e95ddf81fdf05d916dc1498ec688faacaf7c38d49f9"
   },
   "app": {
    "version": 5,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/77/pc.json",
-   "sha256": "79ff9e650356b1fe12e5b6de7301a5027b247fd6d04d30f26318bcbbb1a0d2b0"
+   "file": "r/78/pc.json",
+   "sha256": "c4dd091d8497cb146df988c021d5e6c57da2ae1342e10550a76376b47f2ab527"
   }
  }
 }
