@@ -1,10 +1,10 @@
 {
- "version": 56,
- "notes": "שמות ותיאורים של פרקים בעברית מ‑TMDB, תמונות פרקים שמופיעות מהר יותר בדף סדרה",
+ "version": 57,
+ "notes": "פתיחת קטגוריה שכבר נפתחה מופיעה מיד מהמכשיר",
  "android": {
   "code": {
-   "file": "r/56/index.html",
-   "sha256": "c7f2a6eb3175bfa25650ebb86bec22839ad60d5d95ed27c2f35186aa470af244"
+   "file": "r/57/index.html",
+   "sha256": "5eca780ffd24ad110d8bfd804314eeef7f778bad9b7164e64cb8ad0788337f84"
   },
   "app": {
    "version": 5,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/56/pc.json",
-   "sha256": "6dc27cf14eecd2e7b1e71a31092f4fd514f5affc0eff2e5998ffabbb46299cbb"
+   "file": "r/57/pc.json",
+   "sha256": "df570bc8c5d4eb9d8617b9241ed649fd0a200e79a30b935d66c5f4e7ddcb4881"
   }
  }
 }

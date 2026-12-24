@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="56">
+<meta name="ui-version" content="57">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -736,9 +736,13 @@ const S={
    const fresh=el("div","");bar.nextSibling&&[...main.children].slice([...main.children].indexOf(bar)+1).forEach(x=>x.remove());main.append(fresh);
    fresh.append(note("טוען…"));
    try{
-    const items=list(await api(K.items,{category_id:v.cat})).map(x=>norm(v.kind,x));
-    if(my!=turn||!ok())return;fresh.textContent="";
-    if(items.length)show(v.kind,items,fresh);else fresh.append(note("הקטגוריה הזאת ריקה."));
+    /* a category opened before shows at once from the device, and the fresh list replaces it when it arrives */
+    const key=v.kind+":"+v.cat,saved=store.get("catlist",{});
+    const draw=raw=>{if(my!=turn||!ok())return;fresh.textContent="";const items=raw.map(x=>norm(v.kind,x));if(items.length)show(v.kind,items,fresh);else fresh.append(note("הקטגוריה הזאת ריקה."))};
+    if(saved[key]&&Date.now()-saved[key].at<864e5)draw(saved[key].raw);
+    const raw=list(await api(K.items,{category_id:v.cat}));
+    try{const all=store.get("catlist",{});all[key]={raw,at:Date.now()};const ks=Object.keys(all);if(ks.length>8)delete all[ks[0]];store.set("catlist",all)}catch{}
+    draw(raw);
    }catch(e){if(my==turn&&ok()){fresh.textContent="";fresh.append(note(e.message,load))}}
   };
   for(const c of cats){const b=el("button","",esc(c.category_name));b.dir="auto";b.dataset.id=c.category_id;b.onclick=()=>{v.cat=String(c.category_id);load()};bar.append(b)}
