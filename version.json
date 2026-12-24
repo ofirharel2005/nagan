@@ -1,10 +1,10 @@
 {
- "version": 39,
- "notes": "דף הבית נטען מהר יותר: רק הקטגוריות שמוצגות בו",
+ "version": 40,
+ "notes": "החזרה לטעינה הקודמת של דף הבית",
  "android": {
   "code": {
-   "file": "r/39/index.html",
-   "sha256": "539d4e8d9f9071341e0caf8680922eca14b73f0cbdfd1421555b9c14883df7ae"
+   "file": "r/40/index.html",
+   "sha256": "425fbaeacaf460a590770d154985bce90a19861cd827343368acf93154445bfa"
   },
   "app": {
    "version": 4,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/39/pc.json",
-   "sha256": "1f4113e8d91fbb350d2471d45c4973c61998c85fdd12dffeda91f1b03dbadf69"
+   "file": "r/40/pc.json",
+   "sha256": "7f41d3fbc652820f5b968e4aa7a5852f5070230cf2b9e0deff5702dfc1161164"
   }
  }
 }
