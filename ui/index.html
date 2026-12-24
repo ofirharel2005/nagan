@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="67">
+<meta name="ui-version" content="68">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -808,9 +808,10 @@ const S={
   for(const e of list(r.episodes).flat())(seasons[e.season??1]??=[]).push(e);
   const order=Object.keys(seasons).sort((a,b)=>a-b);
   const all=order.flatMap(s=>seasons[s].sort((a,b)=>a.episode_num-b.episode_num).map(e=>{
-   const key=`ep:${i.id}:${e.id}`,x=e.info||{},clean=episodeName(e.title,e.episode_num);
+   /* the episode name comes only from TMDB's Hebrew entry; the provider's text is often machine translated, so it is not used */
+   const key=`ep:${i.id}:${e.id}`,x=e.info||{},clean="פרק "+e.episode_num;
    const secs=+x.duration_secs||String(x.duration||"").split(":").reduce((t,n)=>t*60+(+n||0),0);
-   extra[key]={title:clean,plot:x.plot||x.overview||"",img:x.movie_image||x.cover_big||"",mins:Math.round(secs/60)};
+   extra[key]={title:clean,plot:"",img:x.movie_image||x.cover_big||"",mins:Math.round(secs/60)};
    return{key,kind:"ep",id:e.id,ext:e.container_extension||"mp4",name:clean,full:`${i.name} · S${s} E${e.episode_num}`,img:i.img,s,n:e.episode_num,parent:i,tmdb:+(d.tmdb_id||d.tmdb)||0}}));
   if(!all.length){main.append(note("אין עדיין פרקים בסדרה הזאת."));return}
   /* continue: the last episode watched, or the one after it if it was finished */
