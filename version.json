@@ -1,10 +1,10 @@
 {
- "version": 14,
- "notes": "מפתח הסנכרון השמור מוצג בשדה",
+ "version": 15,
+ "notes": "שם המסך: הגדרות",
  "android": {
   "code": {
-   "file": "r/14/index.html",
-   "sha256": "7d9658343377e876bf13519c5586cc8a2b99dbc5a7ec8f0fd98fbf45843a7117"
+   "file": "r/15/index.html",
+   "sha256": "21ceaf5e5ec3d09180d586fb5e9110d663e5d0ad18f68676fa8f26b76a07cdf0"
   },
   "app": {
    "version": 3,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/14/pc.json",
-   "sha256": "53b4cdf77b2d1f74d1dc95d368cc476f382197f4df16278591f626a92c35d9f8"
+   "file": "r/15/pc.json",
+   "sha256": "44e1c1fd449ad99183a9ad4f0bcaddb2f281cfa0c5b24afc27a5ad192e056a92"
   }
  }
 }

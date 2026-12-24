@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="14">
+<meta name="ui-version" content="15">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -630,7 +630,7 @@ const S={
    if(!map||!ok()||!page.isConnected)return;
    for(const e of all){const p=map[e.s]?.[String(e.n)];if(p)extra[e.key].img=p}
    draw();
-  }).catch(err=>{if(String(err.message)=="BAD_KEY"&&ok())toast("מפתח TMDB לא תקין. אפשר לתקן בחשבון")});
+  }).catch(err=>{if(String(err.message)=="BAD_KEY"&&ok())toast("מפתח TMDB לא תקין. אפשר לתקן בהגדרות")});
  },
  async guide(v,ok){
   const i=v.item;main.append(head(i.name));
@@ -728,7 +728,7 @@ const S={
   if(v.q)await run();else q.focus();
  },
  async account(v,ok){
-  main.append(head("חשבון"));
+  main.append(head("הגדרות"));
   const box=el("div","facts");main.append(box);
   const draw=u=>{
    const st={Active:"פעיל",Expired:"פג תוקף",Banned:"חסום",Disabled:"מושבת"}[u?.status]||u?.status||"";
@@ -743,7 +743,7 @@ const S={
   if(!info){const r=await login(acc);if(ok()){info=r;draw(r.user_info)}}
  }
 };
-const TABS=[["home","בית"],["live","ערוצים"],["vod","סרטים"],["series","סדרות"],["mine","שלי"],["search","חיפוש"],["account","חשבון"]];
+const TABS=[["home","בית"],["live","ערוצים"],["vod","סרטים"],["series","סדרות"],["mine","שלי"],["search","חיפוש"],["account","הגדרות"]];
 async function render(keep){
  const v=stack.at(-1),my=++token,ok=()=>my==token;
  const at=keep?document.activeElement?.dataset?.k:v.at,y=keep?main.scrollTop:v.y||0;
