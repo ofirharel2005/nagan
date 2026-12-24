@@ -1,10 +1,10 @@
 {
- "version": 96,
- "notes": "סרגל: לוגו קצת יותר גדול",
+ "version": 97,
+ "notes": "סרגל: הלוגו בצד השני וקצת יותר גדול",
  "android": {
   "code": {
-   "file": "r/96/index.html",
-   "sha256": "f3bbe66d06b51b168805ba7c9f4e7db66908f609e5b845b8963f45375e730319"
+   "file": "r/97/index.html",
+   "sha256": "43423f2248d04fa91a7ec85d94f31f018b95e84e8d99e5d07ad78df696d34acf"
   },
   "app": {
    "version": 6,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/96/pc.json",
-   "sha256": "b048aaccbc1284eabd5364ea75b3f805b5160939fafa56553eda920923f221d4"
+   "file": "r/97/pc.json",
+   "sha256": "5783052c05023132f9b98b6c9e895e0d3274807184f8de3a7df60ffd73328689"
   }
  }
 }
