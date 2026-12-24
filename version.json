@@ -1,10 +1,10 @@
 {
- "version": 50,
- "notes": "מספר הכותרות האמיתי בכל קטגוריה",
+ "version": 51,
+ "notes": "החזרה: בלי ספירה ברקע במסך הקטגוריות",
  "android": {
   "code": {
-   "file": "r/50/index.html",
-   "sha256": "b9be715df6a5733ab4922ecbecb14c1dbf6673c455907a252ac6ad4a1e3e3222"
+   "file": "r/51/index.html",
+   "sha256": "6047ede93404d6bd8b5df20e4a53372021abec358e7f9506843840d2cf997fdd"
   },
   "app": {
    "version": 4,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/50/pc.json",
-   "sha256": "1e723ea5baa6e8b0dad13341eb973918e1a29568d99ccb9317a225ddd614dd93"
+   "file": "r/51/pc.json",
+   "sha256": "e3e453e743062512d255c28d628714378c237707491a59fcfc807ed38eb15580"
   }
  }
 }
