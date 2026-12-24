@@ -1,10 +1,10 @@
 {
- "version": 52,
- "notes": "דף הבית ריק: הפוקוס עובר לתפריט העליון כדי שאפשר יהיה לזוז",
+ "version": 53,
+ "notes": "עדכון אוטומטי של הממשק כשהאפליקציה נפתחת בטלפון ובטלוויזיה",
  "android": {
   "code": {
-   "file": "r/52/index.html",
-   "sha256": "8cedccc004c18eb421784c4988666404a28ba5c814f80bef184b7b71772e2e40"
+   "file": "r/53/index.html",
+   "sha256": "5fd3f5dc6cc264dece6a80f3ff28071b6e89b6f019f69002341f1cb1646cbfa0"
   },
   "app": {
    "version": 4,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/52/pc.json",
-   "sha256": "506e4457bcebf07933feaa626afe88e96f1089fb9c20dc0286138bf05c0a963c"
+   "file": "r/53/pc.json",
+   "sha256": "4f1c3ac22e3a56a254eb94829a913918b973a9bad3bceef0e46bc452855c5c88"
   }
  }
 }

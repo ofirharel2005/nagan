@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="52">
+<meta name="ui-version" content="53">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -1009,7 +1009,15 @@ const resume=store.get("resume",null);localStorage.removeItem("resume");
 if(acc&&resume&&Date.now()-resume.at<6e5&&Array.isArray(resume.stack)&&resume.stack.length){stack=resume.stack;render();setTimeout(()=>main.scrollTop=resume.scroll||0,400)}
 else if(acc)home("home");else{stack=[{name:"login"}];render()}
 if(acc){flush();pullState()}
-if(about){window.Native.ready();checkUpdate().catch(()=>{})}
+/* on the phone and the TV, a newer interface is installed by itself when the app opens; a new APK still needs the user */
+async function autoUpdate(){
+ const p=latest[about.platform],full=p.app&&p.app.version>about.app;
+ if(full||updating)return;
+ updating=true;
+ store.set("resume",{stack,scroll:main.scrollTop,at:Date.now()});
+ Native.update("code",SOURCE+p.code.file,p.code.sha256);
+}
+if(about){window.Native.ready();checkUpdate().then(()=>{if(hasUpdate())autoUpdate()}).catch(()=>{})}
 </script>
 </body>
 </html>
