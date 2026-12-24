@@ -1,10 +1,10 @@
 {
- "version": 88,
- "notes": "Watchlist: סדרה שסומנה נצפתה מסומנת כל הפרקים",
+ "version": 89,
+ "notes": "המשך צפייה: לחיצה נכנסת ישר לפרק, ופרק שנצפה מציג את הפרק הבא",
  "android": {
   "code": {
-   "file": "r/88/index.html",
-   "sha256": "c8ea78ed4bd8d40bd62e3bd56bd5cf597f2000047c8e57aeb80d5cf53efe437f"
+   "file": "r/89/index.html",
+   "sha256": "5c5df79a02f78e9f2d23cb3649fce08647a7102705c16f556cc1a8be69d832ff"
   },
   "app": {
    "version": 6,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/88/pc.json",
-   "sha256": "86bf7468ea9b838e256564536ab260220fcf1f0f7f50b0db5d3c5b781476c2eb"
+   "file": "r/89/pc.json",
+   "sha256": "2b009b2d937b0a21e3dd09cfce9aa917dbc12de58b0408cbe0eb23c541d6eb88"
   }
  }
 }
