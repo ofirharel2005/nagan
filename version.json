@@ -1,10 +1,10 @@
 {
- "version": 94,
- "notes": "סנכרון: מה שנצפה במכשיר אחד נשמר בשני",
+ "version": 95,
+ "notes": "סרגל: לוגו קטן ליד בית",
  "android": {
   "code": {
-   "file": "r/94/index.html",
-   "sha256": "72e01beb4624c719a901a393502da4738d07abbd0d6707a01312cd25a2101037"
+   "file": "r/95/index.html",
+   "sha256": "dcfd8445fbbb4eabbe909f18391d29c5035113d8e0a0c93403a9d67f0d1af27c"
   },
   "app": {
    "version": 6,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/94/pc.json",
-   "sha256": "976aa954304161d52ce01f76bdbb153f9d7146a156fc02ba895d08e74f29902c"
+   "file": "r/95/pc.json",
+   "sha256": "8828c699fad9e3bfaac8c6abc1ff1bbf8ec3d44f564ccb6455f4ef2c2dc4d8ca"
   }
  }
 }
