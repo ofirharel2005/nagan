@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="70">
+<meta name="ui-version" content="71">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -397,7 +397,7 @@ async function findGist(token){
  if(!g)throw new NoSync();
  return g.id;
 }
-const trackError=e=>e instanceof NoSync?"קודם צריך להפעיל סנכרון בהגדרות של Watchlist":e.status==401?"המפתח לא תקין. צריך להדביק מפתח חדש":"אין חיבור כרגע. ננסה שוב בהמשך";
+const trackError=e=>e instanceof NoSync?"קודם צריך להפעיל סנכרון בהגדרות של Watchlist":e.status==401?"המפתח לא תקין. צריך להדביק מפתח חדש":e.status==404?"הגיסט של הסנכרון לא נמצא עם המפתח הזה. צריך לחבר שוב":"אין חיבור כרגע"+(e.status?" (שגיאה "+e.status+")":"")+". ננסה שוב בהמשך";
 async function flush(){
  if(!track||sending||!Object.keys(outbox).length)return;
  sending=true;

@@ -1,10 +1,10 @@
 {
- "version": 70,
- "notes": "תיאורים בעברית: מ-TMDB ומוויקיפדיה כמו ב-Watchlist, תרגום רק כשאין עברית; הוסר ה-S/E מעל התמונות",
+ "version": 71,
+ "notes": "סנכרון: ההודעה מציגה את קוד השגיאה של GitHub, ומודיעה אם הגיסט לא נמצא",
  "android": {
   "code": {
-   "file": "r/70/index.html",
-   "sha256": "5f426c79dfd03536b814282e4f4e961dc51ab4036ed24b5cbe391bc99a93a8c8"
+   "file": "r/71/index.html",
+   "sha256": "31be8a213fb59d0f44f6385e4c309cc87b22bf24e3d2a158fe46585ad5b9e25a"
   },
   "app": {
    "version": 5,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/70/pc.json",
-   "sha256": "26bf42ca0167834f76874e79cb2dfddb7ff4728f9c5c8ed9c36fb94eee224728"
+   "file": "r/71/pc.json",
+   "sha256": "6ac1e5eff8807251ebe2423de74ec52514f5e32d6afd622be2a4f0bfa4297a6f"
   }
  }
 }
