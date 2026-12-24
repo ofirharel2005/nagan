@@ -1,10 +1,10 @@
 {
- "version": 87,
- "notes": "Watchlist: מציאת הסדרה לפי השם והשנה כשהספק לא שלח מזהה TMDB",
+ "version": 88,
+ "notes": "Watchlist: סדרה שסומנה נצפתה מסומנת כל הפרקים",
  "android": {
   "code": {
-   "file": "r/87/index.html",
-   "sha256": "59bcc975f589f50923367a8309a0d0f646bd7dbe7fbffce83824ac62ccb673f7"
+   "file": "r/88/index.html",
+   "sha256": "c8ea78ed4bd8d40bd62e3bd56bd5cf597f2000047c8e57aeb80d5cf53efe437f"
   },
   "app": {
    "version": 6,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/87/pc.json",
-   "sha256": "2cc361d24cd956618f16e719f559f3407e544538d1870c6b0718d43e61ce02a4"
+   "file": "r/88/pc.json",
+   "sha256": "86bf7468ea9b838e256564536ab260220fcf1f0f7f50b0db5d3c5b781476c2eb"
   }
  }
 }
