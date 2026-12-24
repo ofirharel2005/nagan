@@ -1,10 +1,10 @@
 {
- "version": 97,
- "notes": "סרגל: הלוגו בצד השני וקצת יותר גדול",
+ "version": 98,
+ "notes": "טלפון: הסרגל בצד במקום למעלה",
  "android": {
   "code": {
-   "file": "r/97/index.html",
-   "sha256": "43423f2248d04fa91a7ec85d94f31f018b95e84e8d99e5d07ad78df696d34acf"
+   "file": "r/98/index.html",
+   "sha256": "f2eb53aa6eec4a97681aaedbcedb759de2166f558f34f8c22dfd6845ef2df6aa"
   },
   "app": {
    "version": 6,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/97/pc.json",
-   "sha256": "5783052c05023132f9b98b6c9e895e0d3274807184f8de3a7df60ffd73328689"
+   "file": "r/98/pc.json",
+   "sha256": "340ac2ce3a2633a4108f9c8a51f2ef5479442cdec7ffddb58fe239c3bd909d9d"
   }
  }
 }
