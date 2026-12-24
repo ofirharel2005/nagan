@@ -1,10 +1,10 @@
 {
- "version": 10,
- "notes": "מפתח TMDB: מוצג השמור ובדיקה",
+ "version": 11,
+ "notes": "המפתח השמור מוצג בשדה",
  "android": {
   "code": {
-   "file": "r/10/index.html",
-   "sha256": "791d487edae1dacd4244f591e15714971315ea7c023960e2bff9e1b93434cee8"
+   "file": "r/11/index.html",
+   "sha256": "2c0e4f79f98c4d60807ceaf2b4c6d2c7410bfa3c8462a6009d46a9030b2be059"
   },
   "app": {
    "version": 3,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/10/pc.json",
-   "sha256": "f413a72d4e70e156921d6af76ae5c829160fc6f857ff2fb4e73ebf477bb9498f"
+   "file": "r/11/pc.json",
+   "sha256": "39325aa81f3499800f407825413d207bfe829005969ae4329ccd2cc6149042d7"
   }
  }
 }
