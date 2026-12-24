@@ -1,10 +1,10 @@
 {
- "version": 15,
- "notes": "שם המסך: הגדרות",
+ "version": 16,
+ "notes": "תמונת רקע חדה בסדרות ובסרטים",
  "android": {
   "code": {
-   "file": "r/15/index.html",
-   "sha256": "21ceaf5e5ec3d09180d586fb5e9110d663e5d0ad18f68676fa8f26b76a07cdf0"
+   "file": "r/16/index.html",
+   "sha256": "26040e2cc1ad314b7a0b2ec582e809bcde678c536b526ac8c30eba92de9477c3"
   },
   "app": {
    "version": 3,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/15/pc.json",
-   "sha256": "44e1c1fd449ad99183a9ad4f0bcaddb2f281cfa0c5b24afc27a5ad192e056a92"
+   "file": "r/16/pc.json",
+   "sha256": "0482ffc1d7454407e28fdd367579d5ee4f585878237fe39d22adf97889627913"
   }
  }
 }

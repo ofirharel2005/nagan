@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="15">
+<meta name="ui-version" content="16">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -76,7 +76,7 @@ input::placeholder{color:#7f9796}
 .hero{position:relative;height:min(68vh,520px);min-height:340px;display:flex;align-items:flex-end;overflow:hidden;background:var(--panel)}
 .home>.hero{padding:0}
 .hero .back{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top}
-.hero.soft .back{filter:blur(14px) brightness(.8);transform:scale(1.12)}
+.hero.soft .back{filter:brightness(.85)}
 .shade{position:absolute;inset:0;background:linear-gradient(to top,var(--bg) 2%,rgba(14,23,25,.82) 32%,rgba(14,23,25,0) 75%)}
 .info{position:relative;padding:0 16px 4px;max-width:620px}
 .info h1{font-size:30px;text-align:right}
