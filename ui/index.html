@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="23">
+<meta name="ui-version" content="24">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -59,7 +59,7 @@ small{color:var(--dim);font-size:13.5px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:16px 12px}
 .card{min-width:0;display:block;border-radius:10px}
 .poster{position:relative;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:var(--raise);display:grid;place-items:center;padding:8px;text-align:center;color:var(--dim);font-size:14px}
-.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--raise)}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .card b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:500;font-size:14.5px;line-height:1.3;margin-top:7px}
 .bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:7px}
 .bar i{display:block;height:100%;background:var(--hot)}
@@ -127,7 +127,7 @@ input::placeholder{color:#7f9796}
 .home .rail{padding-inline:4px}
 .home .rail .card{flex:0 0 clamp(210px,26vw,270px)}
 .home .rail .card .poster{aspect-ratio:16/9;border-radius:8px}
-.home .rail .card .poster img{object-fit:contain;background:#000}
+.home .rail .card .poster img{object-fit:cover}
 .home .rail .card b{font-size:13.5px;margin-top:6px}
 .home .rail .card .poster:hover,.home .rail .card:focus-visible .poster{transform:scale(1.04)}
 .home .rail .card .poster{transition:transform .18s ease}

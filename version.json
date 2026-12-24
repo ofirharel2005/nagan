@@ -1,10 +1,10 @@
 {
- "version": 23,
- "notes": "תמונות מוצגות במלואן בלי חיתוך",
+ "version": 24,
+ "notes": "תמונות ממלאות את כל המסגרת",
  "android": {
   "code": {
-   "file": "r/23/index.html",
-   "sha256": "9d8baf9cfb60fb8b12a5ebe54635509d7d9070f75c5de6534513c919e67fd34b"
+   "file": "r/24/index.html",
+   "sha256": "8b3d9dd6011f799beba1c224d038a0d78e1cdf828fee77af42fad57d23bc6e82"
   },
   "app": {
    "version": 3,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/23/pc.json",
-   "sha256": "e81bb79bb9e28e0164ceb480cae844c420a6183d119cf725d0f8a7a51887a956"
+   "file": "r/24/pc.json",
+   "sha256": "5a79523cffef6698c2e6f11ccaa77df4fc80fc2184eae5b2b66b27164660e640"
   }
  }
 }
