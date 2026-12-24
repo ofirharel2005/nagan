@@ -1,21 +1,21 @@
 {
- "version": 6,
- "notes": "מסך סרט חדש",
+ "version": 7,
+ "notes": "תיקון תמונות בטלוויזיה",
  "android": {
   "code": {
-   "file": "r/6/index.html",
-   "sha256": "3c25b88c4901bbccbfcb402a643f038adb8bbf8258fd4a8c0cc9b2556756be78"
+   "file": "r/7/index.html",
+   "sha256": "fd848635f1e6afc3e193f61ab341ebd75f86e6f0a554ff22fcc6250bd80b975a"
   },
   "app": {
-   "version": 2,
-   "file": "r/2/HanaganSheli.apk",
-   "sha256": "021a4e53c36c7c66e7f3f87576081dcfedc5a20c9c1a606d00f7297811894c61"
+   "version": 3,
+   "file": "r/7/HanaganSheli.apk",
+   "sha256": "70863d394dce55914b260c941d0294517f7aa8107911f0fe4a88af64b6a663c1"
   }
  },
  "windows": {
   "code": {
-   "file": "r/6/pc.json",
-   "sha256": "dc70cf8732fe5754c894209a3f92379bf7aedd601695373b36bc28efc52cfce3"
+   "file": "r/7/pc.json",
+   "sha256": "3bd74e48a73bfebd08e266834bde744ca1188ee842ea9c0fa880774a04079baf"
   }
  }
 }

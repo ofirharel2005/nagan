@@ -47,6 +47,7 @@ public class MainActivity extends Activity {
                 Uri u = r.getUrl();
                 if (!HOST.equals(u.getHost())) return null;
                 if ("/api".equals(u.getPath())) return fetch(u.getQueryParameter("u"));
+                if ("/img".equals(u.getPath())) return image(u.getQueryParameter("u"));
                 if ("/".equals(u.getPath())) {
                     try {
                         return new WebResourceResponse("text/html", "utf-8", updates.page());
@@ -76,24 +77,34 @@ public class MainActivity extends Activity {
         return r;
     }
 
+    /** Follows redirects, also between http and https. Null if the address is not a web address. */
+    private static HttpURLConnection open(String address) throws IOException {
+        URL url = new URL(address);
+        for (int hop = 0; hop < 6; hop++) {
+            String scheme = url.getProtocol();
+            if (!scheme.equals("http") && !scheme.equals("https")) break;
+            HttpURLConnection c = (HttpURLConnection) url.openConnection();
+            c.setInstanceFollowRedirects(false); // the built-in one refuses http <-> https
+            c.setConnectTimeout(15000);
+            c.setReadTimeout(60000);
+            c.setRequestProperty("User-Agent", USER_AGENT);
+            int code = c.getResponseCode();
+            String next = c.getHeaderField("Location");
+            if (code >= 300 && code < 400 && next != null) {
+                url = new URL(url, next);
+                c.disconnect();
+                continue;
+            }
+            return c;
+        }
+        return null;
+    }
+
     private static WebResourceResponse fetch(String address) {
         try {
-            URL url = new URL(address);
-            for (int hop = 0; hop < 6; hop++) {
-                String scheme = url.getProtocol();
-                if (!scheme.equals("http") && !scheme.equals("https")) break;
-                HttpURLConnection c = (HttpURLConnection) url.openConnection();
-                c.setInstanceFollowRedirects(false); // the built-in one refuses http <-> https
-                c.setConnectTimeout(15000);
-                c.setReadTimeout(60000);
-                c.setRequestProperty("User-Agent", USER_AGENT);
+            HttpURLConnection c = open(address);
+            if (c != null) {
                 int code = c.getResponseCode();
-                String next = c.getHeaderField("Location");
-                if (code >= 300 && code < 400 && next != null) {
-                    url = new URL(url, next);
-                    c.disconnect();
-                    continue;
-                }
                 if (code >= 200 && code < 300) return answer(200, "OK", c.getInputStream());
                 c.disconnect();
                 return answer(code >= 400 ? code : 502, "Server error", text("{}"));
@@ -102,6 +113,37 @@ public class MainActivity extends Activity {
             // falls through: the interface shows "could not connect"
         }
         return answer(504, "No connection", text("{}"));
+    }
+
+    /** A picture the WebView could not load by itself. Connects only when read, so others are not held up. */
+    private static WebResourceResponse image(String address) {
+        return new WebResourceResponse("image/jpeg", null, new InputStream() {
+            private InputStream in;
+
+            private InputStream in() throws IOException {
+                if (in == null) {
+                    HttpURLConnection c = open(address);
+                    if (c == null || c.getResponseCode() != 200) throw new IOException("no picture");
+                    in = c.getInputStream();
+                }
+                return in;
+            }
+
+            @Override
+            public int read() throws IOException {
+                return in().read();
+            }
+
+            @Override
+            public int read(byte[] b, int off, int len) throws IOException {
+                return in().read(b, off, len);
+            }
+
+            @Override
+            public void close() throws IOException {
+                if (in != null) in.close();
+            }
+        });
     }
 
     private class Bridge {

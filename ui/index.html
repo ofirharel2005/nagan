@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="6">
+<meta name="ui-version" content="7">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -239,7 +239,11 @@ function toggleFav(i){if(fav[i.key])delete fav[i.key];else fav[i.key]=i;store.se
 let toastT;function toast(t){const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
 
 /* ---------- pieces ---------- */
-const pic=(src,name)=>/^https?:/i.test(src)?`<img loading="lazy" alt="" src="${esc(src)}" onerror="this.remove()">`:"";
+const pic=(src,name)=>/^https?:/i.test(src)?`<img loading="lazy" alt="" src="${esc(src)}" referrerpolicy="no-referrer" onerror="imgFail(this)">`:"";
+/* the Android app can fetch a picture itself when the page could not */
+function imgFail(e){
+ if(about?.platform=="android"&&about.app>=3&&!e.dataset.again){e.dataset.again=1;e.src="/img?u="+encodeURIComponent(e.src)}else e.remove();
+}
 function card(i,open){
  const b=document.createElement("button"),h=hist[i.key];b.className="card";b.dataset.k=i.key;
  b.innerHTML=`<div class="poster"><span>${esc(i.name)}</span>${pic(i.img)}</div>${h&&!done(h)?`<div class="bar"><i style="width:${share(h)*100}%"></i></div>`:""}<b dir="auto">${esc(i.full||i.name)}</b>`;
