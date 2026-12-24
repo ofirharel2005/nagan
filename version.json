@@ -1,10 +1,10 @@
 {
- "version": 49,
- "notes": "הוסר המספר שהוצג ליד הקטגוריות",
+ "version": 50,
+ "notes": "מספר הכותרות האמיתי בכל קטגוריה",
  "android": {
   "code": {
-   "file": "r/49/index.html",
-   "sha256": "f70d94baac80c9aeb1addccacb7788d4d144b7b30a848a2703388e94905d671f"
+   "file": "r/50/index.html",
+   "sha256": "b9be715df6a5733ab4922ecbecb14c1dbf6673c455907a252ac6ad4a1e3e3222"
   },
   "app": {
    "version": 4,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/49/pc.json",
-   "sha256": "12d95276f538b4ba5ae02b76b2da3d8971fa7cfc625879ec23d0f3039839cad7"
+   "file": "r/50/pc.json",
+   "sha256": "1e723ea5baa6e8b0dad13341eb973918e1a29568d99ccb9317a225ddd614dd93"
   }
  }
 }
