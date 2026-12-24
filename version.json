@@ -1,10 +1,10 @@
 {
- "version": 47,
- "notes": "מסכי סרטים, סדרות וערוצים נפתחים כרשימת קטגוריות בתצוגת אריחים",
+ "version": 48,
+ "notes": "הגדרות: שינוי כתובת השרת, שם המשתמש והסיסמה של Xtream",
  "android": {
   "code": {
-   "file": "r/47/index.html",
-   "sha256": "dbc0c08c464699e4cc5e5d8bf661a0eee1099dc4742350d40fb42c00663d6ab9"
+   "file": "r/48/index.html",
+   "sha256": "b2fa41585ef7119c15b3e7b7d9f162dd793a6ee1fb065aff79bfa3a8e7fc108e"
   },
   "app": {
    "version": 4,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/47/pc.json",
-   "sha256": "4be2a1a134a3c74265fc99a61ff39fb3d2822cc11ccdd894f83192228e034ece"
+   "file": "r/48/pc.json",
+   "sha256": "9d9597175b52e53bee31a009b1eb04b290d5ec095e6f434dfa0aa782082f9c6a"
   }
  }
 }

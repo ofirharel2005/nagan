@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="47">
+<meta name="ui-version" content="48">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -514,6 +514,27 @@ function mountTrailer(hero,yt,muted){
 }
 
 /* ---------- key for episode pictures ---------- */
+/* change the server address, user name or password of the Xtream account */
+function xtreamSection(){
+ const box=el("div","xtream");
+ box.innerHTML=`<h2>פרטי השרת (Xtream)</h2><p style="color:var(--dim)">אפשר לשנות כאן את הכתובת, שם המשתמש והסיסמה. אם משאירים את הסיסמה ריקה, נשמרת הסיסמה הקיימת.</p>
+ <form><label>כתובת שרת<input name="s" dir="ltr" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" value="${esc(acc.base)}"></label>
+ <label>שם משתמש<input name="u" dir="ltr" autocapitalize="off" autocomplete="off" spellcheck="false" value="${esc(acc.user)}"></label>
+ <label>סיסמה חדשה<input name="p" dir="ltr" type="password" autocomplete="new-password" placeholder="השאר ריק לשמור על הקיימת"></label>
+ <p class="err" role="alert" hidden></p><button class="btn" type="submit">שמור פרטי שרת</button></form>`;
+ const f=box.querySelector("form"),err=f.querySelector(".err"),btn=f.querySelector(".btn");
+ f.onsubmit=async e=>{
+  e.preventDefault();err.hidden=true;btn.disabled=true;btn.textContent="בודק…";
+  try{
+   const a=parseLogin(f.s.value,f.u.value,f.p.value||acc.pass);
+   const r=await login(a);
+   acc=a;info=r;cache={};for(const k in guides)delete guides[k];
+   store.set("account",a);toast("הפרטים נשמרו");render();
+  }catch(x){err.textContent=x instanceof Fail?x.message:"לא הצלחתי להתחבר עם הפרטים האלה.";err.hidden=false}
+  finally{btn.disabled=false;btn.textContent="שמור פרטי שרת"}
+ };
+ return box;
+}
 function tmdbSection(){
  const box=el("div","track");
   const draw=(msg="")=>{
@@ -923,7 +944,7 @@ const S={
   re.onclick=()=>{cache={};info=null;for(const k in guides)delete guides[k];toast("הרשימות ייטענו מחדש")};
   out.onclick=()=>{if(out.dataset.sure){acc=info=null;cache={};fav={};hist={};track=null;outbox={};["account","fav","hist","track","outbox"].forEach(k=>localStorage.removeItem(k));stack=[{name:"login"}];render()}
    else{out.dataset.sure=1;out.textContent="לחץ שוב: המועדפים וההיסטוריה יימחקו"}};
-  if(about)acts.append(updateButton());acts.append(re,out);main.append(acts,tmdbSection(),trackSection());
+  if(about)acts.append(updateButton());acts.append(re,out);main.append(acts,xtreamSection(),tmdbSection(),trackSection());
   if(!info){const r=await login(acc);if(ok()){info=r;draw(r.user_info)}}
  }
 };
