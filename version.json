@@ -1,10 +1,10 @@
 {
- "version": 62,
- "notes": "כניסה לסדרה: אם הספק לא עונה, מוצגת הודעה ואפשרות לנסות שוב",
+ "version": 63,
+ "notes": "הגדרות: כפתור 'הפעל מחדש' שטוען את המסך מחדש",
  "android": {
   "code": {
-   "file": "r/62/index.html",
-   "sha256": "0e0652cb31b04e839dceebfef64598900fc0f3a3aa6955caaf2221e70dec52d5"
+   "file": "r/63/index.html",
+   "sha256": "213b3873980b9a92c3ec8a29e0ed42f4b3d129f62e55b578d3b2006005b39a46"
   },
   "app": {
    "version": 5,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/62/pc.json",
-   "sha256": "04b9d09a935dba1e566af4e134964bd91612c4de01fa030728c7c2251ccff106"
+   "file": "r/63/pc.json",
+   "sha256": "5f9364d418e8f9437a94d96aafd289c2ce089ae2acb92632dcac0ce41ee060f1"
   }
  }
 }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="62">
+<meta name="ui-version" content="63">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -968,11 +968,13 @@ const S={
    const rows=[["שרת",acc.base],["שם משתמש",acc.user],["מצב המנוי",st],["בתוקף עד",u?(+u.exp_date?new Date(u.exp_date*1000).toLocaleDateString("he-IL"):"ללא הגבלה"):""],["צפיות במקביל",u?.max_connections||""],["גרסת האפליקציה",VERSION]];
    box.innerHTML=rows.filter(r=>r[1]).map(r=>`<div><span>${r[0]}</span><b dir="auto">${esc(r[1])}</b></div>`).join("")};
   draw(info?.user_info);
-  const acts=el("div","acts"),re=el("button","btn quiet","רענן רשימות"),out=el("button","btn quiet","התנתק");
+  const acts=el("div","acts"),re=el("button","btn quiet","רענן רשימות"),out=el("button","btn quiet","התנתק"),rs=el("button","btn quiet","הפעל מחדש");
+  /* restarts the screen from the start: the app reloads its own page, and the login stays */
+  rs.onclick=()=>{toast("מפעיל מחדש…");setTimeout(()=>location.reload(),300)};
   re.onclick=()=>{cache={};info=null;for(const k in guides)delete guides[k];toast("הרשימות ייטענו מחדש")};
   out.onclick=()=>{if(out.dataset.sure){acc=info=null;cache={};fav={};hist={};track=null;outbox={};["account","fav","hist","track","outbox"].forEach(k=>localStorage.removeItem(k));try{indexedDB.deleteDatabase(DB_NAME);dbP=null}catch{}stack=[{name:"login"}];render()}
    else{out.dataset.sure=1;out.textContent="לחץ שוב: המועדפים וההיסטוריה יימחקו"}};
-  if(about)acts.append(updateButton());acts.append(re,out);main.append(acts,xtreamSection(),tmdbSection(),trackSection());
+  if(about)acts.append(updateButton());acts.append(re,rs,out);main.append(acts,xtreamSection(),tmdbSection(),trackSection());
   if(!info){const r=await login(acc);if(ok()){info=r;draw(r.user_info)}}
  }
 };
