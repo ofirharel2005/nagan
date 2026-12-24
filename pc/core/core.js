@@ -43,7 +43,7 @@ function play(json) {
   const p = mpv = spawn(engine(), ["--no-config", "--ytdl=no", "--script=hanagan.lua", "--input-conf=input.conf",
     "--playlist=list.m3u", `--playlist-start=${req.index}`, "--fullscreen", "--force-window=immediate", "--hwdec=auto-safe",
     `--user-agent=${UA}`, "--network-timeout=20", "--cache=yes", "--demuxer-max-bytes=150MiB", "--sub-auto=no",
-    "--title=${media-title}", "--idle=yes", "--image-display-duration=inf", `--keep-open=${req.live ? "always" : "no"}`,
+    "--title=${media-title}", "--idle=yes", "--script-opts=osc-layout=slimbox,osc-visibility=auto,osc-hidetimeout=1200,osc-fadeduration=250,osc-scalefullscreen=0.9,osc-scalewindowed=0.9", "--image-display-duration=inf", `--keep-open=${req.live ? "always" : "no"}`,
     ...(process.env.HANAGAN_MPV_ARGS || "").split(" ").filter(Boolean)], { cwd: dir, stdio: "ignore" });
   let over = false;
   const end = err => {
