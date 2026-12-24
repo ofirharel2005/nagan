@@ -1,10 +1,10 @@
 {
- "version": 79,
- "notes": "הגדרות: בחירת סגנון צבעים (ים, לילה סגול, יער, שחור מלא, חם)",
+ "version": 80,
+ "notes": "שם חדש SeriesHub והלוגו החדש בסרגל העליון",
  "android": {
   "code": {
-   "file": "r/79/index.html",
-   "sha256": "33c317f80c248ea2b837fb234107ded3ae3d6643a9aa0d3a07e28f513e053ec2"
+   "file": "r/80/index.html",
+   "sha256": "3b956c0b20a1973f4c418e470f45335e92e930d739d6d84824b11d51efd02162"
   },
   "app": {
    "version": 5,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/79/pc.json",
-   "sha256": "2502dd370e249d5be40953d5d326a0733fb8ccc60fee9989dac2d8d19e746e3f"
+   "file": "r/80/pc.json",
+   "sha256": "655ce00986979d1ebdd41c3fc0f26dbf746883fdd9c58578dc0b6102d444bee7"
   }
  }
 }
