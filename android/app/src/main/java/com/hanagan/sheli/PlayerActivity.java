@@ -1,0 +1,281 @@
+package com.hanagan.sheli;
+
+import android.app.Activity;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.KeyEvent;
+import android.view.View;
+import android.view.WindowManager;
+import android.widget.TextView;
+
+import androidx.annotation.OptIn;
+import androidx.media3.common.AudioAttributes;
+import androidx.media3.common.C;
+import androidx.media3.common.ForwardingPlayer;
+import androidx.media3.common.MediaItem;
+import androidx.media3.common.PlaybackException;
+import androidx.media3.common.Player;
+import androidx.media3.common.util.UnstableApi;
+import androidx.media3.datasource.DefaultDataSource;
+import androidx.media3.datasource.DefaultHttpDataSource;
+import androidx.media3.exoplayer.ExoPlayer;
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
+import androidx.media3.ui.PlayerView;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+/** Full-screen playback of one channel, film or episode, with previous/next inside the list it came from. */
+@OptIn(markerClass = UnstableApi.class)
+public class PlayerActivity extends Activity {
+    static String request; // set by MainActivity: can be far too long for an Intent
+    static String result;  // positions reached, read by MainActivity on return
+
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final JSONObject positions = new JSONObject();
+    private ExoPlayer player;
+    private PlayerView view;
+    private TextView title, errorText;
+    private View error;
+    private JSONArray items;
+    private int index, source, failures;
+    private boolean live;
+    private long start;
+
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        try {
+            JSONObject r = new JSONObject(request);
+            items = r.getJSONArray("items");
+            index = state != null ? state.getInt("index") : r.getInt("index");
+            live = r.optBoolean("live");
+            start = state != null ? state.getLong("start") : items.getJSONObject(index).optLong("start");
+        } catch (JSONException | NullPointerException e) {
+            items = null;
+            finish(); // Android restarted the app without its data
+            return;
+        }
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        setContentView(R.layout.player);
+        view = findViewById(R.id.view);
+        title = findViewById(R.id.title);
+        error = findViewById(R.id.error);
+        errorText = findViewById(R.id.error_text);
+        findViewById(R.id.retry).setOnClickListener(v -> {
+            failures = 0;
+            source = 0;
+            load();
+        });
+        view.setControllerVisibilityListener((PlayerView.ControllerVisibilityListener) title::setVisibility);
+        view.setShowRewindButton(!live);
+        view.setShowFastForwardButton(!live);
+        hideBars();
+    }
+
+    @SuppressWarnings("deprecation") // the one call that behaves the same from Android 5 up
+    private void hideBars() {
+        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN
+                | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        if (focused) hideBars();
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        if (items == null) return;
+        DefaultHttpDataSource.Factory http = new DefaultHttpDataSource.Factory()
+                .setUserAgent(MainActivity.USER_AGENT)
+                .setConnectTimeoutMs(15000)
+                .setReadTimeoutMs(20000)
+                .setAllowCrossProtocolRedirects(true);
+        player = new ExoPlayer.Builder(this)
+                .setMediaSourceFactory(new DefaultMediaSourceFactory(new DefaultDataSource.Factory(this, http)))
+                .setAudioAttributes(new AudioAttributes.Builder().setUsage(C.USAGE_MEDIA)
+                        .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
+                .setHandleAudioBecomingNoisy(true)
+                .setSeekBackIncrementMs(10000)
+                .setSeekForwardIncrementMs(30000)
+                .build();
+        player.addListener(new Player.Listener() {
+            @Override
+            public void onPlayerError(PlaybackException e) {
+                failed(e);
+            }
+
+            @Override
+            public void onPlaybackStateChanged(int state) {
+                if (state == Player.STATE_READY && live) failures = 0;
+                if (state == Player.STATE_ENDED) {
+                    if (live) failed(null); // a live stream only ends when the server drops it
+                    else if (index + 1 < items.length()) move(1);
+                    else finish();
+                }
+            }
+        });
+        view.setPlayer(new Controls(player));
+        load();
+    }
+
+    private void load() {
+        handler.removeCallbacksAndMessages(null);
+        try {
+            JSONObject item = items.getJSONObject(index);
+            JSONArray urls = item.getJSONArray("urls");
+            title.setText(item.optString("title"));
+            error.setVisibility(View.GONE);
+            MediaItem media = MediaItem.fromUri(urls.getString(source % urls.length()));
+            if (live) player.setMediaItem(media);
+            else player.setMediaItem(media, Math.max(0, start));
+            player.prepare();
+            player.play();
+        } catch (JSONException e) {
+            finish();
+        }
+    }
+
+    /** Tries the item's other address, waits and tries again, and only then gives up with a message. */
+    private void failed(PlaybackException e) {
+        if (!live && player.getCurrentPosition() > 0) start = player.getCurrentPosition();
+        failures++;
+        source++;
+        if (failures <= (live ? 6 : 2)) {
+            handler.postDelayed(this::load, failures == 1 ? 0 : 2000);
+            return;
+        }
+        String why = "הניגון נכשל.";
+        if (e != null && e.errorCode == PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS)
+            why = "השרת סירב לשדר. ייתכן שהמנוי פתוח כבר במכשיר אחר, או שהשידור לא זמין כרגע.";
+        else if (e != null && e.errorCode >= 2000 && e.errorCode < 3000)
+            why = "אין חיבור לשרת. בדוק את האינטרנט ונסה שוב.";
+        else if (e != null && e.errorCode >= 4000 && e.errorCode < 5000)
+            why = "המכשיר לא תומך בפורמט של הסרטון הזה.";
+        errorText.setText(why);
+        error.setVisibility(View.VISIBLE);
+        view.hideController();
+        findViewById(R.id.retry).requestFocus();
+    }
+
+    private void remember() {
+        if (player == null || live || player.getDuration() <= 0) return;
+        start = player.getCurrentPosition();
+        try {
+            JSONObject p = new JSONObject();
+            p.put("pos", player.getPlaybackState() == Player.STATE_ENDED ? player.getDuration() : start);
+            p.put("dur", player.getDuration());
+            positions.put(items.getJSONObject(index).getString("key"), p);
+        } catch (JSONException ignored) {
+            // nothing to remember for this item
+        }
+    }
+
+    private void move(int step) {
+        int to = index + step;
+        if (live) to = (to + items.length()) % items.length();
+        if (to < 0 || to >= items.length()) return;
+        remember();
+        index = to;
+        source = 0;
+        failures = 0;
+        start = 0;
+        load();
+        view.showController();
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        if (player == null) return;
+        handler.removeCallbacksAndMessages(null);
+        view.setPlayer(null);
+        player.release();
+        player = null;
+    }
+
+    @Override
+    protected void onPause() {
+        // Runs before MainActivity.onResume, which reads the result.
+        if (player != null) {
+            remember();
+            player.pause();
+            try {
+                JSONObject r = new JSONObject();
+                r.put("last", items.getJSONObject(index).getString("key"));
+                r.put("positions", positions);
+                result = r.toString();
+            } catch (JSONException ignored) {
+                // the lists simply keep the older positions
+            }
+        }
+        super.onPause();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putInt("index", index);
+        out.putLong("start", start);
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent e) {
+        if (items == null) return super.dispatchKeyEvent(e);
+        int k = e.getKeyCode();
+        boolean failedNow = error.getVisibility() == View.VISIBLE;
+        // While watching live TV with nothing on screen, up/down on the remote zaps.
+        boolean zap = live && !failedNow && !view.isControllerFullyVisible();
+        int step = 0;
+        if (k == KeyEvent.KEYCODE_CHANNEL_UP || zap && k == KeyEvent.KEYCODE_DPAD_UP) step = 1;
+        if (k == KeyEvent.KEYCODE_CHANNEL_DOWN || zap && k == KeyEvent.KEYCODE_DPAD_DOWN) step = -1;
+        if (step != 0) {
+            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
+                move(step);
+                view.hideController();
+            }
+            return true;
+        }
+        if (super.dispatchKeyEvent(e)) return true;
+        return k != KeyEvent.KEYCODE_BACK && !failedNow && view.dispatchKeyEvent(e);
+    }
+
+    /** Points the previous/next buttons at the channel or episode list. */
+    private class Controls extends ForwardingPlayer {
+        Controls(Player p) {
+            super(p);
+        }
+
+        @Override
+        public Player.Commands getAvailableCommands() {
+            return super.getAvailableCommands().buildUpon()
+                    .addIf(COMMAND_SEEK_TO_NEXT, isCommandAvailable(COMMAND_SEEK_TO_NEXT))
+                    .addIf(COMMAND_SEEK_TO_PREVIOUS, isCommandAvailable(COMMAND_SEEK_TO_PREVIOUS))
+                    .build();
+        }
+
+        @Override
+        public boolean isCommandAvailable(int command) {
+            if (command == COMMAND_SEEK_TO_NEXT) return live ? items.length() > 1 : index + 1 < items.length();
+            if (command == COMMAND_SEEK_TO_PREVIOUS) return live ? items.length() > 1 : index > 0;
+            return super.isCommandAvailable(command);
+        }
+
+        @Override
+        public void seekToNext() {
+            move(1);
+        }
+
+        @Override
+        public void seekToPrevious() {
+            move(-1);
+        }
+    }
+}

@@ -1,0 +1,41 @@
+{
+  "name": "hanagan-sheli",
+  "productName": "HanaganSheli",
+  "version": "2.0.0",
+  "description": "הנגן שלי",
+  "author": "HaNagan Sheli",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win dir --x64 && makensis installer.nsi"
+  },
+  "build": {
+    "appId": "com.hanagan.sheli",
+    "files": [
+      "main.js",
+      "core/**"
+    ],
+    "asarUnpack": [
+      "core/player/**"
+    ],
+    "extraResources": [
+      {
+        "from": "mpv-win",
+        "to": "mpv"
+      }
+    ],
+    "electronLanguages": [
+      "he",
+      "en-US"
+    ],
+    "compression": "maximum",
+    "win": {
+      "icon": "icon.png",
+      "target": "dir"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  }
+}

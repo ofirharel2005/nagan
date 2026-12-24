@@ -1,0 +1,21 @@
+{
+ "version": 2,
+ "notes": "כפתור עדכון",
+ "android": {
+  "code": {
+   "file": "r/2/index.html",
+   "sha256": "0d1c266f59d597fbf9d96a37c000ec9b82cc2d592f14f4bc043654c17cb436dc"
+  },
+  "app": {
+   "version": 2,
+   "file": "r/2/HanaganSheli.apk",
+   "sha256": "021a4e53c36c7c66e7f3f87576081dcfedc5a20c9c1a606d00f7297811894c61"
+  }
+ },
+ "windows": {
+  "code": {
+   "file": "r/2/pc.json",
+   "sha256": "fcc4ef90f37176e00b5a029c0b8f05d24354c3dacf110cf6d878013156be1453"
+  }
+ }
+}

@@ -1,0 +1,182 @@
+package com.hanagan.sheli;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Bundle;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+
+import org.json.JSONObject;
+
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+
+/** Shows the interface (assets/index.html) and fetches the lists from the user's server for it. */
+public class MainActivity extends Activity {
+    private static final String HOST = "app.local";
+    static final String USER_AGENT = "HanaganSheli/1.0 (Android)";
+    private WebView web;
+    private Updates updates;
+
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        updates = new Updates(this);
+        web = new WebView(this);
+        web.setBackgroundColor(0xFF0E1719);
+        setContentView(web);
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setTextZoom(100);
+        // Channel logos and posters are often served over plain http.
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+        web.addJavascriptInterface(new Bridge(), "Native");
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+                Uri u = r.getUrl();
+                if (!HOST.equals(u.getHost())) return null;
+                if ("/api".equals(u.getPath())) return fetch(u.getQueryParameter("u"));
+                if ("/".equals(u.getPath())) {
+                    try {
+                        return new WebResourceResponse("text/html", "utf-8", updates.page());
+                    } catch (IOException e) {
+                        return answer(500, "error", text(""));
+                    }
+                }
+                return answer(404, "Not Found", text(""));
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                return !HOST.equals(r.getUrl().getHost());
+            }
+        });
+        web.loadUrl("https://" + HOST + "/");
+        web.requestFocus();
+    }
+
+    private static InputStream text(String s) {
+        return new ByteArrayInputStream(s.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private static WebResourceResponse answer(int code, String reason, InputStream body) {
+        WebResourceResponse r = new WebResourceResponse("application/json", "utf-8", body);
+        r.setStatusCodeAndReasonPhrase(code, reason);
+        return r;
+    }
+
+    private static WebResourceResponse fetch(String address) {
+        try {
+            URL url = new URL(address);
+            for (int hop = 0; hop < 6; hop++) {
+                String scheme = url.getProtocol();
+                if (!scheme.equals("http") && !scheme.equals("https")) break;
+                HttpURLConnection c = (HttpURLConnection) url.openConnection();
+                c.setInstanceFollowRedirects(false); // the built-in one refuses http <-> https
+                c.setConnectTimeout(15000);
+                c.setReadTimeout(60000);
+                c.setRequestProperty("User-Agent", USER_AGENT);
+                int code = c.getResponseCode();
+                String next = c.getHeaderField("Location");
+                if (code >= 300 && code < 400 && next != null) {
+                    url = new URL(url, next);
+                    c.disconnect();
+                    continue;
+                }
+                if (code >= 200 && code < 300) return answer(200, "OK", c.getInputStream());
+                c.disconnect();
+                return answer(code >= 400 ? code : 502, "Server error", text("{}"));
+            }
+        } catch (Exception e) {
+            // falls through: the interface shows "could not connect"
+        }
+        return answer(504, "No connection", text("{}"));
+    }
+
+    private class Bridge {
+        /** request: {items:[{key,title,urls,start}], index, live} */
+        @JavascriptInterface
+        public void play(String request) {
+            runOnUiThread(() -> {
+                PlayerActivity.request = request;
+                startActivity(new Intent(MainActivity.this, PlayerActivity.class));
+            });
+        }
+
+        /** What is installed, so that the interface can tell whether the server has something newer. */
+        @JavascriptInterface
+        public String about() {
+            return "{\"platform\":\"android\",\"app\":" + BuildConfig.VERSION_CODE + "}";
+        }
+
+        /** The interface started properly: keep the downloaded one. */
+        @JavascriptInterface
+        public void ready() {
+            updates.confirm();
+        }
+
+        @JavascriptInterface
+        public void update(String kind, String url, String sha256) {
+            new Thread(() -> {
+                String state;
+                try {
+                    if (kind.equals("app")) {
+                        updates.installApp(url, sha256);
+                        state = "install";
+                    } else {
+                        updates.savePage(url, sha256);
+                        state = "reload";
+                    }
+                } catch (Exception e) {
+                    state = "error";
+                }
+                String done = state;
+                runOnUiThread(() -> {
+                    if (done.equals("reload")) web.loadUrl("https://" + HOST + "/");
+                    else web.evaluateJavascript("onUpdate('" + done + "')", null);
+                });
+            }).start();
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        web.onResume();
+        String result = PlayerActivity.result;
+        if (result != null) {
+            PlayerActivity.result = null;
+            web.evaluateJavascript("window.onPlayed&&onPlayed(" + JSONObject.quote(result) + ")", null);
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        web.onPause();
+        super.onPause();
+    }
+
+    @Override
+    protected void onDestroy() {
+        web.destroy();
+        super.onDestroy();
+    }
+
+    @Override
+    public void onBackPressed() {
+        web.evaluateJavascript("window.goBack?goBack():false", handled -> {
+            if (!"true".equals(handled)) finish();
+        });
+    }
+}

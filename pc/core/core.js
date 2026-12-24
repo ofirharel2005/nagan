@@ -1,0 +1,115 @@
+// Shows the interface (ui/index.html), fetches the lists from the user's server for it, and plays with mpv.
+// Everything in this folder can be replaced by the update button; ../main.js starts the newest copy.
+const { app, BrowserWindow, ipcMain, net, protocol, shell, dialog } = require("electron");
+const { spawn } = require("child_process");
+const crypto = require("crypto"), fs = require("fs"), os = require("os"), path = require("path");
+
+const UA = "HanaganSheli/1.0 (Windows)", HOME = "app://ui/";
+let win, mpv;
+
+if (!app.requestSingleInstanceLock()) app.quit();
+app.on("second-instance", () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+// Not marked "secure": logos and posters are often served over plain http.
+protocol.registerSchemesAsPrivileged([{ scheme: "app", privileges: { standard: true, supportFetchAPI: true } }]);
+
+async function serve(req) {
+  const u = new URL(req.url);
+  if (u.pathname === "/")
+    return new Response(fs.readFileSync(path.join(__dirname, "ui/index.html")), { headers: { "content-type": "text/html; charset=utf-8" } });
+  if (u.pathname !== "/api") return new Response("", { status: 404 });
+  const target = u.searchParams.get("u") || "";
+  if (!/^https?:\/\//i.test(target)) return new Response("{}", { status: 400 });
+  try {
+    const r = await net.fetch(target, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(60000), bypassCustomProtocolHandlers: true });
+    return new Response(r.body, { status: r.ok ? 200 : r.status, headers: { "content-type": "application/json; charset=utf-8" } });
+  } catch {
+    return new Response("{}", { status: 504 });
+  }
+}
+
+const engine = () => process.platform !== "win32" ? "mpv"
+  : app.isPackaged ? path.join(process.resourcesPath, "mpv", "mpv.exe") : path.join(app.getAppPath(), "mpv-win", "mpv.exe");
+const scripts = path.join(__dirname, "player").replace("app.asar" + path.sep, "app.asar.unpacked" + path.sep);
+
+function play(json) {
+  const req = JSON.parse(json);
+  if (mpv) { mpv.replaced = true; mpv.kill(); } // many subscriptions allow one stream at a time
+  // mpv runs inside this folder with relative names, so a Hebrew Windows user name cannot break a path.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "hanagan-"));
+  const line = s => String(s).replace(/[\r\n]+/g, " ");
+  fs.writeFileSync(path.join(dir, "items.json"), JSON.stringify(req));
+  fs.writeFileSync(path.join(dir, "list.m3u"), "#EXTM3U\n" + req.items.map(i => `#EXTINF:-1,${line(i.title)}\n${line(i.urls[0])}\n`).join(""));
+  for (const f of ["hanagan.lua", "input.conf", "black.png"]) fs.copyFileSync(path.join(scripts, f), path.join(dir, f));
+  const p = mpv = spawn(engine(), ["--no-config", "--ytdl=no", "--script=hanagan.lua", "--input-conf=input.conf",
+    "--playlist=list.m3u", `--playlist-start=${req.index}`, "--fullscreen", "--force-window=immediate", "--hwdec=auto-safe",
+    `--user-agent=${UA}`, "--network-timeout=20", "--cache=yes", "--demuxer-max-bytes=150MiB", "--sub-auto=no",
+    "--title=${media-title}", "--idle=yes", "--image-display-duration=inf", `--keep-open=${req.live ? "always" : "no"}`,
+    ...(process.env.HANAGAN_MPV_ARGS || "").split(" ").filter(Boolean)], { cwd: dir, stdio: "ignore" });
+  let over = false;
+  const end = err => {
+    if (over) return;
+    over = true;
+    if (mpv === p) mpv = null;
+    try {
+      const r = fs.readFileSync(path.join(dir, "result.json"), "utf8");
+      if (win) win.webContents.executeJavaScript(`onPlayed(${JSON.stringify(r)})`).catch(() => {});
+    } catch { /* closed before anything played */ }
+    fs.rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }, () => {});
+    if (err && win) dialog.showErrorBox("הנגן שלי", "חלון הניגון לא נפתח. ייתכן שהאנטי-וירוס חסם אותו. נסה להתקין מחדש.");
+    if (win && !p.replaced) win.focus();
+  };
+  p.on("error", end);
+  p.on("exit", () => end());
+}
+
+const SOURCE = process.env.HANAGAN_SOURCE || "https://raw.githubusercontent.com/ofirharel2005/nagan/";
+async function update(url, sha256) {
+  try {
+    if (!url.startsWith(SOURCE)) throw new Error("address");
+    const r = await net.fetch(url, { signal: AbortSignal.timeout(120000) });
+    if (!r.ok) throw new Error("status");
+    const data = Buffer.from(await r.arrayBuffer());
+    if (crypto.createHash("sha256").update(data).digest("hex") !== sha256) throw new Error("checksum");
+    const bundle = JSON.parse(data), root = path.join(app.getPath("userData"), "code");
+    const dir = path.join(root, String(+bundle.version)), temp = dir + ".new";
+    fs.rmSync(temp, { recursive: true, force: true });
+    for (const [name, text] of Object.entries(bundle.files)) {
+      const f = path.join(temp, name);
+      if (!f.startsWith(temp + path.sep)) throw new Error("name");
+      fs.mkdirSync(path.dirname(f), { recursive: true });
+      fs.writeFileSync(f, Buffer.from(text, "base64"));
+    }
+    fs.rmSync(dir, { recursive: true, force: true });
+    fs.renameSync(temp, dir);
+    if (mpv) mpv.kill();
+    app.relaunch();
+    app.exit();
+  } catch {
+    if (win) win.webContents.executeJavaScript("onUpdate('error')").catch(() => {});
+  }
+}
+
+app.whenReady().then(() => {
+  protocol.handle("app", serve);
+  win = new BrowserWindow({
+    width: 1240, height: 800, minWidth: 380, minHeight: 500, backgroundColor: "#0e1719", title: "הנגן שלי", autoHideMenuBar: true,
+    webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, sandbox: true }
+  });
+  win.webContents.setUserAgent(UA);
+  win.removeMenu();
+  win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: "deny" }; });
+  win.webContents.on("will-navigate", e => e.preventDefault());
+  const back = () => win.webContents.executeJavaScript("goBack()").catch(() => {});
+  win.webContents.on("before-input-event", (e, i) => {
+    if (i.type !== "keyDown") return;
+    if (i.key === "Escape") { e.preventDefault(); back(); }
+    if (i.key === "F11") win.setFullScreen(!win.isFullScreen());
+  });
+  win.on("app-command", (e, c) => { if (c === "browser-backward") back(); });
+  win.on("closed", () => { win = null; if (mpv) mpv.kill(); app.quit(); });
+  ipcMain.on("play", (e, json) => { if (e.sender === win.webContents) play(json); });
+  ipcMain.on("about", e => { e.returnValue = JSON.stringify({ platform: "windows", app: +app.getVersion().split(".")[0] }); });
+  ipcMain.on("ready", () => global.hanaganReady());
+  ipcMain.on("update", (e, url, sha256) => { if (e.sender === win.webContents) update(url, sha256); });
+  win.loadURL(HOME);
+});

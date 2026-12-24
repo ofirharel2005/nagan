@@ -1,0 +1,11 @@
+node_modules/
+dist/
+build/
+.gradle/
+local.properties
+pc/mpv-win/
+pc/core/ui/
+pc/core/version
+android/app/src/main/assets/
+*.jks
+signing.properties
