@@ -1,10 +1,10 @@
 {
- "version": 41,
- "notes": "תמונה מ‑TMDB לכותרות שהספק שולח בלי תמונה",
+ "version": 42,
+ "notes": "הסרת הצל הגדול שנשאר בראש דף הבית בזמן הטעינה",
  "android": {
   "code": {
-   "file": "r/41/index.html",
-   "sha256": "ab5e5a87c13c1e93d11d1d461b8132d4f60f7cc29cffaf62e0ad4c832424667a"
+   "file": "r/42/index.html",
+   "sha256": "212e99e6c17f43bf71e7f4fa3e530226f561569b4944c94b70aa46aa218844a8"
   },
   "app": {
    "version": 4,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/41/pc.json",
-   "sha256": "d4de04ab99849c78f3b834010d54540ce445dc1544e1cdcacb27723f7b3c1919"
+   "file": "r/42/pc.json",
+   "sha256": "c881418c075143e30c2a6eab443c002fe664a21e9705042cc4a4a35e013425eb"
   }
  }
 }

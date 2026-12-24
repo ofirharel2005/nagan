@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="41">
+<meta name="ui-version" content="42">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -784,7 +784,7 @@ const S={
   main.append(box);
  },
  async home(v,ok){
-  const box=el("div","home"),hero=el("div","hero wait");box.append(hero);main.append(box);
+  const box=el("div","home"),hero=el("div","hero wait");main.append(box);
   const slot=()=>{const d=el("div","");box.append(d);return d};
   const cont=continuing();
   if(cont.length)rail(slot(),"cont","המשך צפייה",cont.map(h=>({...h.item,open:()=>openItem(h.item.parent||h.item)})));
