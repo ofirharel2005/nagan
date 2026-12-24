@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="24">
+<meta name="ui-version" content="25">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -59,7 +59,8 @@ small{color:var(--dim);font-size:13.5px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:16px 12px}
 .card{min-width:0;display:block;border-radius:10px}
 .poster{position:relative;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:var(--raise);display:grid;place-items:center;padding:8px;text-align:center;color:var(--dim);font-size:14px}
-.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.poster img.bgfill,.hero img.bgfill{object-fit:cover;filter:blur(22px) brightness(.5);transform:scale(1.15)}
 .card b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:500;font-size:14.5px;line-height:1.3;margin-top:7px}
 .bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:7px}
 .bar i{display:block;height:100%;background:var(--hot)}
@@ -88,7 +89,8 @@ input::placeholder{color:#7f9796}
 .home>.msg,.home>div>.msg{padding:28px 16px}
 .hero{position:relative;height:min(68vh,520px);min-height:340px;display:flex;align-items:flex-end;overflow:hidden;background:var(--panel)}
 .home>.hero{padding:0}
-.hero .back{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top}
+.hero .back{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center}
+.hero img.bgfill{position:absolute;inset:0;width:100%;height:100%}
 .hero.soft .back{filter:brightness(.85)}
 .trailer{position:absolute;inset:0;overflow:hidden;container-type:size;pointer-events:none;background:#000}
 .trailer iframe{position:absolute;left:50%;top:50%;width:100%;height:100%;transform:translate(-50%,-50%);border:0}
@@ -127,7 +129,7 @@ input::placeholder{color:#7f9796}
 .home .rail{padding-inline:4px}
 .home .rail .card{flex:0 0 clamp(210px,26vw,270px)}
 .home .rail .card .poster{aspect-ratio:16/9;border-radius:8px}
-.home .rail .card .poster img{object-fit:cover}
+
 .home .rail .card b{font-size:13.5px;margin-top:6px}
 .home .rail .card .poster:hover,.home .rail .card:focus-visible .poster{transform:scale(1.04)}
 .home .rail .card .poster{transition:transform .18s ease}
@@ -275,6 +277,8 @@ function toggleFav(i){if(fav[i.key])delete fav[i.key];else fav[i.key]=i;store.se
 let toastT;function toast(t){const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
 
 /* ---------- pieces ---------- */
+/* the whole picture, never cropped: it sits centred, and a blurred copy of it fills the rest of the frame */
+const fillPic=(src,backCls)=>/^https?:/i.test(src)?`<img class="bgfill" aria-hidden="true" loading="lazy" decoding="async" alt="" src="${esc(src)}" referrerpolicy="no-referrer" onerror="imgFail(this)">`+pic(src).replace("<img",`<img${backCls?` class="${backCls}"`:""}`):"";
 const pic=(src,name)=>/^https?:/i.test(src)?`<img loading="lazy" decoding="async" alt="" src="${esc(src)}" referrerpolicy="no-referrer" onerror="imgFail(this)">`:"";
 /* the Android app can fetch a picture itself when the page could not */
 function imgFail(e){
@@ -282,7 +286,7 @@ function imgFail(e){
 }
 function card(i,open){
  const b=document.createElement("button"),h=hist[i.key];b.className="card";b.dataset.k=i.key;
- b.innerHTML=`<div class="poster"><span>${esc(i.name)}</span>${pic(i.img)}</div>${h&&!done(h)?`<div class="bar"><i style="width:${share(h)*100}%"></i></div>`:""}<b dir="auto">${esc(i.full||i.name)}</b>`;
+ b.innerHTML=`<div class="poster"><span>${esc(i.name)}</span>${fillPic(i.img)}</div>${h&&!done(h)?`<div class="bar"><i style="width:${share(h)*100}%"></i></div>`:""}<b dir="auto">${esc(i.full||i.name)}</b>`;
  b.onclick=open;return b;
 }
 function channel(i,items){
@@ -633,7 +637,7 @@ const S={
    const back=[].concat(d.backdrop_path||[])[0]||"";
    const secs=+d.duration_secs||String(d.duration||"").split(":").reduce((t,n)=>t*60+(+n||0),0);
    const meta=[String(d.releasedate||d.release_date||d.year||"").slice(0,4),secs?Math.round(secs/60)+" דקות":"",+d.rating?"דירוג "+d.rating:""].filter(Boolean).join(" · ");
-   page.innerHTML=`<div class="hero${back?"":" soft"}">${pic(back||i.img).replace("<img",'<img class="back"')}<div class="shade"></div>
+   page.innerHTML=`<div class="hero${back?"":" soft"}">${fillPic(back||i.img,"back")}<div class="shade"></div>
     <button class="round back-btn" aria-label="חזרה">${svg("back")}</button>
     <div class="info"><h1 dir="auto">${esc(i.name)}</h1>
     ${going?`<div class="seen"><div class="bar"><i style="width:${share(h)*100}%"></i></div><span>${Math.round(h.pos/6e4)} מתוך ${Math.round(h.dur/6e4)} דקות</span></div>`:""}
@@ -669,7 +673,7 @@ const S={
   const cur=all[next],h=hist[cur.key],going=h&&!done(h),x=extra[cur.key];
   v.s=v.s&&seasons[v.s]?v.s:cur.s;
   const back=[].concat(d.backdrop_path||[])[0]||"",year=String(d.releaseDate||d.release_date||"").slice(0,4);
-  const page=el("div","sp",`<div class="hero${back?"":" soft"}">${pic(back||i.img).replace("<img",'<img class="back"')}<div class="shade"></div>
+  const page=el("div","sp",`<div class="hero${back?"":" soft"}">${fillPic(back||i.img,"back")}<div class="shade"></div>
    <button class="round back-btn" aria-label="חזרה">${svg("back")}</button>
    <div class="info"><h1 dir="auto">${esc(i.name)}</h1>
    ${going?`<div class="seen"><div class="bar"><i style="width:${share(h)*100}%"></i></div><span>${Math.round(h.pos/6e4)} מתוך ${Math.round(h.dur/6e4)} דקות</span></div>`:""}
@@ -739,7 +743,7 @@ const S={
     const back=[].concat(d.backdrop_path||[])[0]||"",h=hist[i.key],at=document.activeElement?.dataset?.k;
     hero.className="hero"+(back?"":" soft");
     const meta=[d.genre,String(d.releasedate||d.release_date||d.year||"").slice(0,4),+d.rating?"דירוג "+d.rating:""].filter(Boolean).join(" • ");
-    hero.innerHTML=`${pic(back||i.img).replace("<img",'<img class="back"')}<div class="shade"></div><div class="info"><h1 dir="auto">${esc(i.name)}</h1>
+    hero.innerHTML=`${fillPic(back||i.img,"back")}<div class="shade"></div><div class="info"><h1 dir="auto">${esc(i.name)}</h1>
     <p class="hmeta" dir="auto">${esc(meta)}</p>
     <div class="acts"><button class="btn white" data-k="hero-play">${svg("play")}${h&&!done(h)?"המשך צפייה":"הפעל"}</button><button class="btn quiet" data-k="hero-info">מידע נוסף</button></div></div>`;
     hero.querySelector("[data-k=hero-play]").onclick=()=>play([i],0);
