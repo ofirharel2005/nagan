@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="2">
+<meta name="ui-version" content="3">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -70,7 +70,37 @@ input::placeholder{color:#7f9796}
 .facts span{color:var(--dim)}
 #toast{position:fixed;inset-inline:16px;bottom:88px;margin:auto;width:fit-content;max-width:90%;background:var(--text);color:var(--bg);padding:10px 16px;border-radius:9px}
 @media(hover:hover) and (pointer:fine){.cats{scrollbar-width:thin;scrollbar-color:var(--line) transparent}.cats::-webkit-scrollbar{display:block}main{scrollbar-color:var(--line) transparent}.go:hover,.icon:hover,.cats button:not(.on):hover,nav button:hover{background:var(--raise)}.card:hover b{color:var(--hot)}}
+.home{margin:-18px -16px 0}
+.home>div{padding:0 16px}
+.home>.msg,.home>div>.msg{padding:28px 16px}
+.hero{position:relative;height:min(68vh,520px);min-height:340px;display:flex;align-items:flex-end;overflow:hidden;background:var(--panel)}
+.home>.hero{padding:0}
+.hero .back{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top}
+.hero.soft .back{filter:blur(14px) brightness(.8);transform:scale(1.12)}
+.shade{position:absolute;inset:0;background:linear-gradient(to top,var(--bg) 2%,rgba(14,23,25,.82) 32%,rgba(14,23,25,0) 75%)}
+.info{position:relative;padding:0 16px 4px;max-width:620px}
+.info h1{font-size:30px;text-align:right}
+.info p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:8px;text-align:right}
+.info .acts{margin:14px 0 8px}
+.railtop{display:flex;align-items:center;gap:6px;margin:22px 0 4px;min-height:44px}
+.railtop h2{margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+.all{color:var(--hot);padding:8px 10px;border-radius:8px;font-size:14.5px}
+.nudge{display:none}
+.rail{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:5px 16px;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.rail .card{flex:0 0 116px;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
+.rail .card.tv{flex-basis:150px}
+.card.tv .poster{aspect-ratio:16/10}
+.card.tv .poster img{object-fit:contain;padding:10px;background:var(--raise)}
+@media(hover:hover) and (pointer:fine){.nudge{display:grid}}
 @media(min-width:760px){
+ .home{margin:-24px -28px 0}
+ .home>div{padding:0 28px}
+ .info{padding:0 28px 8px}
+ .info h1{font-size:40px}
+ .rail{margin:0 -28px;padding:5px 28px}
+ .rail .card{flex-basis:142px}
+ .rail .card.tv{flex-basis:190px}
  #app{flex-direction:row}
  nav{order:0;flex-direction:column;width:118px;border-top:0;border-inline-end:1px solid var(--line);padding:14px 8px;gap:6px;justify-content:center}
  nav button{flex:none;padding:12px 4px;border-radius:10px;font-size:14px}
@@ -88,7 +118,7 @@ input::placeholder{color:#7f9796}
 <script>
 "use strict";
 const $=s=>document.querySelector(s), main=$("#main"), nav=$("#nav");
-const I={live:'<rect x="3" y="7" width="18" height="12" rx="2"/><path d="m8 3 4 4 4-4"/>',vod:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v14M16 5v14M3 12h18"/>',
+const I={home:'<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>',live:'<rect x="3" y="7" width="18" height="12" rx="2"/><path d="m8 3 4 4 4-4"/>',vod:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v14M16 5v14M3 12h18"/>',
 series:'<rect x="3" y="9" width="18" height="11" rx="2"/><path d="M6 6h12M8 3h8"/>',mine:'<path d="m12 4 2.5 5.1 5.6.8-4 4 .9 5.6-5-2.7-5 2.7.9-5.6-4-4 5.6-.8z"/>',
 search:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/>',account:'<circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/>',
 back:'<path d="m9 5 7 7-7 7"/>',guide:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',play:'<path d="M7 4.5v15l12-7.5z" fill="currentColor"/>'};
@@ -156,7 +186,7 @@ window.onPlayed=json=>{
  const old=Object.entries(hist).sort((a,b)=>b[1].at-a[1].at);
  hist=Object.fromEntries(old.slice(0,400));
  store.set("hist",hist);
- const top=stack.at(-1);if(["mine","film","show"].includes(top?.name))render(true);
+ const top=stack.at(-1);if(["home","mine","film","show"].includes(top?.name))render(true);
 };
 function toggleFav(i){if(fav[i.key])delete fav[i.key];else fav[i.key]=i;store.set("fav",fav);return!!fav[i.key]}
 let toastT;function toast(t){const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
@@ -246,6 +276,28 @@ function updateButton(){
 }
 window.onUpdate=state=>{updating=false;mark();toast(state=="install"?"אשר את ההתקנה במסך שנפתח":"העדכון לא הצליח. בדוק את האינטרנט ונסה שוב.")};
 
+/* ---------- home screen ---------- */
+let featured=null;
+function continuing(){
+ const shows=new Set();
+ return Object.values(hist).sort((a,b)=>b.at-a.at).filter(h=>{
+  if(h.item.kind=="ep"){const p=h.item.parent.key;if(shows.has(p))return false;shows.add(p);return true}return!done(h)}).slice(0,12);
+}
+/* one line that scrolls sideways; arrows appear only with a mouse */
+function rail(box,id,title,items,all){
+ const top=el("div","railtop",`<h2 dir="auto">${esc(title)}</h2>`),line=el("div","rail");
+ if(all){const b=el("button","all","הכל");b.dataset.k=id+":all";b.onclick=all;top.append(b)}
+ for(const[dir,label,turn]of[[1,"הקודם",""],[-1,"הבא"," style=\"transform:scaleX(-1)\""]]){
+  const b=el("button","icon nudge",`<span${turn}>${svg("back")}</span>`);b.setAttribute("aria-label",label);b.tabIndex=-1;
+  b.onclick=()=>line.scrollBy({left:dir*line.clientWidth*.8,behavior:"smooth"});top.append(b);
+ }
+ line.append(...items.map(i=>{
+  const c=card(i,i.open||(()=>openItem(i)));c.dataset.k=id+":"+i.key;
+  if(i.kind=="live")c.classList.add("tv");
+  return c}));
+ box.append(top,line);
+}
+
 /* ---------- screens ---------- */
 const S={
  login(){
@@ -258,7 +310,7 @@ const S={
   const err=f.querySelector(".err"),btn=f.querySelector(".btn");
   f.onsubmit=async e=>{
    e.preventDefault();err.hidden=true;btn.disabled=true;btn.textContent="מתחבר…";
-   try{const a=parseLogin(f.s.value,f.u.value,f.p.value);info=await login(a);acc=a;cache={};store.set("account",a);home("live")}
+   try{const a=parseLogin(f.s.value,f.u.value,f.p.value);info=await login(a);acc=a;cache={};store.set("account",a);home("home")}
    catch(x){err.textContent=x instanceof Fail?x.message:"משהו השתבש. נסה שוב.";err.hidden=false;btn.disabled=false;btn.textContent="כניסה"}
   };
   main.append(f);
@@ -339,10 +391,57 @@ const S={
   box.innerHTML=l.filter(p=>p.to>now).map(p=>`<div style="justify-content:start"><span style="white-space:nowrap" dir="ltr">${t(p.from)}</span><section><b dir="auto">${esc(p.title)}</b>${p.from<=now?' <small style="color:var(--hot)">עכשיו</small>':""}<br><small dir="auto">${esc(p.text)}</small></section></div>`).join("");
   main.append(box);
  },
+ async home(v,ok){
+  const box=el("div","home"),hero=el("div","hero wait");main.append(box);
+  const slot=()=>{const d=el("div","");box.append(d);return d};
+  box.append(hero);
+  const cont=continuing();
+  if(cont.length)rail(slot(),"cont","המשך צפייה",cont.map(h=>({...h.item,open:()=>openItem(h.item.parent||h.item)})));
+  const f=Object.values(fav),favLive=f.filter(i=>i.kind=="live"),favRest=f.filter(i=>i.kind!="live");
+  if(favLive.length)rail(slot(),"live","ערוצים מועדפים",favLive);
+  if(favRest.length)rail(slot(),"fav","הרשימה שלי",favRest);
+  const part={vod:[slot(),slot()],series:[slot(),slot()]};
+  const load=async(kind,title,date)=>{
+   const[fresh,rows]=part[kind],K=KIND[kind];fresh.append(note("טוען…"));
+   try{
+    const[raw,cats]=await Promise.all([api(K.items),api(K.cats)]);if(!ok())return;fresh.textContent="";
+    const all=list(raw).slice().sort((a,b)=>(+b[date]||0)-(+a[date]||0));
+    if(!all.length)return;
+    rail(fresh,"new"+kind,title,all.slice(0,20).map(x=>norm(kind,x)));
+    let n=0;
+    for(const c of list(cats)){
+     const inCat=all.filter(x=>String(x.category_id)==String(c.category_id));
+     if(inCat.length<2)continue;
+     const d=el("div","");rows.append(d);
+     rail(d,kind+c.category_id,c.category_name,inCat.slice(0,20).map(x=>norm(kind,x)),()=>open("browse",{kind,cat:String(c.category_id)}));
+     if(++n==4)break;
+    }
+    return all;
+   }catch(e){if(ok()){fresh.textContent="";fresh.append(note(e.message,()=>render()))}}
+  };
+  const[films]=await Promise.all([load("vod","סרטים שנוספו לאחרונה","added"),load("series","סדרות שהתעדכנו לאחרונה","last_modified")]);
+  if(!ok())return;
+  const newest=(films||[]).slice(0,12),pool=newest.filter(x=>x.stream_icon).length?newest.filter(x=>x.stream_icon):newest;
+  if(!pool.length){hero.remove();if(!box.querySelector(".card,.msg"))box.append(note("אין עדיין מה להציג כאן. אפשר לעבור לערוצים בתפריט."));return}
+  featured=pool.find(x=>x.stream_id==featured)?featured:pool[Math.floor(Math.random()*pool.length)].stream_id;
+  const i=norm("vod",pool.find(x=>x.stream_id==featured));
+  const draw=(d={})=>{
+   const back=[].concat(d.backdrop_path||[])[0]||"",h=hist[i.key],at=document.activeElement?.dataset?.k;
+   hero.className="hero"+(back?"":" soft");
+   hero.innerHTML=`${pic(back||i.img).replace("<img",'<img class="back"')}<div class="shade"></div><div class="info"><h1 dir="auto">${esc(i.name)}</h1>
+   <small dir="auto">${esc([d.genre,+d.rating?"דירוג "+d.rating:""].filter(Boolean).join(" · "))}</small><p dir="auto">${esc(d.plot||d.description||"")}</p>
+   <div class="acts"><button class="btn" data-k="hero-play">${svg("play")}${h&&!done(h)?"המשך צפייה":"נגן"}</button><button class="btn quiet" data-k="hero-info">פרטים נוספים</button></div></div>`;
+   hero.querySelector("[data-k=hero-play]").onclick=()=>play([i],0);
+   hero.querySelector("[data-k=hero-info]").onclick=()=>openItem(i);
+   if(at?.startsWith("hero"))hero.querySelector(`[data-k="${at}"]`).focus({preventScroll:true});
+  };
+  draw();
+  const r=await api("get_vod_info",{vod_id:i.id}).catch(()=>null);
+  if(r&&ok()){if(r.movie_data?.container_extension)i.ext=r.movie_data.container_extension;draw(r.info||{})}
+ },
  mine(){
   main.append(head("שלי"));
-  const seenShows=new Set(),cont=Object.values(hist).sort((a,b)=>b.at-a.at).filter(h=>{
-   if(h.item.kind=="ep"){const p=h.item.parent.key;if(seenShows.has(p))return false;seenShows.add(p);return true}return!done(h)}).slice(0,12);
+  const cont=continuing();
   const part=(t,kind,items)=>{if(!items.length)return;main.append(el("h2","",t));const b=el("div","");main.append(b);kind=="cont"?(b.className="grid",b.append(...items.map(h=>card(h.item,()=>openItem(h.item.parent||h.item))))):show(kind,items,b)};
   part("המשך צפייה","cont",cont);
   const f=Object.values(fav);
@@ -382,7 +481,7 @@ const S={
   if(!info){const r=await login(acc);if(ok()){info=r;draw(r.user_info)}}
  }
 };
-const TABS=[["live","ערוצים"],["vod","סרטים"],["series","סדרות"],["mine","שלי"],["search","חיפוש"],["account","חשבון"]];
+const TABS=[["home","בית"],["live","ערוצים"],["vod","סרטים"],["series","סדרות"],["mine","שלי"],["search","חיפוש"],["account","חשבון"]];
 async function render(keep){
  const v=stack.at(-1),my=++token,ok=()=>my==token;
  const at=keep?document.activeElement?.dataset?.k:v.at,y=keep?main.scrollTop:v.y||0;
@@ -393,7 +492,7 @@ async function render(keep){
  for(const b of nav.children)b.onclick=()=>home(b.dataset.tab);
  try{await S[v.name](v,ok)}catch(e){if(ok()){main.querySelectorAll(".msg").forEach(x=>x.remove());main.append(note(e instanceof Fail?e.message:"משהו השתבש בטעינה.",()=>render()))}}
  if(!ok())return;
- main.scrollTop=y;
+ if(y)main.scrollTop=y;
  const b=at&&[...main.querySelectorAll("[data-k]")].find(x=>x.dataset.k==at);
  if(b)b.focus({preventScroll:!!y});else focusMain();
 }
@@ -406,7 +505,7 @@ function open(name,p){leave();stack.push({name,...p});render()}
 function home(tab){stack=[KIND[tab]?{name:"browse",kind:tab}:{name:tab}];render()}
 window.goBack=()=>{
  if(stack.length>1){stack.pop();render();return true}
- if(acc&&stack[0].kind!="live"){home("live");return true}
+ if(acc&&stack[0].kind!="home"&&stack[0].name!="home"){home("home");return true}
  return false;
 };
 
@@ -420,6 +519,7 @@ addEventListener("keydown",e=>{
  let best=null,score=1e9;
  const inBar=a.closest(".cats,nav");
  for(const b of document.querySelectorAll("button,input")){
+  if(b.classList.contains("nudge"))continue;
   if(b==a||b.disabled||!b.offsetParent)continue;
   const r=b.getBoundingClientRect();
   const ahead=D[0]?(D[0]>0?r.left-f.right:f.left-r.right):(D[1]>0?r.top-f.bottom:f.top-r.bottom);
@@ -439,7 +539,7 @@ addEventListener("keydown",e=>{
 
 /* mouse: the wheel moves the category line sideways */
 main.addEventListener("wheel",e=>{const c=e.target.closest?.(".cats");if(!c||e.deltaX||c.scrollWidth<=c.clientWidth)return;e.preventDefault();c.scrollLeft-=e.deltaY},{passive:false});
-if(acc)home("live");else{stack=[{name:"login"}];render()}
+if(acc)home("home");else{stack=[{name:"login"}];render()}
 if(about){window.Native.ready();checkUpdate().catch(()=>{})}
 </script>
 </body>

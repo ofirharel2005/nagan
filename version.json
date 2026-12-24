@@ -1,10 +1,10 @@
 {
- "version": 2,
- "notes": "כפתור עדכון",
+ "version": 3,
+ "notes": "מסך בית חדש",
  "android": {
   "code": {
-   "file": "r/2/index.html",
-   "sha256": "0d1c266f59d597fbf9d96a37c000ec9b82cc2d592f14f4bc043654c17cb436dc"
+   "file": "r/3/index.html",
+   "sha256": "e3de22c92bf948009741d2e6cd166296530807b7a9756dd123ce6b5ba80fee3f"
   },
   "app": {
    "version": 2,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/2/pc.json",
-   "sha256": "fcc4ef90f37176e00b5a029c0b8f05d24354c3dacf110cf6d878013156be1453"
+   "file": "r/3/pc.json",
+   "sha256": "15e5112aa19eee7b91dea96a973a67e4d00aa5559e4efb8a3d65f7600f49d315"
   }
  }
 }
