@@ -1,10 +1,10 @@
 {
- "version": 12,
- "notes": "סנכרון התקדמות ומועדפים בין מכשירים",
+ "version": 13,
+ "notes": "שמירת המסך אחרי עדכון",
  "android": {
   "code": {
-   "file": "r/12/index.html",
-   "sha256": "6f5ae644331b811c32c9ed6cc8a80f5364ecf6d9811a9af7d35c53c86b480f8a"
+   "file": "r/13/index.html",
+   "sha256": "65cfd6031aec31aaa1c1efe3be2032cfcb265f1abcc1cad761b3cf0ad5833140"
   },
   "app": {
    "version": 3,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/12/pc.json",
-   "sha256": "f581dcd5c6f2423e79fd0c154e721d2966030de47f2989afbe3289ba49eaaefa"
+   "file": "r/13/pc.json",
+   "sha256": "97ad8815f273216e48c0d38e1845b513bd6de924b5422583c257a412169a74e2"
   }
  }
 }
