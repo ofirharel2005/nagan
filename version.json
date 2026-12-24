@@ -1,10 +1,10 @@
 {
- "version": 106,
- "notes": "נגן במחשב: תמונה לכל שנייה בפס, כשהתמונה המדויקת עוד לא מוכנה מוצגת הקרובה לה",
+ "version": 107,
+ "notes": "נגן במחשב: תמונות נוצרות יותר מהר, והשנייה שהעכבר עליה קודמת",
  "android": {
   "code": {
-   "file": "r/106/index.html",
-   "sha256": "7ae6e00088dae4372a48e108d7966302b1955201bb2c706a275649b2e57d43d7"
+   "file": "r/107/index.html",
+   "sha256": "15ebd987b96abfbfc000ed78c2284fc9187abdaef771e604600a8793cce18579"
   },
   "app": {
    "version": 8,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/106/pc.json",
-   "sha256": "6bf54881c677c675cadb5c41bfcf79101f6dd64dcdc657c32552a71d6c54b202"
+   "file": "r/107/pc.json",
+   "sha256": "744499a839e54bac3909d7b37ebe47936adc93a2d8c3df52c692ffec34d61951"
   }
  }
 }

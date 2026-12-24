@@ -13,7 +13,6 @@ local visible, shownAt, lastMouse = false, 0, nil
 local boxes = {}        -- clickable places from the last drawing
 local pictures = {}     -- second -> raw picture data, or "loading"
 local pictureCount = 0
-local busy, wanted = false, nil
 local shownPicture = nil
 local sweepPos = 0
 
@@ -67,32 +66,72 @@ local function text(str, x, y, size, anchor)
     return string.format("{\\an%d\\pos(%d,%d)\\fs%d\\bord2\\shad0\\1c&HFFFFFF&\\3c&H000000&}%s", anchor, x, y, size, str)
 end
 
--- the picture of one second: made by the bundled mpv from the same address, in this folder
-local function makePicture(sec)
-    if pictures[sec] then return end
-    if busy then wanted = sec; return end
+-- the pictures are made by the bundled mpv from the same address, in this folder.
+-- Up to MAX_JOBS run at once: the second the mouse is on goes first, the rest are made along the film in the background.
+local MAX_JOBS = 3
+local jobs = 0
+local hoverQueue = {}
+local fileGen = 0
+local pump
+
+local function startJob(sec)
     local path = mp.get_property("path")
-    if not path or path == "" then return end
-    busy = true
-    if pictureCount >= CACHE_MAX then pictures = {}; pictureCount = 0 end
+    if not path or path == "" then return false end
+    jobs = jobs + 1
     pictures[sec] = "loading"
-    pictureCount = pictureCount + 1
-    local args = { exe, "--no-config", "--no-audio", "--no-osc", "--ytdl=no", "--start=" .. tostring(sec),
-        "--frames=1", "--vf=scale=" .. PW .. ":" .. PH .. ",format=bgra", "--o=preview.raw", "--of=rawvideo", "--ovc=rawvideo", path }
+    local gen = fileGen
+    local tmp = "tmp-" .. sec .. ".raw"
+    local args = { exe, "--no-config", "--no-audio", "--no-osc", "--ytdl=no", "--hr-seek=no", "--start=" .. tostring(sec),
+        "--frames=1", "--vf=scale=" .. PW .. ":" .. PH .. ",format=bgra", "--o=" .. tmp, "--of=rawvideo", "--ovc=rawvideo", path }
     mp.command_native_async({ name = "subprocess", args = args, playback_only = false }, function()
-        local f = io.open("preview.raw", "rb")
+        local f = io.open(tmp, "rb")
         local data = f and f:read("*a")
         if f then f:close() end
-        if data and #data == PW * PH * 4 then
-            -- kept as its own file: the picture is shown from it
-            local name = "pv-" .. sec .. ".raw"
-            local o = io.open(name, "wb")
-            if o then o:write(data); o:close(); pictures[sec] = name else pictures[sec] = nil; pictureCount = pictureCount - 1 end
-        else pictures[sec] = nil; pictureCount = pictureCount - 1 end
-        busy = false
-        local nxt = wanted; wanted = nil
-        if nxt and not pictures[nxt] then makePicture(nxt) end
+        os.remove(tmp)
+        if gen == fileGen then
+            pictures[sec] = nil
+            if data and #data == PW * PH * 4 then
+                local name = "pv-" .. sec .. ".raw"
+                local o = io.open(name, "wb")
+                if o then o:write(data); o:close(); pictures[sec] = name end
+            end
+        end
+        jobs = jobs - 1
+        pump()
     end)
+    return true
+end
+
+-- the next second of the film that has no picture yet, in the background
+local function nextSweep()
+    local dur = mp.get_property_number("duration") or 0
+    if dur <= 0 then return nil end
+    while sweepPos < dur and pictures[sweepPos] ~= nil do sweepPos = sweepPos + SWEEP_STEP end
+    if sweepPos >= dur then return nil end
+    local sec = sweepPos
+    sweepPos = sweepPos + SWEEP_STEP
+    return sec
+end
+
+-- starts pictures while there are free places: the mouse's requests first
+pump = function()
+    while jobs < MAX_JOBS do
+        local sec = table.remove(hoverQueue, 1)
+        if not sec then
+            sec = nextSweep()
+            if not sec then return end
+        end
+        if pictures[sec] == nil and not startJob(sec) then return end
+    end
+end
+
+-- asks for the picture of the second the mouse is on
+local function makePicture(sec)
+    if pictures[sec] ~= nil then return end
+    for i = #hoverQueue, 1, -1 do if hoverQueue[i] == sec then table.remove(hoverQueue, i) end end
+    table.insert(hoverQueue, 1, sec)
+    while #hoverQueue > 4 do table.remove(hoverQueue) end
+    pump()
 end
 
 -- the picture of the second, or of the nearest second that has one already
@@ -104,18 +143,6 @@ local function nearestFile(sec)
         if b and b ~= "loading" then return b end
     end
     return nil
-end
-
--- in the background, pictures are made every few seconds along the whole film
-local function sweep()
-    if busy then return end
-    local dur = mp.get_property_number("duration") or 0
-    if dur <= 0 then return end
-    while sweepPos < dur and pictures[sweepPos] do sweepPos = sweepPos + SWEEP_STEP end
-    if sweepPos < dur then
-        makePicture(sweepPos)
-        sweepPos = sweepPos + SWEEP_STEP
-    end
 end
 
 local function barHeight(H) return math.max(4, math.floor(H * 0.008)) end
@@ -225,7 +252,7 @@ end
 
 -- a tick a few times a second: keeps the time and the picture moving, and hides the controls when they are due to
 local function tick()
-    sweep()
+    pump()
     local paused = mp.get_property_bool("pause")
     if visible and not paused and now() - shownAt > HIDE_AFTER then hide(); return end
     if visible then draw() end
@@ -266,6 +293,8 @@ mp.register_event("file-loaded", function()
     pictures = {}
     pictureCount = 0
     sweepPos = 0
+    fileGen = fileGen + 1
+    hoverQueue = {}
     show()
 end)
 mp.observe_property("pause", "bool", function() if visible then draw() end end)
