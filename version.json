@@ -1,10 +1,10 @@
 {
- "version": 33,
- "notes": "דף סדרה בסגנון הזרם: תיאור, לשוניות עונות וכרטיסי פרקים",
+ "version": 34,
+ "notes": "מהירות טובה יותר בטלוויזיה: תמונות נטענות כשרואים אותן, בלי טריילר בשלט",
  "android": {
   "code": {
-   "file": "r/33/index.html",
-   "sha256": "30c5a5688c53278e45fd25eba258bdf4e6aa81aa0b449acc30a1cb6f6c502dcd"
+   "file": "r/34/index.html",
+   "sha256": "b911ca817dd9e994fd2cc6c21f61946a4e35f126f090d3aa486801f4d7304ad1"
   },
   "app": {
    "version": 3,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/33/pc.json",
-   "sha256": "0b91d0a7b0a92c8ad7cd670bc41df128f607490cfb63877e54b823e014ceebe8"
+   "file": "r/34/pc.json",
+   "sha256": "61fb03e9a32f5332ea7af8ee1570e828a5a3674a649b40c10982d18df7dfbf09"
   }
  }
 }

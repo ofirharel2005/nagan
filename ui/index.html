@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="33">
+<meta name="ui-version" content="34">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -114,7 +114,7 @@ input::placeholder{color:#7f9796}
 @supports(width:1cqw){.trailer iframe{width:max(100cqw,177.78cqh);height:max(100cqh,56.25cqw)}}
 .trailer .sound{position:absolute;top:14px;inset-inline-start:14px;pointer-events:auto;width:40px;height:40px;border-radius:50%;padding:0;display:grid;place-items:center;background:rgba(22,22,22,.6);border:1px solid rgba(255,255,255,.5);color:#fff}
 .trailer .sound svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.hmeta{margin:8px 0 14px;color:#e5e5e5;font-size:15px;font-weight:500;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.hmeta{margin:8px 0 14px;color:#e5e5e5;font-size:15px;font-weight:500;}
 .home>.hero .info{padding-bottom:34px}
 .home>.hero .info p{display:none}
 .home>.hero .btn{font-size:17px;padding:8px 26px;border-radius:4px}
@@ -150,7 +150,7 @@ input::placeholder{color:#7f9796}
 
 .home .rail .card b{font-size:13.5px;margin-top:6px}
 .home .rail .card .poster:hover,.home .rail .card:focus-visible .poster{transform:scale(1.04)}
-.home .rail .card .poster{transition:transform .18s ease}
+
 .sp .info{width:100%;max-width:none;padding-bottom:10px}
 .sp .info h1{max-width:640px}
 .round{width:48px;height:48px;border-radius:50%;border:2px solid rgba(238,243,241,.55);background:rgba(14,23,25,.6);display:grid;place-items:center;text-align:center;font-size:24px;flex:none}
@@ -461,7 +461,7 @@ function trackSection(){
 
 /* ---------- trailer behind the home hero (needs the TMDB key) ---------- */
 async function trailerFor(hero,i,d){
- const key=String(store.get("tmdb","")||"").trim();if(!key||!d||!Object.keys(d).length||i.kind=="series")return;
+ const key=String(store.get("tmdb","")||"").trim();if(!key||!d||!Object.keys(d).length||i.kind=="series"||matchMedia("(pointer:none)").matches)return;
  try{
   const cache=store.get("trailers",{}),hit=cache[i.key];
   let yt=hit&&Date.now()-hit.at<7*864e5?hit.yt:undefined;
@@ -618,7 +618,7 @@ function rail(box,id,title,items,all){
   const b=el("button","icon nudge",`<span${turn}>${svg("back")}</span>`);b.setAttribute("aria-label",label);b.tabIndex=-1;
   b.onclick=()=>line.scrollBy({left:dir*line.clientWidth*.8,behavior:"smooth"});top.append(b);
  }
- line.append(...items.map(i=>{
+ line.append(...items.slice(0,20).map(i=>{
   const c=card(i,i.open||(()=>openItem(i)));c.dataset.k=id+":"+i.key;
   if(i.kind=="live")c.classList.add("tv");
   else{c.classList.add("wide");c.querySelectorAll(".poster img").forEach(x=>x.remove());wideArt(c,i)}
@@ -627,8 +627,9 @@ function rail(box,id,title,items,all){
 }
 /* wide cards show the title's own landscape picture (its backdrop), whole; without one the card shows the title */
 const artQ=[];let artBusy=0;
-function wideArt(c,i){artQ.push({c,i});runArt()}
-function runArt(){while(artBusy<3&&artQ.length){const{c,i}=artQ.shift();artBusy++;artOne(c,i).catch(()=>{}).finally(()=>{artBusy--;runArt()})}}
+const artSeen="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){artSeen.unobserve(e.target);artQ.push({c:e.target,i:e.target._item});runArt()}}),{rootMargin:"150px"}):null;
+function wideArt(c,i){c._item=i;if(artSeen)artSeen.observe(c);else{artQ.push({c,i});runArt()}}
+function runArt(){while(artBusy<2&&artQ.length){const{c,i}=artQ.shift();artBusy++;artOne(c,i).catch(()=>{}).finally(()=>{artBusy--;runArt()})}}
 async function artOne(c,i){
  const base=i.parent||i,series=i.kind=="ep"||base.kind=="series"||i.kind=="series";
  const cache=store.get("art",{}),hit=cache[base.key];
