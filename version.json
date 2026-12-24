@@ -1,10 +1,10 @@
 {
- "version": 16,
- "notes": "תמונת רקע חדה בסדרות ובסרטים",
+ "version": 17,
+ "notes": "דף בית בסגנון רחב",
  "android": {
   "code": {
-   "file": "r/16/index.html",
-   "sha256": "26040e2cc1ad314b7a0b2ec582e809bcde678c536b526ac8c30eba92de9477c3"
+   "file": "r/17/index.html",
+   "sha256": "35532135d3da9748fc1de584af2a128192f27478b08bcdd1fea066586e4e80f9"
   },
   "app": {
    "version": 3,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/16/pc.json",
-   "sha256": "0482ffc1d7454407e28fdd367579d5ee4f585878237fe39d22adf97889627913"
+   "file": "r/17/pc.json",
+   "sha256": "1038146b06cdb87251ddc88fcf9ef6932aa6efb3cbd5013f4ce6827304948116"
   }
  }
 }

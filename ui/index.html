@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="16">
+<meta name="ui-version" content="17">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -95,6 +95,18 @@ input::placeholder{color:#7f9796}
 @media(hover:hover) and (pointer:fine){.nudge{display:grid}}
 .sp{margin:-18px -16px 0}
 .sp .hero{height:min(72vh,560px);min-height:330px}
+/* home screen: wide cards and a large framed hero, like a streaming home */
+.home>.hero{margin:10px 12px 0;border-radius:14px;height:min(64vh,500px);min-height:300px}
+.home>.hero .info h1{font-size:clamp(26px,4.6vw,44px)}
+.home .railtop{margin:26px 4px 6px}
+.home .railtop h2{font-size:clamp(17px,2.2vw,22px);font-weight:700}
+.home .rail{padding-inline:4px}
+.home .rail .card{flex:0 0 clamp(210px,26vw,270px)}
+.home .rail .card .poster{aspect-ratio:16/9;border-radius:8px}
+.home .rail .card .poster img{object-fit:cover}
+.home .rail .card b{font-size:13.5px;margin-top:6px}
+.home .rail .card .poster:hover,.home .rail .card:focus-visible .poster{transform:scale(1.04)}
+.home .rail .card .poster{transition:transform .18s ease}
 .sp .info{width:100%;max-width:none;padding-bottom:10px}
 .sp .info h1{max-width:640px}
 .round{width:48px;height:48px;border-radius:50%;border:2px solid rgba(238,243,241,.55);background:rgba(14,23,25,.6);display:grid;place-items:center;text-align:center;font-size:24px;flex:none}
