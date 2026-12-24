@@ -67,8 +67,9 @@ local function text(str, x, y, size, anchor)
 end
 
 -- the pictures are made by the bundled mpv from the same address, in this folder.
--- Up to MAX_JOBS run at once: the second the mouse is on goes first, the rest are made along the film in the background.
-local MAX_JOBS = 3
+-- One picture is made at a time, so the film and the pictures stay within the two streams a subscription allows.
+-- The second the mouse is on goes first; the rest are made along the film in the background.
+local MAX_JOBS = 1 -- the subscription allows two streams at once: the film and one picture
 local jobs = 0
 local hoverQueue = {}
 local fileGen = 0

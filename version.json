@@ -1,10 +1,10 @@
 {
- "version": 107,
- "notes": "נגן במחשב: תמונות נוצרות יותר מהר, והשנייה שהעכבר עליה קודמת",
+ "version": 108,
+ "notes": "נגן במחשב: תמונה אחת בכל פעם, כדי לא לחרוג ממספר הצפיות במנוי",
  "android": {
   "code": {
-   "file": "r/107/index.html",
-   "sha256": "15ebd987b96abfbfc000ed78c2284fc9187abdaef771e604600a8793cce18579"
+   "file": "r/108/index.html",
+   "sha256": "e993a5a001abda3043c0dd3f1bffd89961384bc7ac52618999a5060c38af1d68"
   },
   "app": {
    "version": 8,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/107/pc.json",
-   "sha256": "744499a839e54bac3909d7b37ebe47936adc93a2d8c3df52c692ffec34d61951"
+   "file": "r/108/pc.json",
+   "sha256": "0ad15251f00d55c167c356ee8249d28370792f4787f0d33502816397acc5cf3e"
   }
  }
 }
