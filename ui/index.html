@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="65">
+<meta name="ui-version" content="66">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -751,6 +751,8 @@ const S={
   let turn=0;
   const load=async()=>{
    const my=++turn;for(const b of bar.children)b.classList.toggle("on",b.dataset.id==v.cat);
+   /* a category chosen from the bar opens from its very top */
+   if(my>1)main.scrollTop=0;
    const fresh=el("div","");bar.nextSibling&&[...main.children].slice([...main.children].indexOf(bar)+1).forEach(x=>x.remove());main.append(fresh);
    fresh.append(note("טוען…"));
    try{

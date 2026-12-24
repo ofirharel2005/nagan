@@ -1,10 +1,10 @@
 {
- "version": 65,
- "notes": "חזרה מקטגוריה: חוזר בדיוק למקום שעמדת בו ברשימת הקטגוריות",
+ "version": 66,
+ "notes": "קטגוריה נפתחת מהחלק העליון של הרשימה",
  "android": {
   "code": {
-   "file": "r/65/index.html",
-   "sha256": "8d971b8729946fe64f37ed9cfd2b9ae41fdd61d8c895a26f5e972ae907e6910b"
+   "file": "r/66/index.html",
+   "sha256": "0cabc4283887a452c17757916c02b409097d2704f2e35b10d1ea64e97f6f7fe7"
   },
   "app": {
    "version": 5,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/65/pc.json",
-   "sha256": "499635bb0b722153d521304dc71e21975b0441dea91d24b4d7c09c4f640c2779"
+   "file": "r/66/pc.json",
+   "sha256": "d46802e7068b259469b8cd0cf19eb1c701b2848d8b0f4deac01f969d35c6ae2a"
   }
  }
 }
