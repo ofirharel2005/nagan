@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="54">
+<meta name="ui-version" content="55">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -237,7 +237,10 @@ const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{re
 const list=v=>Array.isArray(v)?v:v&&typeof v=="object"?Object.values(v):[];
 let acc=store.get("account",null), info=null, stack=[], token=0, cache={};
 /* fav: key -> item. hist: key -> {item,pos,dur,at}. Keys: live:ID, vod:ID, series:ID, ep:SERIES:ID */
-let fav=store.get("fav",{}), hist=store.get("hist",{});
+/* the watch history was cleared on purpose: nothing watched before this moment is kept or brought back from the sync */
+const HIST_CLEARED_AT=Date.parse("2026-12-24T17:56:00Z");
+let fav=store.get("fav",{}), hist=Object.fromEntries(Object.entries(store.get("hist",{})).filter(([k,h])=>(h.at||0)>HIST_CLEARED_AT));
+store.set("hist",hist);
 
 const KIND={
  live:{title:"ערוצים",cats:"get_live_categories",items:"get_live_streams",id:"stream_id",img:"stream_icon"},
@@ -415,7 +418,7 @@ async function pullState(){
   if(!file)return pushState();
   let text=file.content||"";if(file.truncated)text=await(await fetch(file.raw_url)).text();
   const remote=JSON.parse(text);let changed=false;
-  for(const[k,h]of Object.entries(remote.hist||{}))if(!hist[k]||(h.at||0)>(hist[k].at||0)){hist[k]=h;changed=true}
+  for(const[k,h]of Object.entries(remote.hist||{}))if((h.at||0)>HIST_CLEARED_AT&&(!hist[k]||(h.at||0)>(hist[k].at||0))){hist[k]=h;changed=true}
   for(const[k,i]of Object.entries(remote.fav||{}))if(!fav[k]){fav[k]=i;changed=true}
   if(changed){store.set("hist",hist);store.set("fav",fav);render()}
   track.error="";
@@ -773,7 +776,7 @@ const S={
    const key=`ep:${i.id}:${e.id}`,x=e.info||{},clean=episodeName(e.title,e.episode_num);
    const secs=+x.duration_secs||String(x.duration||"").split(":").reduce((t,n)=>t*60+(+n||0),0);
    extra[key]={title:clean,plot:x.plot||x.overview||"",img:x.movie_image||x.cover_big||"",mins:Math.round(secs/60)};
-   return{key,kind:"ep",id:e.id,ext:e.container_extension||"mp4",name:clean,full:`${i.name} · ע${s} פ${e.episode_num}`,img:i.img,s,n:e.episode_num,parent:i,tmdb:+(d.tmdb_id||d.tmdb)||0}}));
+   return{key,kind:"ep",id:e.id,ext:e.container_extension||"mp4",name:clean,full:`${i.name} · S${s} E${e.episode_num}`,img:i.img,s,n:e.episode_num,parent:i,tmdb:+(d.tmdb_id||d.tmdb)||0}}));
   if(!all.length){main.append(note("אין עדיין פרקים בסדרה הזאת."));return}
   /* continue: the last episode watched, or the one after it if it was finished */
   const last=all.filter(e=>hist[e.key]).sort((a,b)=>hist[b.key].at-hist[a.key].at)[0];
@@ -787,7 +790,7 @@ const S={
    <p class="hmeta" dir="auto">${esc([order.length==1?"עונה אחת":order.length+" עונות",year,heGenres(d.genre),+d.rating?"דירוג "+d.rating:""].filter(Boolean).join(" • "))}</p>
    <p class="hdesc" dir="auto">${esc(d.plot||"")}</p>
    ${going?`<div class="seen"><div class="bar"><i style="width:${share(h)*100}%"></i></div><span>${Math.round(h.pos/6e4)} מתוך ${Math.round(h.dur/6e4)} דקות</span></div>`:""}
-   <div class="acts"><button class="btn white" data-k="go">${svg("play")}${last?"המשך":"נגן"} ע${esc(cur.s)} פ${esc(cur.n)}</button><button class="round" data-k="fav"></button></div></div></div>
+   <div class="acts"><button class="btn white" data-k="go">${svg("play")}${last?"המשך":"נגן"} S${esc(cur.s)} E${esc(cur.n)}</button><button class="round" data-k="fav"></button></div></div></div>
    <div class="stabs" role="tablist">${order.map(s=>`<button class="stab" data-s="${esc(s)}">עונה ${esc(s)}</button>`).join("")}</div>
    <div class="erail"></div>`);
   title.remove();main.append(page);
@@ -800,7 +803,7 @@ const S={
    tabs.forEach(b=>b.classList.toggle("on",b.dataset.s==v.s));
    box.textContent="";
    box.append(...all.filter(e=>e.s==v.s).map(e=>{
-    const h=hist[e.key],x=extra[e.key],o=el("button","ecard"+(e==cur?" now":""),`<span class="ethumb">${pic(x.img||back||i.img)}<span class="eb">ע${esc(e.s)} פ${esc(e.n)}</span>${h?`<span class="bar"><i style="width:${done(h)?100:share(h)*100}%"></i></span>`:""}</span><b dir="auto">${esc(x.title)}</b><small dir="auto">${esc(x.plot)}</small>`);
+    const h=hist[e.key],x=extra[e.key],o=el("button","ecard"+(e==cur?" now":""),`<span class="ethumb">${pic(x.img||back||i.img)}<span class="eb">S${esc(e.s)} E${esc(e.n)}</span>${h?`<span class="bar"><i style="width:${done(h)?100:share(h)*100}%"></i></span>`:""}</span><b dir="auto">${esc(x.title)}</b><small dir="auto">${esc(x.plot)}</small>`);
     o.dataset.k=e.key;o.onclick=()=>play(all,all.indexOf(e));return o}));
   };
   tabs.forEach(b=>b.onclick=()=>{v.s=b.dataset.s;draw()});
@@ -1008,7 +1011,7 @@ main.addEventListener("wheel",e=>{const c=e.target.closest?.(".cats");if(!c||e.d
 const resume=store.get("resume",null);localStorage.removeItem("resume");
 if(acc&&resume&&Date.now()-resume.at<6e5&&Array.isArray(resume.stack)&&resume.stack.length){stack=resume.stack;render();setTimeout(()=>main.scrollTop=resume.scroll||0,400)}
 else if(acc)home("home");else{stack=[{name:"login"}];render()}
-if(acc){flush();pullState()}
+if(acc){flush();pullState().then(()=>{if(track)pushState()})}
 /* on the phone and the TV, a newer interface is installed by itself when the app opens; a new APK still needs the user */
 async function autoUpdate(){
  const p=latest[about.platform],full=p.app&&p.app.version>about.app;

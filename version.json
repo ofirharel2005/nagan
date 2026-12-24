@@ -1,10 +1,10 @@
 {
- "version": 54,
- "notes": "תיקון לטלוויזיה: התקנה מחדש עם העדכונים האחרונים, והתקנה אוטומטית של הממשק",
+ "version": 55,
+ "notes": "שמות הפרקים בפורמט S ו‑E, וניקוי היסטוריית הצפייה",
  "android": {
   "code": {
-   "file": "r/54/index.html",
-   "sha256": "14d7c99a64f92f2ed6a740e73f4ba71c3a200a5ee10cb3b5bf54a4f45e082aef"
+   "file": "r/55/index.html",
+   "sha256": "6d4dc916561f01e8023a0a0ac2a6b79642aa5d0136672d0d04027aee6b505565"
   },
   "app": {
    "version": 5,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/54/pc.json",
-   "sha256": "85a67fa6f7a6b9c796c2ca5742bd07483c52a121ff3de27c0b36033dff8def05"
+   "file": "r/55/pc.json",
+   "sha256": "2acda506ae081fc3691639bfec2d9c9e2f749c6cf56a8d487fc679a6b7d71e53"
   }
  }
 }
