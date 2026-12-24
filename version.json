@@ -1,10 +1,10 @@
 {
- "version": 89,
- "notes": "המשך צפייה: לחיצה נכנסת ישר לפרק, ופרק שנצפה מציג את הפרק הבא",
+ "version": 90,
+ "notes": "הגדרות: צבע חדש תכלת אוקינוס",
  "android": {
   "code": {
-   "file": "r/89/index.html",
-   "sha256": "5c5df79a02f78e9f2d23cb3649fce08647a7102705c16f556cc1a8be69d832ff"
+   "file": "r/90/index.html",
+   "sha256": "0e78204a8bd2e8a808dffd27f1456f29f49a0853e89f8513b870ec4e53f3037d"
   },
   "app": {
    "version": 6,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/89/pc.json",
-   "sha256": "2b009b2d937b0a21e3dd09cfce9aa917dbc12de58b0408cbe0eb23c541d6eb88"
+   "file": "r/90/pc.json",
+   "sha256": "8c6a6425237b546e7b404447676887eb94f7488ccab57cd74dd55e351b2a7b56"
   }
  }
 }
