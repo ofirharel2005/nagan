@@ -1,10 +1,10 @@
 {
- "version": 60,
- "notes": "סנכרון: ניסיון חוזר אוטומטי כשנכשל, והודעה נכונה יותר",
+ "version": 61,
+ "notes": "החזרה: בלי עדכון אוטומטי ובלי שליחה מיותרת בהפעלה",
  "android": {
   "code": {
-   "file": "r/60/index.html",
-   "sha256": "66c689cb6124b7289e6d90213113de2e1fd033004e36b8feabd71a35513f2676"
+   "file": "r/61/index.html",
+   "sha256": "0e34d9a7abcb3ae01000298f84eec755bf6378143b3b53e28489fd185072b869"
   },
   "app": {
    "version": 5,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/60/pc.json",
-   "sha256": "200b478c12d83053d4ef6433c2611144073e923de45525f8941f1c2ac27ea848"
+   "file": "r/61/pc.json",
+   "sha256": "33a47c4e032e9d29c4bd27f256a42b9404297bc78f8f4c687cd368fa7d359821"
   }
  }
 }
