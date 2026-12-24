@@ -1,10 +1,10 @@
 {
- "version": 69,
- "notes": "פרק בלי שום עברית: שם ותיאור מתורגמים מאנגלית, והכל נשאר פרק N אם התרגום לא עובד",
+ "version": 70,
+ "notes": "תיאורים בעברית: מ-TMDB ומוויקיפדיה כמו ב-Watchlist, תרגום רק כשאין עברית; הוסר ה-S/E מעל התמונות",
  "android": {
   "code": {
-   "file": "r/69/index.html",
-   "sha256": "3f1169961ca3e0f12e6f204491e53ac86bdde9df25329473bde01fa84027a7ef"
+   "file": "r/70/index.html",
+   "sha256": "5f426c79dfd03536b814282e4f4e961dc51ab4036ed24b5cbe391bc99a93a8c8"
   },
   "app": {
    "version": 5,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/69/pc.json",
-   "sha256": "eb0a0dbc7d68b7bcce6d586bde2a65ea407f6b38ac4dc01aa93b94d5350236a8"
+   "file": "r/70/pc.json",
+   "sha256": "26bf42ca0167834f76874e79cb2dfddb7ff4728f9c5c8ed9c36fb94eee224728"
   }
  }
 }

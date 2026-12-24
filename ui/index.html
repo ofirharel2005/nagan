@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="69">
+<meta name="ui-version" content="70">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -624,6 +624,59 @@ async function tmdb(key,path,params=""){
  if(!r.ok)throw new Error("HTTP "+r.status);
  return r.json();
 }
+/* a description with no Hebrew letters is translated once and kept on the device */
+const hasHe=t=>/[\u0590-\u05FF]/.test(t);
+async function hebrewText(text){
+ text=String(text||"").replace(/\s+/g," ").trim();
+ if(!text||hasHe(text))return text;
+ const cache=store.get("trans",{});
+ if(cache[text])return cache[text];
+ const parts=text.match(/[\s\S]{1,1200}/g)||[];
+ const out=await toHebrew(parts);
+ if(out.length!=parts.length)return text;
+ const he=out.join(" ");
+ const all=store.get("trans",{});all[text]=he;
+ const ks=Object.keys(all);if(ks.length>300)delete all[ks[0]];
+ store.set("trans",all);
+ return he;
+}
+/* official Hebrew text, as the Watchlist app takes it: TMDB's Hebrew overview first, then the Hebrew Wikipedia summary
+   (found through Wikidata by the TMDB id). Kept on the device once found. */
+async function officialPlot(tid,kind){
+ tid=+tid||0;
+ if(!tid)return"";
+ const cache=store.get("plots",{}),ck=kind+":"+tid;
+ if(cache[ck])return cache[ck];
+ let out="";
+ try{
+  const key=String(store.get("tmdb","")||"").trim();
+  if(key){const j=await tmdb(key,`/${kind=="series"?"tv":"movie"}/${tid}`,"language=he-IL");const ov=String(j.overview||"").trim();if(hasHe(ov)&&ov.length>=25)out=ov}
+ }catch{}
+ if(!out){
+  try{
+   const prop=kind=="series"?"P4983":"P4947";
+   const j=await (await fetch("https://www.wikidata.org/w/api.php?format=json&origin=*&action=query&list=search&srsearch="+encodeURIComponent(`haswbstatement:${prop}=${tid}`))).json();
+   const q=j?.query?.search?.[0]?.title||"";
+   if(/^Q\d+$/.test(q)){
+    const e=await (await fetch(`https://www.wikidata.org/w/api.php?format=json&origin=*&action=wbgetentities&ids=${q}&props=sitelinks&sitefilter=hewiki`)).json();
+    const sl=e?.entities?.[q]?.sitelinks?.hewiki;
+    if(sl?.title){
+     const r=await (await fetch("https://he.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(sl.title.replace(/ /g,"_")))).json();
+     const x=String(r?.extract||"").replace(/\s+/g," ").trim();
+     if(hasHe(x)&&x.length>=40)out=x.length>520?x.slice(0,500).replace(/\s+\S*$/,"")+"…":x;
+    }
+   }
+  }catch{}
+ }
+ if(out){const all=store.get("plots",{});all[ck]=out;store.set("plots",all)}
+ return out;
+}
+/* a series or film description: the official Hebrew text when there is one, otherwise the provider's text, translated only if it has no Hebrew */
+async function descriptionFor(text,tid,kind){
+ const off=await officialPlot(tid,kind).catch(()=>"");
+ if(off)return off;
+ return hebrewText(text).catch(()=>text||"");
+}
 /* only for an episode with no Hebrew name or description at all: the English text is translated to Hebrew.
    Any failure leaves the episode with its number only. */
 async function toHebrew(lines){
@@ -812,6 +865,8 @@ const S={
     <div class="about"><div><p class="meta">${esc(meta)}</p><p class="story" dir="auto">${esc(d.plot||d.description||"")}</p></div>
     <dl>${[["בהשתתפות",d.cast||d.actors],["ז'אנרים",heGenres(d.genre)],["בימוי",d.director]].filter(r=>r[1]).map(r=>`<div><dt>${r[0]}: </dt><dd><bdi>${esc(r[1])}</bdi></dd></div>`).join("")}</dl></div>`;
    page.querySelector(".back-btn").onclick=()=>goBack();
+   const story=page.querySelector(".story"),src=d.plot||d.description||"";
+   descriptionFor(src,d.tmdb_id||d.tmdb,"movie").then(t=>{if(t&&ok()&&story.isConnected)story.textContent=t}).catch(()=>{});
    page.querySelector("[data-k=go]").onclick=()=>play([i],0);
    const re=page.querySelector("[data-k=re]");if(re)re.onclick=()=>play([i],0,true);
    const f=page.querySelector("[data-k=fav]"),lab=()=>{const on=!!fav[i.key];f.innerHTML=on?"✓":"+";f.setAttribute("aria-label",on?"הסר מהמועדפים":"הוסף למועדפים");f.setAttribute("aria-pressed",on)};
@@ -853,6 +908,7 @@ const S={
    <div class="stabs" role="tablist">${order.map(s=>`<button class="stab" data-s="${esc(s)}">עונה ${esc(s)}</button>`).join("")}</div>
    <div class="erail"></div>`);
   title.remove();main.append(page);
+  descriptionFor(d.plot||"",d.tmdb_id||d.tmdb,"series").then(t=>{if(t&&ok()&&page.isConnected)page.querySelector(".hdesc").textContent=t}).catch(()=>{});
   page.querySelector(".back-btn").onclick=()=>goBack();
   page.querySelector("[data-k=go]").onclick=()=>play(all,next);
   const f=page.querySelector("[data-k=fav]"),lab=()=>{const on=!!fav[i.key];f.innerHTML=on?"✓":"+";f.setAttribute("aria-label",on?"הסר מהמועדפים":"הוסף למועדפים");f.setAttribute("aria-pressed",on)};
@@ -881,7 +937,10 @@ const S={
   if(!l.length){main.append(note("הספק לא מפרסם לוח שידורים לערוץ הזה."));return}
   const t=x=>new Date(x*1000).toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit"}),now=Date.now()/1000;
   const box=el("div","facts");box.style.maxWidth="680px";
-  box.innerHTML=l.filter(p=>p.to>now).map(p=>`<div style="justify-content:start"><span style="white-space:nowrap" dir="ltr">${t(p.from)}</span><section><b dir="auto">${esc(p.title)}</b>${p.from<=now?' <small style="color:var(--hot)">עכשיו</small>':""}<br><small dir="auto">${esc(p.text)}</small></section></div>`).join("");
+  const shown=l.filter(p=>p.to>now);
+  box.innerHTML=shown.map((p,k)=>`<div style="justify-content:start"><span style="white-space:nowrap" dir="ltr">${t(p.from)}</span><section><b dir="auto">${esc(p.title)}</b>${p.from<=now?' <small style="color:var(--hot)">עכשיו</small>':""}<br><small dir="auto" data-p="${k}">${esc(p.text)}</small></section></div>`).join("");
+  /* program descriptions are shown in Hebrew: an English one is translated once and kept on the device */
+  shown.forEach((p,k)=>{if(p.text)hebrewText(p.text).then(t=>{const x=box.querySelector(`small[data-p="${k}"]`);if(x&&ok())x.textContent=t}).catch(()=>{})});
   main.append(box);
  },
  async home(v,ok){
