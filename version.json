@@ -1,10 +1,10 @@
 {
- "version": 51,
- "notes": "החזרה: בלי ספירה ברקע במסך הקטגוריות",
+ "version": 52,
+ "notes": "דף הבית ריק: הפוקוס עובר לתפריט העליון כדי שאפשר יהיה לזוז",
  "android": {
   "code": {
-   "file": "r/51/index.html",
-   "sha256": "6047ede93404d6bd8b5df20e4a53372021abec358e7f9506843840d2cf997fdd"
+   "file": "r/52/index.html",
+   "sha256": "8cedccc004c18eb421784c4988666404a28ba5c814f80bef184b7b71772e2e40"
   },
   "app": {
    "version": 4,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/51/pc.json",
-   "sha256": "e3e453e743062512d255c28d628714378c237707491a59fcfc807ed38eb15580"
+   "file": "r/52/pc.json",
+   "sha256": "506e4457bcebf07933feaa626afe88e96f1089fb9c20dc0286138bf05c0a963c"
   }
  }
 }
