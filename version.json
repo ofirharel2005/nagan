@@ -1,10 +1,10 @@
 {
- "version": 101,
- "notes": "נגן בטלפון ובטלוויזיה: שליטה בזמן הסתרת הבקרה דרך העדכון",
+ "version": 102,
+ "notes": "נגן במחשב: סרגל כמו בטלוויזיה",
  "android": {
   "code": {
-   "file": "r/101/index.html",
-   "sha256": "61266cf21774716348be801cfd95c2d8609ce7bcecc2e65bb51950579d5826c0"
+   "file": "r/102/index.html",
+   "sha256": "9c149e3175c5f869f066c5bcda691690dff7a06e18a06e006c2c5ef1883b195b"
   },
   "app": {
    "version": 8,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/101/pc.json",
-   "sha256": "a7e319b67489f458e8bf9b05eddfd13e1eaf6e63d99f7683b023baa0954ffbc1"
+   "file": "r/102/pc.json",
+   "sha256": "1a519438b5d7d24796949b6b4b434e709f5a513a24355da53225516f814dd984"
   }
  }
 }
