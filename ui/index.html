@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="73">
+<meta name="ui-version" content="74">
 <title>הנגן שלי</title>
 <style>
 :root{--bg:#0e1719;--panel:#16272a;--raise:#1e3538;--line:#2a4448;--text:#eef3f1;--dim:#9db3b2;--hot:#f2b544;--ink:#1c1503;--bad:#ff9d8a}
@@ -714,7 +714,7 @@ async function englishFill(key,id,s,map){
 async function episodeStills(series,seasons,name,year,hint,onSeason){
  const key=String(store.get("tmdb","")||"").trim();
  if(!key)return null;
- const cache=store.get("stills2",{}),hit=cache[series.id];
+ const cache=store.get("stills3",{}),hit=cache[series.id];
  if(hit&&hit.key==key&&Date.now()-hit.at<7*864e5)return hit.map;
  let id=+hint||0;
  if(!id){
@@ -733,13 +733,13 @@ async function episodeStills(series,seasons,name,year,hint,onSeason){
  /* all seasons at once; each one's pictures appear as soon as it arrives */
  await Promise.all(Object.keys(seasons).map(async s=>{
   const j=await tmdb(key,`/tv/${id}/season/${s}`,"language=he-IL").catch(err=>{if(String(err.message)=="BAD_KEY")throw err;return{}});
-  map[s]=Object.fromEntries((j.episodes||[]).map(e=>[String(e.episode_number),{img:e.still_path?"https://image.tmdb.org/t/p/w300"+e.still_path:"",name:/^episode\s*\d+$/i.test(e.name||"")?"":(e.name||""),plot:e.overview||""}]));
+  map[s]=Object.fromEntries((j.episodes||[]).map(e=>[String(e.episode_number),{img:e.still_path?"https://image.tmdb.org/t/p/original"+e.still_path:"",name:/^episode\s*\d+$/i.test(e.name||"")?"":(e.name||""),plot:e.overview||""}]));
   if(onSeason)onSeason(map);
   if(Object.values(map[s]).some(v=>!v.name||!v.plot)){await englishFill(key,id,s,map).catch(()=>{});if(onSeason)onSeason(map)}
  }));
- const all=store.get("stills2",{});all[series.id]={key,at:Date.now(),map};
+ const all=store.get("stills3",{});all[series.id]={key,at:Date.now(),map};
  const ids=Object.keys(all);if(ids.length>300)delete all[ids[0]];
- store.set("stills2",all);
+ store.set("stills3",all);
  return map;
 }
 function continuing(){
@@ -791,23 +791,23 @@ async function tmdbArt(base,series){
   /* the titles are in Hebrew, so search in Hebrew first, then in the default language */
   for(const lang of ["&language=he-IL",""]){
    const hit=((await tmdb(key,series?"/search/tv":"/search/movie",q+lang)).results||[]).find(x=>x.backdrop_path||x.poster_path);
-   if(hit)return"https://image.tmdb.org/t/p/w780"+(hit.backdrop_path||hit.poster_path);
+   if(hit)return"https://image.tmdb.org/t/p/original"+(hit.backdrop_path||hit.poster_path);
   }
   return"";
  }catch{return""}
 }
 async function artOne(c,i){
  const base=i.parent||i,series=i.kind=="ep"||base.kind=="series"||i.kind=="series";
- const cache=store.get("art2",{}),hit=cache[base.key];
+ const cache=store.get("art3",{}),hit=cache[base.key];
  let url=hit&&Date.now()-hit.at<(hit.url?7:1)*864e5?hit.url:undefined;
  if(url===undefined){
   let d={};
   try{d=(await api(series?"get_series_info":"get_vod_info",series?{series_id:base.id}:{vod_id:base.id})).info||{}}catch{return}
   url=[].concat(d.backdrop_path||[])[0]||"";
   if(!url)url=await tmdbArt(base,series);
-  const all=store.get("art2",{});all[base.key]={url,at:Date.now()};
+  const all=store.get("art3",{});all[base.key]={url,at:Date.now()};
   const ks=Object.keys(all);if(ks.length>400)delete all[ks[0]];
-  store.set("art2",all);
+  store.set("art3",all);
  }
  if(url&&/^https?:/i.test(url)&&c.isConnected){c.querySelector(".poster").insertAdjacentHTML("afterbegin",`<img loading="lazy" decoding="async" alt="" src="${esc(url)}" referrerpolicy="no-referrer" onerror="imgFail(this)">`)}
 }

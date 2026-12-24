@@ -1,10 +1,10 @@
 {
- "version": 73,
- "notes": "תמונה גדולה בעמוד סדרה וסרט: איכות 4K כשיש ב-TMDB",
+ "version": 74,
+ "notes": "תמונות גדולות של סרטים וסדרות: איכות מלאה מ-TMDB, והתמונות נטענות מחדש",
  "android": {
   "code": {
-   "file": "r/73/index.html",
-   "sha256": "71d5c2be84dee9fe7d3149ef943211f52a3c23d8d51bb795be056e30fac49768"
+   "file": "r/74/index.html",
+   "sha256": "34291676a62de20b3b72aa855076701b65959661a4d23d00d6fd64479c418ccd"
   },
   "app": {
    "version": 5,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/73/pc.json",
-   "sha256": "c303273e948e32d609270ad30fc7a5ac9664a94c2a76298967f449f03d5bea0a"
+   "file": "r/74/pc.json",
+   "sha256": "915a09858bb3d3bb8b7f2b24667af2b658421cdfd76e81fde61371ef89110dda"
   }
  }
 }
