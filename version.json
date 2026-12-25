@@ -1,10 +1,10 @@
 {
- "version": 163,
- "notes": "זיהוי טוב יותר של סדרות וסרטים לדירוג IMDb, ורשימה בהגדרות של מי שנשאר בלי דירוג",
+ "version": 164,
+ "notes": "בתוך דף הסרט והסדרה מופיע דירוג IMDb, אותו דירוג שעל התמונה",
  "android": {
   "code": {
-   "file": "r/163/index.html",
-   "sha256": "2be63a43eb3290b294267efeca4241503f8c8d0e607507550b6f8c83293149e5"
+   "file": "r/164/index.html",
+   "sha256": "ce3817d0d606065cfac5875dd3a07fcf67473d2bd8a8de6454edace0b7e2210c"
   },
   "app": {
    "version": 36,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/163/pc.json",
-   "sha256": "91d2606f6125c4f9761c26d552ad8510b10e4cf82192baa2ab65521fe300c6c3"
+   "file": "r/164/pc.json",
+   "sha256": "0bfe1bcc5ed4cc340b9355cdbf2016b936b64ba4eec30e1d6cc99beaba7b665a"
   }
  }
 }
