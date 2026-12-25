@@ -1,10 +1,10 @@
 {
- "version": 161,
- "notes": "דירוגי IMDb מוכנים מראש לכל הסרטים והסדרות ומופיעים יחד עם התמונה",
+ "version": 162,
+ "notes": "הכנת הדירוגים ברקע עוצרת כשמשתמשים באפליקציה, כדי לא להכביד",
  "android": {
   "code": {
-   "file": "r/161/index.html",
-   "sha256": "be3fdb7dc9915d3309bb445c3fb71f8357f1055158e9dcc4c7b4c4482310af52"
+   "file": "r/162/index.html",
+   "sha256": "bdc14bc4f8a0f4ce4c39649484fadf6b4c18dd01b2d4041e2713611145031a63"
   },
   "app": {
    "version": 36,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/161/pc.json",
-   "sha256": "03d2c9d19af81eacd3383ac0d1a30a5d97638f84d75af6b96d54baa329b28d99"
+   "file": "r/162/pc.json",
+   "sha256": "a65f82f37ebc7dbc1f10ee6da5521b2e520b4a8aa7059b28df764a9eaa7255cf"
   }
  }
 }
