@@ -234,7 +234,7 @@ end
 local function alphaOf(opacity) return string.format("%02X", ii(255 * (1 - opacity))) end
 
 -- the pictures of the episodes: TMDB's stills, made into small raw pictures by a copy of mpv in the background
-local THUMB_W, THUMB_H = 128, 72
+local THUMB_W, THUMB_H = 200, 113
 local THUMB_ID = 40     -- overlay numbers 41 and up are the pictures of the panel (7 is the seek preview)
 local thumbFile = {}    -- picture address -> raw file, "loading" or "none"
 local thumbQueue = {}   -- addresses waiting for a copy of mpv
@@ -297,9 +297,37 @@ end
 
 -- the episodes of the list being played, in a panel on the right: a picture and the episode, the one that plays is in gold,
 -- and a click on another plays it. The panel's background leaves a gap for each picture, so the picture is not dimmed.
+-- the number of characters in a text (UTF-8 continuation bytes do not count)
+local function charCount(str) return #str - select(2, str:gsub("[\128-\191]", "")) end
+
+-- cuts a text into lines of about maxChars characters, at spaces; at most maxLines, and the last one ends with "…" when cut
+local function wrapText(str, maxChars, maxLines)
+    local lines, cur = {}, ""
+    for word in str:gmatch("%S+") do
+        local try = cur == "" and word or (cur .. " " .. word)
+        if charCount(try) > maxChars and cur ~= "" then
+            lines[#lines + 1] = cur
+            cur = word
+        else
+            cur = try
+        end
+    end
+    if cur ~= "" then lines[#lines + 1] = cur end
+    if #lines > maxLines then
+        local last = lines[maxLines]
+        while charCount(last) > maxChars - 1 do last = last:gsub("[%z\1-\127\194-\244][\128-\191]*$", "") end
+        for i = #lines, maxLines + 1, -1 do lines[i] = nil end
+        lines[maxLines] = last .. "…"
+    end
+    return lines
+end
+
+-- the episodes of the list being played, in a panel on the right: a picture, the episode, its name and a short description.
+-- The one that plays is in gold, and a click on another plays it. The panel's background leaves a gap for each picture,
+-- so the picture is not dimmed.
 local function episodesPanel(W, H, out)
     boxes = {}
-    local pw = math.floor(W * 0.36)
+    local pw = math.floor(W * 0.46)
     local px1, px2 = W - pw, W
     local pad = math.floor(H * 0.03)
     local BG, BGA = "141210", "12"
@@ -314,8 +342,9 @@ local function episodesPanel(W, H, out)
     out[#out + 1] = colored("סגור", bx + bw / 2, hy, math.floor(H * 0.022), 5, WHITE)
     boxes[#boxes + 1] = { x1 = bx, y1 = by, x2 = bx + bw, y2 = by + bh, action = function() menuOpen = false; redraw() end }
 
-    local rowH = math.max(math.floor(H * 0.056), THUMB_H + 12)
-    local fs = math.floor(H * 0.026)
+    local rowH = THUMB_H + 16
+    local sizes = { label = math.floor(H * 0.026), name = math.floor(H * 0.024), plot = math.floor(H * 0.021) }
+    local SOFT = "C8C8C8"
     local maxRows = math.max(1, math.floor((H - top) / rowH))
     if menuScroll > #episodes - maxRows then menuScroll = #episodes - maxRows end
     if menuScroll < 0 then menuScroll = 0 end
@@ -361,8 +390,31 @@ local function episodesPanel(W, H, out)
                 out[#out + 1] = drawing(rect(gx2, ty, t, THUMB_H), GOLD, "00")
             end
         end
-        local label = (e.line2 and e.line2 ~= "") and e.line2 or (e.title or "")
-        out[#out + 1] = colored(label, px2 - pad, math.floor(y0 + rowH / 2), fs, 6, WHITE)
+        -- the text, beside the picture: the episode, its name, then its description (cut to two lines)
+        local textRight = px2 - pad
+        local textW = textRight - ((ready and gx2 or px1) + pad)
+        local function fit(size) return math.max(10, math.floor(textW / (size * 0.52))) end
+        local lines = {}
+        -- the top line is the season and episode alone; the name comes below it
+        local label = (e.season and e.episode and e.season > 0 and e.episode > 0)
+            and ("S" .. e.season .. " E" .. e.episode) or ((e.line2 and e.line2 ~= "") and e.line2 or (e.title or ""))
+        lines[#lines + 1] = { text = label, size = sizes.label, color = WHITE }
+        if e.ename and e.ename ~= "" then
+            lines[#lines + 1] = { text = wrapText(e.ename, fit(sizes.name), 1)[1], size = sizes.name, color = WHITE }
+        end
+        if e.eplot and e.eplot ~= "" then
+            for _, l in ipairs(wrapText(e.eplot, fit(sizes.plot), 2)) do
+                lines[#lines + 1] = { text = l, size = sizes.plot, color = SOFT }
+            end
+        end
+        local total = 0
+        for _, l in ipairs(lines) do total = total + math.floor(l.size * 1.3) end
+        local cy = y0 + math.floor((rowH - total) / 2)
+        for _, l in ipairs(lines) do
+            local lh = math.floor(l.size * 1.3)
+            out[#out + 1] = colored(l.text, textRight, cy + math.floor(lh / 2), l.size, 6, l.color)
+            cy = cy + lh
+        end
         local target = idx - 1
         boxes[#boxes + 1] = { x1 = px1, y1 = y0, x2 = px2, y2 = y0 + rowH, action = function() mp.commandv("playlist-play-index", tostring(target)); menuOpen = false; redraw() end }
     end

@@ -15,6 +15,7 @@ import androidx.media3.ui.TimeBar;
 import java.util.HashMap;
 import android.widget.TextView;
 import android.widget.FrameLayout;
+import android.text.TextUtils;
 import android.widget.ArrayAdapter;
 import android.widget.ListView;
 import android.view.ViewGroup;
@@ -148,7 +149,7 @@ public class PlayerActivity extends Activity {
         episodesPanel = findViewById(R.id.episodes_panel);
         episodesList = findViewById(R.id.episodes_list);
         ViewGroup.LayoutParams panelSize = episodesPanel.getLayoutParams();
-        panelSize.width = Math.round(getResources().getDisplayMetrics().widthPixels * 0.4f);
+        panelSize.width = Math.round(getResources().getDisplayMetrics().widthPixels * 0.5f);
         episodesPanel.setLayoutParams(panelSize);
         findViewById(R.id.episodes_close).setOnClickListener(v -> hideEpisodes());
         episodesList.setOnItemClickListener((parent, row, position, id) -> playEpisode(position));
@@ -459,17 +460,25 @@ public class PlayerActivity extends Activity {
         }
     }
 
-    /** The episodes of the list this one came from, on the right: the one that plays is in gold. */
+    /** The episodes of the list this one came from, on the right: a picture, the episode, its name and a short description.
+     *  The one that plays is in gold. */
     private void toggleEpisodes() {
         if (items == null || items.length() < 2) { note("אין פרקים נוספים בניגון הזה"); return; }
         if (episodesPanel.getVisibility() == View.VISIBLE) { hideEpisodes(); return; }
         final List<String> labels = new ArrayList<>();
+        final List<String> names = new ArrayList<>();
+        final List<String> plots = new ArrayList<>();
         final List<String> thumbs = new ArrayList<>();
         for (int i = 0; i < items.length(); i++) {
             JSONObject it = items.optJSONObject(i);
+            int season = it == null ? 0 : it.optInt("season", 0);
+            int episode = it == null ? 0 : it.optInt("episode", 0);
             String line = it == null ? "" : it.optString("line2", "");
-            labels.add(line.isEmpty() && it != null ? it.optString("title") : line);
-            // the small size of the episode's picture (the page keeps the big one)
+            // the top line is the season and episode alone; the name comes below it
+            labels.add(season > 0 && episode > 0 ? "S" + season + " E" + episode : (line.isEmpty() && it != null ? it.optString("title") : line));
+            names.add(it == null ? "" : it.optString("ename", ""));
+            plots.add(it == null ? "" : it.optString("eplot", ""));
+            // the picture at the size of the panel (the page keeps the big one)
             thumbs.add(it == null ? "" : it.optString("thumb", "").replace("/original/", "/w300/"));
         }
         episodesList.setAdapter(new ArrayAdapter<String>(this, android.R.layout.simple_list_item_1, labels) {
@@ -477,13 +486,17 @@ public class PlayerActivity extends Activity {
             public View getView(int position, View convertView, ViewGroup parent) {
                 LinearLayout row;
                 ImageView picture;
-                TextView text;
+                LinearLayout texts;
+                TextView label, name, plot;
                 if (convertView instanceof LinearLayout) {
                     row = (LinearLayout) convertView;
                     picture = (ImageView) row.getChildAt(0);
-                    text = (TextView) row.getChildAt(1);
+                    texts = (LinearLayout) row.getChildAt(1);
+                    label = (TextView) texts.getChildAt(0);
+                    name = (TextView) texts.getChildAt(1);
+                    plot = (TextView) texts.getChildAt(2);
                 } else {
-                    // the picture on the left, the episode on the right
+                    // the picture on the left, the text on the right
                     row = new LinearLayout(PlayerActivity.this);
                     row.setOrientation(LinearLayout.HORIZONTAL);
                     row.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
@@ -492,15 +505,38 @@ public class PlayerActivity extends Activity {
                     picture = new ImageView(PlayerActivity.this);
                     picture.setScaleType(ImageView.ScaleType.CENTER_CROP);
                     picture.setBackgroundColor(0xFF222222);
-                    row.addView(picture, new LinearLayout.LayoutParams(dp(128), dp(72)));
-                    text = new TextView(PlayerActivity.this);
-                    text.setTextSize(18);
-                    text.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
-                    text.setPadding(dp(16), 0, 0, 0);
-                    row.addView(text, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+                    row.addView(picture, new LinearLayout.LayoutParams(dp(180), dp(101)));
+                    texts = new LinearLayout(PlayerActivity.this);
+                    texts.setOrientation(LinearLayout.VERTICAL);
+                    texts.setGravity(Gravity.END);
+                    texts.setPadding(dp(16), 0, 0, 0);
+                    label = new TextView(PlayerActivity.this);
+                    label.setTextSize(18);
+                    label.setTypeface(null, Typeface.BOLD);
+                    label.setGravity(Gravity.END);
+                    name = new TextView(PlayerActivity.this);
+                    name.setTextSize(17);
+                    name.setTextColor(0xFFFFFFFF);
+                    name.setGravity(Gravity.END);
+                    name.setMaxLines(1);
+                    name.setEllipsize(TextUtils.TruncateAt.END);
+                    plot = new TextView(PlayerActivity.this);
+                    plot.setTextSize(14);
+                    plot.setTextColor(0xFFC8C8C8);
+                    plot.setGravity(Gravity.END);
+                    plot.setMaxLines(3);
+                    plot.setEllipsize(TextUtils.TruncateAt.END);
+                    texts.addView(label);
+                    texts.addView(name);
+                    texts.addView(plot);
+                    row.addView(texts, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
                 }
-                text.setText(labels.get(position));
-                text.setTextColor(position == index ? 0xFFF5B301 : 0xFFFFFFFF);
+                label.setText(labels.get(position));
+                label.setTextColor(position == index ? 0xFFF5B301 : 0xFFFFFFFF);
+                name.setText(names.get(position));
+                name.setVisibility(names.get(position).isEmpty() ? View.GONE : View.VISIBLE);
+                plot.setText(plots.get(position));
+                plot.setVisibility(plots.get(position).isEmpty() ? View.GONE : View.VISIBLE);
                 loadPicture(thumbs.get(position), picture);
                 return row;
             }

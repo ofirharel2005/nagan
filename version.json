@@ -1,21 +1,21 @@
 {
- "version": 136,
- "notes": "במחשב: לחיצה על התמונה עוצרת או ממשיכה את הסרט",
+ "version": 137,
+ "notes": "הפרקים במחשב ובטלפון/טלוויזיה: תמונות גדולות יותר, ושם ותיאור קצר לכל פרק (app 25)",
  "android": {
   "code": {
-   "file": "r/136/index.html",
-   "sha256": "d6055b3d691b76c4203f9fd04f91b4ac2e553a440fe63d36b307128fe17b4d32"
+   "file": "r/137/index.html",
+   "sha256": "94c25cb5928e1a343d1c5be1776282426fdceb60d6c08588322b18b4ee1e7f9a"
   },
   "app": {
-   "version": 24,
-   "file": "r/135/HanaganSheli.apk",
-   "sha256": "f176d577743a22f7181829154d5fda9808f1eb298ae90915f9bb14611a7989a6"
+   "version": 25,
+   "file": "r/137/HanaganSheli.apk",
+   "sha256": "3354cd011e83f9560b3f35dc01f4bcc97fe44504dc340a3e08684541c797706a"
   }
  },
  "windows": {
   "code": {
-   "file": "r/136/pc.json",
-   "sha256": "7a22b33ca14a1fc6656137def7aba3197fbf135cdec49387d2d4a017e6199cd4"
+   "file": "r/137/pc.json",
+   "sha256": "809443e0a4e9e9211437137325ec6da1d19e0019c45e4d2875dd45248697084e"
   }
  }
 }
