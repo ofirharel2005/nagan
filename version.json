@@ -1,21 +1,21 @@
 {
- "version": 147,
- "notes": "מסך הבית: בלי 'המשך צפייה' (הוא בשלי), עם הערוצים המועדפים והרשימות של הקטגוריות (app 33)",
+ "version": 148,
+ "notes": "סרגל עליון: הלוגו ושם האפליקציה בקצה השמאלי של הסרגל (app 34)",
  "android": {
   "code": {
-   "file": "r/147/index.html",
-   "sha256": "800228f9c301cb3dcda6e48f4980afc20a60ad765165d41d2334d2a9ed0ffaae"
+   "file": "r/148/index.html",
+   "sha256": "204aeb7c427ce160aba3eafddf7d8940de35c0ffe2a9fffbcae0beec6893f2a8"
   },
   "app": {
-   "version": 33,
-   "file": "r/147/HanaganSheli.apk",
-   "sha256": "e6d88de6330a641b9c880f9dfc056d4d1ed9c755d2be55bc4c18b77dc50a2ac2"
+   "version": 34,
+   "file": "r/148/HanaganSheli.apk",
+   "sha256": "bda9d38e0827ce1b9513564572d6dbc09426b6ae857ab423646eec449aad16bb"
   }
  },
  "windows": {
   "code": {
-   "file": "r/147/pc.json",
-   "sha256": "1fc27909e0a9ab768043b756a75a62644a9609cde6da0fb2a3905aaea3ffb81a"
+   "file": "r/148/pc.json",
+   "sha256": "675df8a8994bbb459c93360754f97d450eee0d942478b81ac069e38c668de3cb"
   }
  }
 }
