@@ -1,21 +1,21 @@
 {
- "version": 143,
- "notes": "חיפוש: מספיק שחלק מהמילה או מילה מהשם תופיע בשם, בכל סדר (app 29)",
+ "version": 144,
+ "notes": "סרגל עליון: שם האפליקציה SeriesHub ליד הלוגו (app 30)",
  "android": {
   "code": {
-   "file": "r/143/index.html",
-   "sha256": "ef74dcfddaa63f79a0c5e83e1e1fa49c7b871b7caf3ec5e603ed81d707d7447f"
+   "file": "r/144/index.html",
+   "sha256": "d1674401d05c4bf2067a17b0694a2081f3b0412748ebf9a89221436a23fb8f99"
   },
   "app": {
-   "version": 29,
-   "file": "r/143/HanaganSheli.apk",
-   "sha256": "9575a5dfb2ed085b090537c8825e734d522de99058f223e048d2b594432ac7b2"
+   "version": 30,
+   "file": "r/144/HanaganSheli.apk",
+   "sha256": "9095c6274b32bb1d8532a240229e6b69da9b829d5fc42a284ca71152546182b2"
   }
  },
  "windows": {
   "code": {
-   "file": "r/143/pc.json",
-   "sha256": "c40ec0360f6e94576fea112235dabcf36d309284335980f94048cf127e6282aa"
+   "file": "r/144/pc.json",
+   "sha256": "22ce9ea5a921c67ceef8110b279a61ce314f408fc6b652c9cb99adf3791dbb77"
   }
  }
 }
