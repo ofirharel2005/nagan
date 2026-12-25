@@ -299,13 +299,16 @@ local function draw()
         boxes[#boxes + 1] = { x1 = cx - isz * 0.8, y1 = cy - isz * 0.8, x2 = cx + isz * 0.8, y2 = cy + isz * 0.8, action = action }
     end
     local function toast() mp.osd_message("לא זמין במחשב", 2) end
+    -- one list at a time: a button opens its list, the same button again closes it
+    local function toggleMenu(kind)
+        if menuOpen == kind then menuOpen = false else menuOpen = kind end
+        menuScroll = 0
+        draw()
+    end
     button("pip", 105, function() mp.commandv("cycle", "ontop") end)
-    button("speed", 163, function()
-        mp.commandv("cycle-values", "speed", "1", "1.25", "1.5", "2", "0.75")
-        mp.osd_message("מהירות " .. tostring(mp.get_property_number("speed", 1)), 2)
-    end)
-    button("cc", 221, function() mp.commandv("cycle", "sub") end)
-    button("audio", 279, function() menuOpen = not menuOpen; menuScroll = 0; draw() end)
+    button("speed", 163, function() toggleMenu("speed") end)
+    button("cc", 221, function() toggleMenu("subs") end)
+    button("audio", 279, function() toggleMenu("audio") end)
     button("cloud", 337, toast)
     button("copy", 395, toast)
     button("info", 453, function() mp.osd_message(mp.get_property("filename") or "", 3) end)
@@ -344,30 +347,42 @@ local function draw()
 
     -- the subtitle and audio tracks of the film: a compact panel above the audio button, the chosen track in gold
     if menuOpen then
-        local tracks = mp.get_property_native("track-list") or {}
-        local subs, auds = {}, {}
-        for _, t in ipairs(tracks) do
-            if t.type == "sub" then subs[#subs + 1] = t elseif t.type == "audio" then auds[#auds + 1] = t end
-        end
-        local function label(t, fallback)
-            local parts = {}
-            if t.title and t.title ~= "" then parts[#parts + 1] = t.title end
-            if t.lang and t.lang ~= "" then parts[#parts + 1] = t.lang end
-            if #parts == 0 then parts[1] = fallback .. " " .. tostring(t.id) end
-            return table.concat(parts, " - ")
-        end
-        local anySub = false
-        for _, t in ipairs(subs) do if t.selected then anySub = true end end
-        local lines = { { text = "כתוביות", header = true } }
-        lines[#lines + 1] = { text = "ללא כתוביות", on = not anySub, action = function() mp.set_property("sid", "no") end }
-        for _, t in ipairs(subs) do
-            local id = t.id
-            lines[#lines + 1] = { text = label(t, "כתובית"), on = t.selected, action = function() mp.set_property("sid", id) end }
-        end
-        lines[#lines + 1] = { text = "שמע (דיבוב)", header = true }
-        for _, t in ipairs(auds) do
-            local id = t.id
-            lines[#lines + 1] = { text = label(t, "שמע"), on = t.selected, action = function() mp.set_property("aid", id) end }
+        local lines = {}
+        if menuOpen == "speed" then
+            lines[1] = { text = "מהירות ניגון", header = true }
+            local cur = mp.get_property_number("speed", 1)
+            for _, v in ipairs({ 0.5, 0.75, 1, 1.25, 1.5, 2 }) do
+                lines[#lines + 1] = { text = v .. "x", on = math.abs(cur - v) < 0.01, action = function() mp.set_property("speed", v) end }
+            end
+        else
+            local tracks = mp.get_property_native("track-list") or {}
+            local subs, auds = {}, {}
+            for _, t in ipairs(tracks) do
+                if t.type == "sub" then subs[#subs + 1] = t elseif t.type == "audio" then auds[#auds + 1] = t end
+            end
+            local function label(t, fallback)
+                local parts = {}
+                if t.title and t.title ~= "" then parts[#parts + 1] = t.title end
+                if t.lang and t.lang ~= "" then parts[#parts + 1] = t.lang end
+                if #parts == 0 then parts[1] = fallback .. " " .. tostring(t.id) end
+                return table.concat(parts, " - ")
+            end
+            if menuOpen == "subs" then
+                local anySub = false
+                for _, t in ipairs(subs) do if t.selected then anySub = true end end
+                lines[#lines + 1] = { text = "כתוביות", header = true }
+                lines[#lines + 1] = { text = "ללא כתוביות", on = not anySub, action = function() mp.set_property("sid", "no") end }
+                for _, t in ipairs(subs) do
+                    local id = t.id
+                    lines[#lines + 1] = { text = label(t, "כתובית"), on = t.selected, action = function() mp.set_property("sid", id) end }
+                end
+            else
+                lines[#lines + 1] = { text = "שמע (דיבוב)", header = true }
+                for _, t in ipairs(auds) do
+                    local id = t.id
+                    lines[#lines + 1] = { text = label(t, "שמע"), on = t.selected, action = function() mp.set_property("aid", id) end }
+                end
+            end
         end
         local PANEL = "19170E"
         local rowH = math.floor(H * 0.04)
@@ -375,7 +390,8 @@ local function draw()
         local pad = math.floor(H * 0.012)
         local pw = math.floor(H * 0.36)
         local maxRows = math.floor(H * 0.5 / rowH)            -- never more than about half the screen high
-        local px1 = math.max(8, math.min(W - pw - 8, L(279) - pw / 2))
+        local anchorX = ({ speed = 163, subs = 221, audio = 279 })[menuOpen] or 279
+        local px1 = math.max(8, math.min(W - pw - 8, L(anchorX) - pw / 2))
         local px2 = px1 + pw
         local shown = lines
         if #lines > maxRows then                             -- a window of the list, moved with the mouse wheel

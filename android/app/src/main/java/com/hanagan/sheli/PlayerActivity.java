@@ -7,6 +7,7 @@ import android.os.Looper;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
+import android.app.AlertDialog;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -31,6 +32,7 @@ import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
 import androidx.media3.ui.CaptionStyleCompat;
 import androidx.media3.ui.PlayerView;
+import androidx.media3.ui.TrackSelectionDialogBuilder;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -89,8 +91,6 @@ public class PlayerActivity extends Activity {
         // the subtitles: white, with a black edge, as on the TV player
         view.getSubtitleView().setStyle(new CaptionStyleCompat(0xFFFFFFFF, 0x00000000, 0x00000000, CaptionStyleCompat.EDGE_TYPE_OUTLINE, 0xFF000000, null));
         // the buttons of the TV-style controls that are not in the player itself
-        final float[] speeds = {1f, 1.25f, 1.5f, 2f, 0.75f};
-        final int[] speedAt = {0};
         View.OnClickListener pip = v -> note("לא זמין במכשיר הזה");
         findViewById(R.id.custom_pip).setOnClickListener(pip);
         findViewById(R.id.custom_pip2).setOnClickListener(pip);
@@ -98,12 +98,10 @@ public class PlayerActivity extends Activity {
         findViewById(R.id.custom_cloud).setOnClickListener(v -> note("לא זמין במכשיר הזה"));
         findViewById(R.id.custom_copy).setOnClickListener(v -> note("לא זמין במכשיר הזה"));
         findViewById(R.id.custom_info).setOnClickListener(v -> note(title.getText().toString()));
-        findViewById(R.id.custom_speed).setOnClickListener(v -> {
-            if (player == null) return;
-            speedAt[0] = (speedAt[0] + 1) % speeds.length;
-            player.setPlaybackParameters(new PlaybackParameters(speeds[speedAt[0]]));
-            note("מהירות " + speeds[speedAt[0]]);
-        });
+        // the subtitles (CC) and the dubbing (the speaker) open their lists, and the speed opens its own list
+        findViewById(R.id.exo_subtitle).setOnClickListener(v -> trackList(C.TRACK_TYPE_TEXT, "כתוביות"));
+        findViewById(R.id.exo_settings).setOnClickListener(v -> trackList(C.TRACK_TYPE_AUDIO, "שמע (דיבוב)"));
+        findViewById(R.id.custom_speed).setOnClickListener(v -> speedList());
         findViewById(R.id.custom_close).setOnClickListener(v -> finish());
         findViewById(R.id.custom_compress).setOnClickListener(v -> finish());
         view.setShowRewindButton(!live);
@@ -162,6 +160,29 @@ public class PlayerActivity extends Activity {
         });
         view.setPlayer(new Controls(player));
         load();
+    }
+
+    /** The list of subtitles or of the dubbing, with the one that plays chosen. */
+    private void trackList(int type, String title) {
+        if (player == null) return;
+        new TrackSelectionDialogBuilder(this, title, player, type).build().show();
+    }
+
+    /** The list of speeds; the one that plays now is marked. */
+    private void speedList() {
+        if (player == null) return;
+        final float[] values = {0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f};
+        final String[] names = {"0.5x", "0.75x", "1x", "1.25x", "1.5x", "2x"};
+        int checked = 2;
+        float now = player.getPlaybackParameters().speed;
+        for (int i = 0; i < values.length; i++) if (Math.abs(values[i] - now) < 0.01f) checked = i;
+        new AlertDialog.Builder(this)
+                .setTitle("מהירות ניגון")
+                .setSingleChoiceItems(names, checked, (d, which) -> {
+                    player.setPlaybackParameters(new PlaybackParameters(values[which]));
+                    d.dismiss();
+                })
+                .show();
     }
 
     private void note(String text) {

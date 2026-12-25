@@ -1,21 +1,21 @@
 {
- "version": 117,
- "notes": "נגן בטלוויזיה: כפתורים עם טבעת זהב כשהשלט עליהם, הסדר מימין לשמאל מתוקן",
+ "version": 118,
+ "notes": "נגן בטלוויזיה ובטלפון: כתוביות ודיבוב נפתחים מהכפתורים, המהירות נפתחת ברשימה",
  "android": {
   "code": {
-   "file": "r/117/index.html",
-   "sha256": "30c184e223a7726c44f781a439442662782928ddc455f36ddb37b5a202c4c087"
+   "file": "r/118/index.html",
+   "sha256": "7adb9c333594d16eeec84b1c236c3b23f1271e0737840dbab56c5732e9842e8f"
   },
   "app": {
-   "version": 11,
-   "file": "r/117/HanaganSheli.apk",
-   "sha256": "1ef84086e43e64cd36716f4afbfdd4b37278a14b804288c663952472209971cc"
+   "version": 12,
+   "file": "r/118/HanaganSheli.apk",
+   "sha256": "b10c68e96b79a17de1fff7e7d3dc4c57c2b9dc55ea1460f306944350173a3289"
   }
  },
  "windows": {
   "code": {
-   "file": "r/117/pc.json",
-   "sha256": "4572f782816138ce9cc79276721eac52e8643164bd89396058a63b059cbfbd93"
+   "file": "r/118/pc.json",
+   "sha256": "97571de08a4942f2f44111c5cc9f9c41b8a4d731fb0445a199aaf9b0debcd866"
   }
  }
 }
