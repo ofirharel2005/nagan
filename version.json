@@ -1,10 +1,10 @@
 {
- "version": 125,
- "notes": "נגן בטלוויזיה: קפיצה של 10 שניות, ותמונה של המקום בקו בזמן שמזיזים",
+ "version": 126,
+ "notes": "סנכרון: כש-GitHub מגביל בקשות (403) הסנכרון מחכה לבד ומציג את הסיבה",
  "android": {
   "code": {
-   "file": "r/125/index.html",
-   "sha256": "d255a9597a035c0cfac19c4faff013319febf19f0e23d1f75b992d460e9fa9e7"
+   "file": "r/126/index.html",
+   "sha256": "27c8173816a08d499e693ea4fa95441dda13f6a0c06963b6184391d5c6fd706f"
   },
   "app": {
    "version": 18,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/125/pc.json",
-   "sha256": "1d08423ca1f6e333d95082e85b007efa10692d9e14e6366ff9b2e771c1e1073f"
+   "file": "r/126/pc.json",
+   "sha256": "4bdf80cf4e659d9d3c9e1875d2473b6758f9483afd9fd561110c0b417bbc7ff0"
   }
  }
 }
