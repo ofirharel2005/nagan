@@ -232,42 +232,142 @@ end
 
 local function alphaOf(opacity) return string.format("%02X", ii(255 * (1 - opacity))) end
 
--- the episodes of the list being played, in a panel on the right: the one that plays is in gold, and a click on another plays it
+-- the pictures of the episodes: TMDB's stills, made into small raw pictures by a copy of mpv in the background
+local THUMB_W, THUMB_H = 128, 72
+local THUMB_ID = 40     -- overlay numbers 41 and up are the pictures of the panel (7 is the seek preview)
+local thumbFile = {}    -- picture address -> raw file, "loading" or "none"
+local thumbQueue = {}   -- addresses waiting for a copy of mpv
+local thumbJobs = 0
+local thumbCount = 0
+local thumbIds = {}     -- overlays shown now
+local thumbsShown = ""  -- what they show, so they are drawn again only when it changes
+local redraw = function() end
+
+local function thumbAddress(u) return (u:gsub("/original/", "/w300/")) end
+
+local function pumpThumbs()
+    while thumbJobs < 2 and #thumbQueue > 0 do
+        local addr = table.remove(thumbQueue, 1)
+        thumbJobs = thumbJobs + 1
+        thumbCount = thumbCount + 1
+        local tmp = "th-" .. thumbCount .. ".raw"
+        local args = { exe, "--no-config", "--no-audio", "--no-osc", "--ytdl=no", "--frames=1",
+            "--vf=lavfi=[scale=" .. THUMB_W .. ":" .. THUMB_H .. ":force_original_aspect_ratio=increase,crop=" .. THUMB_W .. ":" .. THUMB_H .. ",format=bgra]",
+            "--o=" .. tmp, "--of=rawvideo", "--ovc=rawvideo", addr }
+        mp.command_native_async({ name = "subprocess", args = args, playback_only = false }, function()
+            local f = io.open(tmp, "rb")
+            local data = f and f:read("*a") or ""
+            if f then f:close() end
+            if #data == THUMB_W * THUMB_H * 4 then
+                thumbFile[addr] = tmp
+            else
+                thumbFile[addr] = "none"
+                os.remove(tmp)
+            end
+            thumbJobs = thumbJobs - 1
+            pumpThumbs()
+            if menuOpen == "episodes" then redraw() end
+        end)
+    end
+end
+
+local function requestThumb(addr)
+    if thumbFile[addr] ~= nil then return end
+    thumbFile[addr] = "loading"
+    table.insert(thumbQueue, addr)
+    pumpThumbs()
+end
+
+-- puts the pictures on the screen at their places (only when they change)
+local function syncThumbs(spec)
+    local parts = {}
+    for _, t in ipairs(spec) do parts[#parts + 1] = t.id .. ":" .. t.x .. ":" .. t.y .. ":" .. t.file end
+    local sig = table.concat(parts, "|")
+    if sig == thumbsShown then return end
+    thumbsShown = sig
+    for _, id in ipairs(thumbIds) do mp.commandv("overlay-remove", tostring(id)) end
+    thumbIds = {}
+    for _, t in ipairs(spec) do
+        mp.commandv("overlay-add", tostring(t.id), string.format("%d", t.x), string.format("%d", t.y), t.file,
+            "0", "bgra", tostring(THUMB_W), tostring(THUMB_H), tostring(THUMB_W * 4))
+        thumbIds[#thumbIds + 1] = t.id
+    end
+end
+
+-- the episodes of the list being played, in a panel on the right: a picture and the episode, the one that plays is in gold,
+-- and a click on another plays it. The panel's background leaves a gap for each picture, so the picture is not dimmed.
 local function episodesPanel(W, H, out)
     boxes = {}
     local pw = math.floor(W * 0.36)
     local px1, px2 = W - pw, W
     local pad = math.floor(H * 0.03)
-    out[#out + 1] = drawing(rect(px1, 0, pw, H), "141210", "12")
+    local BG, BGA = "141210", "12"
     local hy = math.floor(H * 0.07)
+    local top = hy + math.floor(H * 0.05)
+    out[#out + 1] = drawing(rect(px1, 0, pw, top), BG, BGA)
     out[#out + 1] = colored("פרקים", px2 - pad, hy, math.floor(H * 0.034), 6, WHITE)
     -- the close button, on the other side of the title
     local bw, bh = math.floor(pw * 0.26), math.floor(H * 0.045)
     local bx, by = px1 + pad, hy - bh / 2
     out[#out + 1] = drawing(rect(bx, by, bw, bh), "2A2622", "20")
     out[#out + 1] = colored("סגור", bx + bw / 2, hy, math.floor(H * 0.022), 5, WHITE)
-    boxes[#boxes + 1] = { x1 = bx, y1 = by, x2 = bx + bw, y2 = by + bh, action = function() menuOpen = false; draw() end }
-    -- the episodes, one under the other; a window of them that the mouse wheel moves
-    local rowH = math.floor(H * 0.056)
+    boxes[#boxes + 1] = { x1 = bx, y1 = by, x2 = bx + bw, y2 = by + bh, action = function() menuOpen = false; redraw() end }
+
+    local rowH = math.max(math.floor(H * 0.056), THUMB_H + 12)
     local fs = math.floor(H * 0.026)
-    local top = hy + math.floor(H * 0.05)
-    local maxRows = math.max(1, math.floor((H - top - pad) / rowH))
+    local maxRows = math.max(1, math.floor((H - top) / rowH))
     if menuScroll > #episodes - maxRows then menuScroll = #episodes - maxRows end
     if menuScroll < 0 then menuScroll = 0 end
     local playing = mp.get_property_number("playlist-pos", 0) or 0
+    local thumbX = px1 + pad
+    local spec = {}
+    local drawn = 0
     for row = 1, maxRows do
         local idx = menuScroll + row
         local e = episodes[idx]
         if not e then break end
+        drawn = row
         local y0 = top + rowH * (row - 1)
-        local label = (e.line2 and e.line2 ~= "") and e.line2 or (e.title or "")
-        if idx - 1 == playing then
-            out[#out + 1] = drawing(rect(px1 + math.floor(pad / 2), y0 + math.floor(rowH * 0.1), pw - pad, math.floor(rowH * 0.8)), GOLD, "66")
+        local ty = y0 + math.floor((rowH - THUMB_H) / 2)
+        local gx2 = thumbX + THUMB_W
+        local addr = (e.thumb and e.thumb ~= "") and thumbAddress(e.thumb) or nil
+        local ready = false
+        if addr then
+            requestThumb(addr)
+            local f = thumbFile[addr]
+            if f ~= "loading" and f ~= "none" and f ~= nil then
+                ready = true
+                spec[#spec + 1] = { id = THUMB_ID + row, x = thumbX, y = ty, file = f }
+            end
         end
-        out[#out + 1] = colored(label, px2 - pad * 2, math.floor(y0 + rowH / 2), fs, 6, WHITE)
+        -- the background: around the picture when there is one, otherwise all of the row
+        if ready then
+            if thumbX > px1 then out[#out + 1] = drawing(rect(px1, y0, thumbX - px1, rowH), BG, BGA) end
+            out[#out + 1] = drawing(rect(gx2, y0, px2 - gx2, rowH), BG, BGA)
+            if ty > y0 then out[#out + 1] = drawing(rect(thumbX, y0, THUMB_W, ty - y0), BG, BGA) end
+            if ty + THUMB_H < y0 + rowH then out[#out + 1] = drawing(rect(thumbX, ty + THUMB_H, THUMB_W, y0 + rowH - ty - THUMB_H), BG, BGA) end
+        else
+            out[#out + 1] = drawing(rect(px1, y0, pw, rowH), BG, BGA)
+        end
+        local isNow = idx - 1 == playing
+        if isNow then
+            out[#out + 1] = drawing(rect(gx2 + math.floor(pad / 2), y0 + math.floor(rowH * 0.1), px2 - gx2 - pad, math.floor(rowH * 0.8)), GOLD, "66")
+            if ready then -- a gold frame round the picture of the episode that plays
+                local t = 3
+                out[#out + 1] = drawing(rect(thumbX - t, ty - t, THUMB_W + 2 * t, t), GOLD, "00")
+                out[#out + 1] = drawing(rect(thumbX - t, ty + THUMB_H, THUMB_W + 2 * t, t), GOLD, "00")
+                out[#out + 1] = drawing(rect(thumbX - t, ty, t, THUMB_H), GOLD, "00")
+                out[#out + 1] = drawing(rect(gx2, ty, t, THUMB_H), GOLD, "00")
+            end
+        end
+        local label = (e.line2 and e.line2 ~= "") and e.line2 or (e.title or "")
+        out[#out + 1] = colored(label, px2 - pad, math.floor(y0 + rowH / 2), fs, 6, WHITE)
         local target = idx - 1
-        boxes[#boxes + 1] = { x1 = px1, y1 = y0, x2 = px2, y2 = y0 + rowH, action = function() mp.commandv("playlist-play-index", tostring(target)); menuOpen = false; draw() end }
+        boxes[#boxes + 1] = { x1 = px1, y1 = y0, x2 = px2, y2 = y0 + rowH, action = function() mp.commandv("playlist-play-index", tostring(target)); menuOpen = false; redraw() end }
     end
+    local endY = top + rowH * drawn
+    if endY < H then out[#out + 1] = drawing(rect(px1, endY, pw, H - endY), BG, BGA) end
+    syncThumbs(spec)
 end
 
 local function draw()
@@ -284,12 +384,14 @@ local function draw()
     local function B(y) return H - (REF_H - y) * s end   -- counted from the bottom
 
     -- darker bands at the top and at the bottom, so the controls read on a bright picture
+    -- with the episodes panel open the bands stop at its edge, so they do not dim the pictures in it
+    local bandW = menuOpen == "episodes" and (W - math.floor(W * 0.36)) or W
     local function band(y0, y1, o0, o1, steps)
         local h = (y1 - y0) / steps
         for i = 0, steps - 1 do
             local o = o0 + (o1 - o0) * (i + 0.5) / steps
             local a, b = ii(y0 + h * i), ii(y0 + h * (i + 1))
-            out[#out + 1] = drawing(rect(0, a, W, b - a), "000000", alphaOf(o))
+            out[#out + 1] = drawing(rect(0, a, bandW, b - a), "000000", alphaOf(o))
         end
     end
     band(H * 0.6, H, 0, 0.8, 24)
@@ -468,9 +570,11 @@ local function draw()
         end
     end
 
+    if menuOpen ~= "episodes" then syncThumbs({}) end
     overlay.data = table.concat(out, "\n")
     overlay:update()
 end
+redraw = draw
 
 local function show()
     shownAt = now()
@@ -483,6 +587,7 @@ local function hide()
         visible = false
         overlay:remove()
         clearPicture()
+        syncThumbs({})
     end
 end
 

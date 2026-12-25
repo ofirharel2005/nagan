@@ -1,21 +1,21 @@
 {
- "version": 133,
- "notes": "הנגן: הכפתור למטה פותח רשימת פרקים בצד ימין, כמו בתמונה (בטלוויזיה, בטלפון ובמחשב)",
+ "version": 134,
+ "notes": "הנגן: ברשימת הפרקים יש תמונה ליד כל פרק (בטלוויזיה, בטלפון ובמחשב)",
  "android": {
   "code": {
-   "file": "r/133/index.html",
-   "sha256": "f2f1ea94f2e8498631a285a0eb94e7de58c5b37655f1f851ffd3d6565894b417"
+   "file": "r/134/index.html",
+   "sha256": "7bf2c2959202cc456b1557a5f419498c0f0e7c036cd338fe096b6cf581f644a9"
   },
   "app": {
-   "version": 22,
-   "file": "r/133/HanaganSheli.apk",
-   "sha256": "db9127544386ca408358764c2e9f05874ac675b12ba04d227038ba16290d4911"
+   "version": 23,
+   "file": "r/134/HanaganSheli.apk",
+   "sha256": "58b6cd5fc04e9dbbd1d24c10cc7cb25292aa9fb21f1345205a0055e13ce190b9"
   }
  },
  "windows": {
   "code": {
-   "file": "r/133/pc.json",
-   "sha256": "ef1efe7695bc02e9a1c8f169436a4039b2235f6b2273d99e120f6d72fcbe92d0"
+   "file": "r/134/pc.json",
+   "sha256": "b340450d233c9f36ac667e5b878082006c8666f5461fef32ef3903cfdeca2114"
   }
  }
 }

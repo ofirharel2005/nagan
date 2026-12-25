@@ -20,6 +20,12 @@ import android.widget.ListView;
 import android.view.ViewGroup;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.io.InputStream;
+import android.graphics.BitmapFactory;
+import android.view.Gravity;
+import android.widget.LinearLayout;
 import android.widget.Toast;
 
 import java.io.BufferedReader;
@@ -55,6 +61,7 @@ public class PlayerActivity extends Activity {
     static String request; // set by MainActivity: can be far too long for an Intent
     static String result;  // positions reached, read by MainActivity on return
     private View episodesPanel;  // the list of the episodes on the right, opened by the copy button
+    private final Map<String, Bitmap> pictures = new ConcurrentHashMap<>();  // the episodes' pictures, once fetched
     private ListView episodesList;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -296,24 +303,81 @@ public class PlayerActivity extends Activity {
     private void toggleEpisodes() {
         if (items == null || items.length() < 2) { note("אין פרקים נוספים בניגון הזה"); return; }
         if (episodesPanel.getVisibility() == View.VISIBLE) { hideEpisodes(); return; }
-        List<String> labels = new ArrayList<>();
+        final List<String> labels = new ArrayList<>();
+        final List<String> thumbs = new ArrayList<>();
         for (int i = 0; i < items.length(); i++) {
             JSONObject it = items.optJSONObject(i);
             String line = it == null ? "" : it.optString("line2", "");
             labels.add(line.isEmpty() && it != null ? it.optString("title") : line);
+            // the small size of the episode's picture (the page keeps the big one)
+            thumbs.add(it == null ? "" : it.optString("thumb", "").replace("/original/", "/w300/"));
         }
         episodesList.setAdapter(new ArrayAdapter<String>(this, android.R.layout.simple_list_item_1, labels) {
             @Override
             public View getView(int position, View convertView, ViewGroup parent) {
-                TextView row = (TextView) super.getView(position, convertView, parent);
-                row.setTextColor(position == index ? 0xFFF5B301 : 0xFFFFFFFF);
-                row.setTextSize(18);
+                LinearLayout row;
+                ImageView picture;
+                TextView text;
+                if (convertView instanceof LinearLayout) {
+                    row = (LinearLayout) convertView;
+                    picture = (ImageView) row.getChildAt(0);
+                    text = (TextView) row.getChildAt(1);
+                } else {
+                    // the picture on the left, the episode on the right
+                    row = new LinearLayout(PlayerActivity.this);
+                    row.setOrientation(LinearLayout.HORIZONTAL);
+                    row.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+                    row.setGravity(Gravity.CENTER_VERTICAL);
+                    row.setPadding(dp(8), dp(8), dp(12), dp(8));
+                    picture = new ImageView(PlayerActivity.this);
+                    picture.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                    picture.setBackgroundColor(0xFF222222);
+                    row.addView(picture, new LinearLayout.LayoutParams(dp(128), dp(72)));
+                    text = new TextView(PlayerActivity.this);
+                    text.setTextSize(18);
+                    text.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+                    text.setPadding(dp(16), 0, 0, 0);
+                    row.addView(text, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+                }
+                text.setText(labels.get(position));
+                text.setTextColor(position == index ? 0xFFF5B301 : 0xFFFFFFFF);
+                loadPicture(thumbs.get(position), picture);
                 return row;
             }
         });
         episodesList.setSelection(index);
         episodesPanel.setVisibility(View.VISIBLE);
         episodesList.requestFocus();
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
+    /** Fetches an episode's picture in the background, and shows it in its row when it has come. */
+    private void loadPicture(String address, ImageView into) {
+        into.setTag(address);
+        if (address == null || address.isEmpty()) { into.setImageDrawable(null); return; }
+        Bitmap cached = pictures.get(address);
+        if (cached != null) { into.setImageBitmap(cached); return; }
+        into.setImageDrawable(null);
+        new Thread(() -> {
+            try {
+                HttpURLConnection c = (HttpURLConnection) new URL(address).openConnection();
+                c.setConnectTimeout(8000);
+                c.setReadTimeout(8000);
+                try (InputStream in = c.getInputStream()) {
+                    Bitmap b = BitmapFactory.decodeStream(in);
+                    if (b == null) return;
+                    pictures.put(address, b);
+                    into.post(() -> { if (address.equals(into.getTag())) into.setImageBitmap(b); });
+                } finally {
+                    c.disconnect();
+                }
+            } catch (Exception ignored) {
+                // no picture: the row shows the episode alone
+            }
+        }).start();
     }
 
     private void hideEpisodes() {
