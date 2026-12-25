@@ -1,21 +1,21 @@
 {
- "version": 138,
- "notes": "במחשב: לחיצה על כפתור הפרקים כשהשורה מוסתרת פותחת את הרשימה, ולא עוצרת את הסרט",
+ "version": 139,
+ "notes": "כפתור הפרקים עובד גם כשמתחילים פרק מהדף הראשי: הרשימה של הסדרה נטענת לפני הניגון (app 26)",
  "android": {
   "code": {
-   "file": "r/138/index.html",
-   "sha256": "1c2ac248c9619d181337e04ac991eb58e2d150fc39e45294f1caa095979a07b9"
+   "file": "r/139/index.html",
+   "sha256": "6ab2962106160454d14fe69ed8d6607a907bfa7f2115237dbbff6ddf55963327"
   },
   "app": {
-   "version": 25,
-   "file": "r/137/HanaganSheli.apk",
-   "sha256": "3354cd011e83f9560b3f35dc01f4bcc97fe44504dc340a3e08684541c797706a"
+   "version": 26,
+   "file": "r/139/HanaganSheli.apk",
+   "sha256": "819f91439fc3373263e5549986fff21057ce1ba57ba88420c414f0e84698a6ee"
   }
  },
  "windows": {
   "code": {
-   "file": "r/138/pc.json",
-   "sha256": "4e57533e9516541db5f0d924a2644e7652c442c6dc9115b44e5f5eea37c31f96"
+   "file": "r/139/pc.json",
+   "sha256": "4bd81c3fe2da51ffe76c694dc2227791e2f2a208c06575aca3580a58e1c9cb68"
   }
  }
 }
