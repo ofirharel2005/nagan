@@ -1,21 +1,21 @@
 {
- "version": 118,
- "notes": "נגן בטלוויזיה ובטלפון: כתוביות ודיבוב נפתחים מהכפתורים, המהירות נפתחת ברשימה",
+ "version": 119,
+ "notes": "עדכון האפליקציה: אם חסרה הרשאת התקנה, נפתח המסך לאישורה",
  "android": {
   "code": {
-   "file": "r/118/index.html",
-   "sha256": "7adb9c333594d16eeec84b1c236c3b23f1271e0737840dbab56c5732e9842e8f"
+   "file": "r/119/index.html",
+   "sha256": "415a55122b7e77d8a6c0fd3a38fb100cfd391177c1397470b09ffadf861b394c"
   },
   "app": {
-   "version": 12,
-   "file": "r/118/HanaganSheli.apk",
-   "sha256": "b10c68e96b79a17de1fff7e7d3dc4c57c2b9dc55ea1460f306944350173a3289"
+   "version": 13,
+   "file": "r/119/HanaganSheli.apk",
+   "sha256": "218ecb18003b6e72b97d7ee802957b93c887571c825f5a74c58e0af9749d6843"
   }
  },
  "windows": {
   "code": {
-   "file": "r/118/pc.json",
-   "sha256": "97571de08a4942f2f44111c5cc9f9c41b8a4d731fb0445a199aaf9b0debcd866"
+   "file": "r/119/pc.json",
+   "sha256": "c1fafb16aa0aaf530fdf8c6c458a52c388053d506a89894b6e019f0dae0b2fd5"
   }
  }
 }

@@ -68,6 +68,13 @@ class Updates {
     }
 
     void installApp(String url, String sha256) throws Exception {
+        // Android asks first that the app may install apps; without that the installer would never open
+        if (Build.VERSION.SDK_INT >= 26 && !context.getPackageManager().canRequestPackageInstalls()) {
+            Intent allow = new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    Uri.parse("package:" + context.getPackageName()));
+            context.startActivity(allow.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            throw new IOException("permission");
+        }
         byte[] data = download(url, sha256);
         // Before Android 7 the installer reads only plain, shared files.
         boolean old = Build.VERSION.SDK_INT < 24;

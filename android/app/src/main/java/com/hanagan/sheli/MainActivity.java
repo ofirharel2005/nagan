@@ -194,7 +194,7 @@ public class MainActivity extends Activity {
                         state = "reload";
                     }
                 } catch (Exception e) {
-                    state = "error";
+                    state = "permission".equals(e.getMessage()) ? "permission" : "error";
                 }
                 String done = state;
                 runOnUiThread(() -> {
