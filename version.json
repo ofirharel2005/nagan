@@ -1,21 +1,21 @@
 {
- "version": 120,
- "notes": "נגן בטלוויזיה: אפשר לעמוד על שורת ההתקדמות עם השלט, ולעלות ולרדת אליה משני הכפתורים",
+ "version": 121,
+ "notes": "נגן בטלוויזיה: כפתור חזור יוצא מהפרק או הסרט גם כשהכפתורים על המסך",
  "android": {
   "code": {
-   "file": "r/120/index.html",
-   "sha256": "28418f91125279d402e841bf92315589c440f58273a41eb0cc528b6e55b4551b"
+   "file": "r/121/index.html",
+   "sha256": "5c8859a1ea26583fe080000db15da99429f8c056dba91b12d71209b2d1627624"
   },
   "app": {
-   "version": 14,
-   "file": "r/120/HanaganSheli.apk",
-   "sha256": "6bae7e9f7a0f61500c1bb362d8aef5f27357fbadc9a6e9bbb9e148ef8eda1712"
+   "version": 15,
+   "file": "r/121/HanaganSheli.apk",
+   "sha256": "406297f1f4475e8e7d30206b8b1e8a5d0007c359772fc69d12676b7f38c54c23"
   }
  },
  "windows": {
   "code": {
-   "file": "r/120/pc.json",
-   "sha256": "355b9eec263870ef66edf1a734c6c2b4726f90d8fdf7190348bdca2f0aebb525"
+   "file": "r/121/pc.json",
+   "sha256": "4b3ca6795eef8efa0203b8d7bd971d1ed8da2b468167dbe397bca93a60660f93"
   }
  }
 }

@@ -363,6 +363,11 @@ public class PlayerActivity extends Activity {
     public boolean dispatchKeyEvent(KeyEvent e) {
         if (items == null) return super.dispatchKeyEvent(e);
         int k = e.getKeyCode();
+        // Back always leaves the film or episode, even when the controls are on screen (they used to just hide)
+        if (k == KeyEvent.KEYCODE_BACK) {
+            if (e.getAction() == KeyEvent.ACTION_UP) finish();
+            return true;
+        }
         boolean failedNow = error.getVisibility() == View.VISIBLE;
         // While watching live TV with nothing on screen, up/down on the remote zaps.
         boolean zap = live && !failedNow && !view.isControllerFullyVisible();
