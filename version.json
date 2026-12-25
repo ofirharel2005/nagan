@@ -1,10 +1,10 @@
 {
- "version": 172,
- "notes": "סנכרון: כשגיטהאב מגביל, האפליקציה ממתינה יותר זמן וכותבת עד מתי; המפתח מוסתר",
+ "version": 173,
+ "notes": "סנכרון חדש ומיידי בין מכשירים ו-Watchlist, עם קוד אחד במקום מפתח GitHub",
  "android": {
   "code": {
-   "file": "r/172/index.html",
-   "sha256": "9b3b0cb5078c244b8b4dc35a3d0a91b5d40c785fe91123e2d80613745eb8c5d3"
+   "file": "r/173/index.html",
+   "sha256": "6185a59a2e1f0f6737ebeb2b931149f2a537a869f326a405eaba370646874ef0"
   },
   "app": {
    "version": 37,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/172/pc.json",
-   "sha256": "20893b034e1d54e64808142647b4c95e60fef2565a953150db0362a6a6e93922"
+   "file": "r/173/pc.json",
+   "sha256": "9816383590570b937a6364b382383fc45803822d1caef0ef09b67b95d6f0d599"
   }
  }
 }
