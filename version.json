@@ -1,21 +1,21 @@
 {
- "version": 144,
- "notes": "סרגל עליון: שם האפליקציה SeriesHub ליד הלוגו (app 30)",
+ "version": 145,
+ "notes": "המשך צפייה: שם הסדרה והדירוג בזהב על התמונה (app 31)",
  "android": {
   "code": {
-   "file": "r/144/index.html",
-   "sha256": "d1674401d05c4bf2067a17b0694a2081f3b0412748ebf9a89221436a23fb8f99"
+   "file": "r/145/index.html",
+   "sha256": "7986f3e65175863c5de5558c4281a0f0efd8702eec17c92c5e6907e5df08794d"
   },
   "app": {
-   "version": 30,
-   "file": "r/144/HanaganSheli.apk",
-   "sha256": "9095c6274b32bb1d8532a240229e6b69da9b829d5fc42a284ca71152546182b2"
+   "version": 31,
+   "file": "r/145/HanaganSheli.apk",
+   "sha256": "319d52f8a33edad0f2893a3dae20bfc653f52c6e794977dd84f86a21ef29ae8d"
   }
  },
  "windows": {
   "code": {
-   "file": "r/144/pc.json",
-   "sha256": "22ce9ea5a921c67ceef8110b279a61ce314f408fc6b652c9cb99adf3791dbb77"
+   "file": "r/145/pc.json",
+   "sha256": "6c3a4a3e6039b7fc912e2e23a5e89649306a17d73eb30c7db6e7c21aad0c2c99"
   }
  }
 }
