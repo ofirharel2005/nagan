@@ -1,21 +1,21 @@
 {
- "version": 142,
- "notes": "המשך צפייה: הכיתוב בשורה אחת, 'המשך צפייה עונה ופרק' (app 28)",
+ "version": 143,
+ "notes": "חיפוש: מספיק שחלק מהמילה או מילה מהשם תופיע בשם, בכל סדר (app 29)",
  "android": {
   "code": {
-   "file": "r/142/index.html",
-   "sha256": "b1c1c916e9f055d855bb2cc9edc0755d473e0aebce8d05d825cfa6495ea62408"
+   "file": "r/143/index.html",
+   "sha256": "ef74dcfddaa63f79a0c5e83e1e1fa49c7b871b7caf3ec5e603ed81d707d7447f"
   },
   "app": {
-   "version": 28,
-   "file": "r/142/HanaganSheli.apk",
-   "sha256": "0c2151f5b6eb8cd0fbc87f0e0a9cc3bebfccc7f48a1110302a7d50e8f0ddfbf8"
+   "version": 29,
+   "file": "r/143/HanaganSheli.apk",
+   "sha256": "9575a5dfb2ed085b090537c8825e734d522de99058f223e048d2b594432ac7b2"
   }
  },
  "windows": {
   "code": {
-   "file": "r/142/pc.json",
-   "sha256": "e7941a6ced44b90d3efb6ccacfc24aa27274f901ba8405f1069bf1adbfcd39a9"
+   "file": "r/143/pc.json",
+   "sha256": "c40ec0360f6e94576fea112235dabcf36d309284335980f94048cf127e6282aa"
   }
  }
 }

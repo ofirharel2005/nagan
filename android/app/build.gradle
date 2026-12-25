@@ -11,8 +11,8 @@ android {
         applicationId "com.hanagan.sheli"
         minSdk 21
         targetSdk 34
-        versionCode 28
-        versionName "26"
+        versionCode 29
+        versionName "27"
     }
     // A fixed key, so that a newer version installs over an older one.
     signingConfigs {
