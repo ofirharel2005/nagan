@@ -1,10 +1,10 @@
 {
- "version": 183,
- "notes": "ספרייה: 'אראה' מחולק לסרטים, סדרות ואנימה",
+ "version": 184,
+ "notes": "כ-940 סרטים וסדרות שלא זוהו מחפשים עכשיו לפי השם המקורי שלהם, כדי לקבל דירוג IMDb",
  "android": {
   "code": {
-   "file": "r/183/index.html",
-   "sha256": "1f7dc1f01721742bc897fc9db4a9bc390a37c4c3510e74ea128653bd7daa8781"
+   "file": "r/184/index.html",
+   "sha256": "d0faec61848a3598dd3a05f5b3ae1d0026e62e987800e7b4898da78dfa591eda"
   },
   "app": {
    "version": 37,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/183/pc.json",
-   "sha256": "1d3ea7ae5cde6acff0b20e4c9c9169f06d30572f134ad6d6f5f50c724c3e08a6"
+   "file": "r/184/pc.json",
+   "sha256": "259ade2d3a830f4b0617e7b7b0b00dcd700110b97d6e6e6d0168db24a71ef2cd"
   }
  }
 }
