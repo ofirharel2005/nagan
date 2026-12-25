@@ -49,6 +49,8 @@ import org.json.JSONObject;
 public class PlayerActivity extends Activity {
     static String request; // set by MainActivity: can be far too long for an Intent
     static String result;  // positions reached, read by MainActivity on return
+    static String seriesToOpen;  // the series page to open when the copy button is pressed, read by MainActivity on return
+    private JSONObject serie;  // the series of the episode now playing (null for films and live channels)
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final JSONObject positions = new JSONObject();
@@ -126,7 +128,7 @@ public class PlayerActivity extends Activity {
         findViewById(R.id.custom_pip2).setOnClickListener(pip);
         findViewById(R.id.custom_group).setOnClickListener(v -> note("לא זמין במכשיר הזה"));
         findViewById(R.id.custom_cloud).setOnClickListener(v -> note("לא זמין במכשיר הזה"));
-        findViewById(R.id.custom_copy).setOnClickListener(v -> note("לא זמין במכשיר הזה"));
+        findViewById(R.id.custom_copy).setOnClickListener(v -> openSeries());
         findViewById(R.id.custom_info).setOnClickListener(v -> note(title.getText().toString()));
         // the subtitles (CC) and the dubbing (the speaker) open their lists, and the speed opens its own list
         findViewById(R.id.exo_subtitle).setOnClickListener(v -> trackList(C.TRACK_TYPE_TEXT, "כתוביות"));
@@ -277,6 +279,13 @@ public class PlayerActivity extends Activity {
         }
     }
 
+    /** Closes the player and opens the series page with its episodes. */
+    private void openSeries() {
+        if (serie == null) { note("לא נמצאה סדרה בניגון הזה"); return; }
+        seriesToOpen = serie.toString();
+        finish();
+    }
+
     private void note(String text) {
         Toast.makeText(this, text, Toast.LENGTH_SHORT).show();
     }
@@ -288,6 +297,7 @@ public class PlayerActivity extends Activity {
             JSONArray urls = item.getJSONArray("urls");
             title.setText(item.optString("show", item.optString("title")));
             subline.setText(item.optString("line2"));
+            serie = item.optJSONObject("serie");
             error.setVisibility(View.GONE);
             currentUrl = urls.getString(source % urls.length());
             MediaItem media = MediaItem.fromUri(currentUrl);

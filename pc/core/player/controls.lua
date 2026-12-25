@@ -299,6 +299,14 @@ local function draw()
         boxes[#boxes + 1] = { x1 = cx - isz * 0.8, y1 = cy - isz * 0.8, x2 = cx + isz * 0.8, y2 = cy + isz * 0.8, action = action }
     end
     local function toast() mp.osd_message("לא זמין במחשב", 2) end
+    -- the copy button closes the player and opens the series page with its episodes (hanagan.lua says which series)
+    local function openSeries()
+        local s = mp.get_property("user-data/hanagan/serie") or ""
+        if s == "" then mp.osd_message("לא נמצאה סדרה בניגון הזה", 2) return end
+        local f = io.open("open.json", "wb")
+        if f then f:write(s); f:close() end
+        mp.command("quit")
+    end
     -- one list at a time: a button opens its list, the same button again closes it
     local function toggleMenu(kind)
         if menuOpen == kind then menuOpen = false else menuOpen = kind end
@@ -310,7 +318,7 @@ local function draw()
     button("cc", 221, function() toggleMenu("subs") end)
     button("audio", 279, function() toggleMenu("audio") end)
     button("cloud", 337, toast)
-    button("copy", 395, toast)
+    button("copy", 395, openSeries)
     button("info", 453, function() mp.osd_message(mp.get_property("filename") or "", 3) end)
 
     -- the time, and the volume with its knob, bottom right

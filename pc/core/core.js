@@ -54,6 +54,10 @@ function play(json) {
       const r = fs.readFileSync(path.join(dir, "result.json"), "utf8");
       if (win) win.webContents.executeJavaScript(`onPlayed(${JSON.stringify(r)})`).catch(() => {});
     } catch { /* closed before anything played */ }
+    try {
+      const o = fs.readFileSync(path.join(dir, "open.json"), "utf8"); // the copy button asked for the series page
+      if (win) win.webContents.executeJavaScript(`onOpenSeries(${JSON.stringify(o)})`).catch(() => {});
+    } catch { /* no request */ }
     fs.rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }, () => {});
     if (err && win) dialog.showErrorBox("הנגן שלי", "חלון הניגון לא נפתח. ייתכן שהאנטי-וירוס חסם אותו. נסה להתקין מחדש.");
     if (win && !p.replaced) win.focus();

@@ -214,6 +214,11 @@ public class MainActivity extends Activity {
             PlayerActivity.result = null;
             web.evaluateJavascript("window.onPlayed&&onPlayed(" + JSONObject.quote(result) + ")", null);
         }
+        String series = PlayerActivity.seriesToOpen;
+        if (series != null) {
+            PlayerActivity.seriesToOpen = null;
+            web.evaluateJavascript("window.onOpenSeries&&onOpenSeries(" + JSONObject.quote(series) + ")", null);
+        }
     }
 
     @Override

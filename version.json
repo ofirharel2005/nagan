@@ -1,21 +1,21 @@
 {
- "version": 128,
- "notes": "טלוויזיה: בשדה כתיבה המקלדת לא נפתחת כשעוברים עליו עם החצים, רק כשלוחצים אישור",
+ "version": 129,
+ "notes": "הנגן: הכפתור של ההעתקה למטה פותח את דף הסדרה עם הפרקים הבאים (בטלוויזיה, בטלפון ובמחשב)",
  "android": {
   "code": {
-   "file": "r/128/index.html",
-   "sha256": "5d950fd62415135527d1e6658c9e4846cf7392c28654f0c5092e4cc4af54c149"
+   "file": "r/129/index.html",
+   "sha256": "d5d59dd25a0d97b39aa2d1baf140d8dcf2edf45388318c55614f1818a195a6d7"
   },
   "app": {
-   "version": 18,
-   "file": "r/125/HanaganSheli.apk",
-   "sha256": "527f40afea4c893103bc2c32ba65f7851f599a52a4ad2697c620c27e2acd0c3c"
+   "version": 19,
+   "file": "r/129/HanaganSheli.apk",
+   "sha256": "17dd57fb655a860efde9eb14798a147c74623e23aac69efb2ff9a754ffbf833c"
   }
  },
  "windows": {
   "code": {
-   "file": "r/128/pc.json",
-   "sha256": "b69b8f02801120e79016bcd53f1ce3c2900302d4e0e86074450a36a925137194"
+   "file": "r/129/pc.json",
+   "sha256": "f2451d12f5ac36c65bc8f4c5e116c5e1e89b3fc667ec20da0479c9e06fc8ea11"
   }
  }
 }
