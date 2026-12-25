@@ -1,10 +1,10 @@
 {
- "version": 127,
- "notes": "סנכרון: כשהחיבור נתקע הוא מתחבר שוב לבד כל דקה, בכל המכשירים",
+ "version": 128,
+ "notes": "טלוויזיה: בשדה כתיבה המקלדת לא נפתחת כשעוברים עליו עם החצים, רק כשלוחצים אישור",
  "android": {
   "code": {
-   "file": "r/127/index.html",
-   "sha256": "7fa6f92c5b653f53311669cfc860d8d76e9da154e3f5c59c196d9397ef24ef4c"
+   "file": "r/128/index.html",
+   "sha256": "5d950fd62415135527d1e6658c9e4846cf7392c28654f0c5092e4cc4af54c149"
   },
   "app": {
    "version": 18,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/127/pc.json",
-   "sha256": "55adaf843a0d81c38675ce9409f5df32306262fa41dadff9de2e0bcbfdca4052"
+   "file": "r/128/pc.json",
+   "sha256": "b69b8f02801120e79016bcd53f1ce3c2900302d4e0e86074450a36a925137194"
   }
  }
 }
