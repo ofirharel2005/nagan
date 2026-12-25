@@ -1,10 +1,10 @@
 {
- "version": 157,
- "notes": "מסך הבית: פוסטרים גבוהים מהספק, כמו בלשוניות סרטים וסדרות; שם הסדרה והדירוג מופיעים בהמשך צפייה",
+ "version": 158,
+ "notes": "כותר שהתמונה שלו חסרה או שבורה אצל הספק מקבל תמונה אחרת של אותו כותר מהספק",
  "android": {
   "code": {
-   "file": "r/157/index.html",
-   "sha256": "399fc2e4807b80df77d92096faeea591f17d941e1bc45efb588d9c92502deebd"
+   "file": "r/158/index.html",
+   "sha256": "c75bbfc9e213a809f522638ea5d274cea25bd9013726a36da4ef0c73c7365b3e"
   },
   "app": {
    "version": 36,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/157/pc.json",
-   "sha256": "1ac2a22be02d9bdc38f6750d2c6dd50b735adabb6cb2766d997ca880117e90f4"
+   "file": "r/158/pc.json",
+   "sha256": "9f4e3354f9ef638de864092a47b61123503cbabc06375d3ea0e832a2d4c78656"
   }
  }
 }
