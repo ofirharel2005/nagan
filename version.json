@@ -1,21 +1,21 @@
 {
- "version": 116,
- "notes": "נגן בכל המכשירים: מראה חדש של הנגן לפי מסך הטלוויזיה, כתוביות יותר גדולות במחשב",
+ "version": 117,
+ "notes": "נגן בטלוויזיה: כפתורים עם טבעת זהב כשהשלט עליהם, הסדר מימין לשמאל מתוקן",
  "android": {
   "code": {
-   "file": "r/116/index.html",
-   "sha256": "b42adb8b654e3feae35dea6abeb5f29d310b8a020397face52cc55cdee63f8d2"
+   "file": "r/117/index.html",
+   "sha256": "30c184e223a7726c44f781a439442662782928ddc455f36ddb37b5a202c4c087"
   },
   "app": {
-   "version": 10,
-   "file": "r/116/HanaganSheli.apk",
-   "sha256": "bb2b993d9b1dc4e73f89e961929b361b322df548fd8418c44a84d6a6f0846059"
+   "version": 11,
+   "file": "r/117/HanaganSheli.apk",
+   "sha256": "1ef84086e43e64cd36716f4afbfdd4b37278a14b804288c663952472209971cc"
   }
  },
  "windows": {
   "code": {
-   "file": "r/116/pc.json",
-   "sha256": "ec728cc1bd345d7312b444a3349d1faab3218dadadebf07aef70004f5f06b748"
+   "file": "r/117/pc.json",
+   "sha256": "4572f782816138ce9cc79276721eac52e8643164bd89396058a63b059cbfbd93"
   }
  }
 }
