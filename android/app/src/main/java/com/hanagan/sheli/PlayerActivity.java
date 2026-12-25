@@ -377,7 +377,7 @@ public class PlayerActivity extends Activity {
         if ((k == KeyEvent.KEYCODE_DPAD_LEFT || k == KeyEvent.KEYCODE_DPAD_RIGHT) && !live && !failedNow
                 && !view.isControllerFullyVisible()) {
             view.showController();
-            View bar = view.findViewById(R.id.exo_progress);
+            View bar = view.findViewById(androidx.media3.ui.R.id.exo_progress);
             if (bar != null) {
                 bar.requestFocus();
                 bar.dispatchKeyEvent(e);

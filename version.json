@@ -1,21 +1,21 @@
 {
- "version": 122,
- "notes": "נגן בטלוויזיה: חזור מוריד את הכפתורים ונשאר בפרק או בסרט, ורק כשאין כפתורים על המסך הוא יוצא",
+ "version": 123,
+ "notes": "נגן בטלוויזיה: לחיצה על ימין או שמאל בלי כפתורים על המסך מציגה את שורת ההתקדמות ומזיזה את הפרק",
  "android": {
   "code": {
-   "file": "r/122/index.html",
-   "sha256": "36ec5e38d4608dc960ff30346f7120ce43b7f75415e8d4134f8b824eb47d725f"
+   "file": "r/123/index.html",
+   "sha256": "de3ddb2bed1515fa5d3660aa6af2b1b40e7f36961ac13f94a6815d42787f2659"
   },
   "app": {
-   "version": 16,
-   "file": "r/122/HanaganSheli.apk",
-   "sha256": "68095660353d0a1b6843a1fd860c22fc084a54b4d9416ee1ff5af7873241c9d4"
+   "version": 17,
+   "file": "r/123/HanaganSheli.apk",
+   "sha256": "dcfb7b66840644866f52ae4c8f25f7940f54c701659ec287da9b3dcf7a9ed5c6"
   }
  },
  "windows": {
   "code": {
-   "file": "r/122/pc.json",
-   "sha256": "c957df73af8c9234cbcc09c99a11fdb5014e8b6047ca0867ed64fcca0ad58eb8"
+   "file": "r/123/pc.json",
+   "sha256": "a25031801807bede3c9b6ae57440a8fed2f740ee58d82503f0ddaf71c047930f"
   }
  }
 }
