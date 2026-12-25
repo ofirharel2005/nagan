@@ -1,10 +1,10 @@
 {
- "version": 155,
- "notes": "מסך הבית: התמונות של הספק (Xtream), ו-TMDB רק כשאין תמונה מהספק",
+ "version": 156,
+ "notes": "מסך הבית: רק התמונות של הספק (Xtream), בלי TMDB",
  "android": {
   "code": {
-   "file": "r/155/index.html",
-   "sha256": "f0e7d0cf01c5519747bfa4934bed0b7c454cc5f5cef9ac3cea910b0e59bd033b"
+   "file": "r/156/index.html",
+   "sha256": "dc5a6750a876ebc2bcb9bd76368dc45dd1a732fb7c682c411bc58eee956cb97e"
   },
   "app": {
    "version": 36,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/155/pc.json",
-   "sha256": "98db978d0dd0c1b0076919f6980342db9d08d1690a9e4e6640d469ac9f1bd5a6"
+   "file": "r/156/pc.json",
+   "sha256": "fa486626cefb3e336670ab34618dbe48a0f1efcfae520648e10847927978d5d3"
   }
  }
 }
