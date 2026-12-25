@@ -1,21 +1,21 @@
 {
- "version": 130,
- "notes": "טלפון: המשך צפייה מוצג אחד מעל השני, ברוחב המסך, בלי גלילה לצד",
+ "version": 131,
+ "notes": "הנגן: שורת הכפתורים נשארת על המסך עד שלוחצים חזור (לא יורדת לבד)",
  "android": {
   "code": {
-   "file": "r/130/index.html",
-   "sha256": "f8ccf4b3efb7d94e8bf46cf1a4640d025825f413d78a75a524e5ada64487f99c"
+   "file": "r/131/index.html",
+   "sha256": "cbbe76facfbfef50ae317c331ff2dba23aaa7515553cc744d04f34a44aec3061"
   },
   "app": {
-   "version": 19,
-   "file": "r/129/HanaganSheli.apk",
-   "sha256": "17dd57fb655a860efde9eb14798a147c74623e23aac69efb2ff9a754ffbf833c"
+   "version": 20,
+   "file": "r/131/HanaganSheli.apk",
+   "sha256": "0326874153adfb241ec3736a6c15706c49809721799b5ec55e2d13489e78617f"
   }
  },
  "windows": {
   "code": {
-   "file": "r/130/pc.json",
-   "sha256": "0b4e8cf1c7d854d0af636fca2b64fcf1add0b4c7b336f37cb7e42f9c66f309ed"
+   "file": "r/131/pc.json",
+   "sha256": "ca1728ee6ef704147fe4168995ed5a37c346b40ce738772b2d069b43efe396ee"
   }
  }
 }

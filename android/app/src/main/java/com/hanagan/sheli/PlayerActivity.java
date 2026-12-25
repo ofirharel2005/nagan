@@ -138,8 +138,8 @@ public class PlayerActivity extends Activity {
         findViewById(R.id.custom_compress).setOnClickListener(v -> finish());
         view.setShowRewindButton(!live);
         view.setShowFastForwardButton(!live);
-        /* how long the controls stay on screen: set by the page, so it changes with an update of the page */
-        if (hideMs > 0) view.setControllerShowTimeoutMs(hideMs);
+        /* the controls stay on screen until Back takes them away (they do not go by themselves) */
+        view.setControllerShowTimeoutMs(0);
         hideBars();
     }
 
