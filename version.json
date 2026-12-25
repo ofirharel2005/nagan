@@ -1,10 +1,10 @@
 {
- "version": 186,
- "notes": "ליד כל קטגוריה מופיע רק המספר",
+ "version": 187,
+ "notes": "חיפוש במסך הבית נשמר כשחוזרים אחורה מדף של סדרה או סרט",
  "android": {
   "code": {
-   "file": "r/186/index.html",
-   "sha256": "68a9f1dd569d91897b4f605b325eb5724ec31187751b527a8fef87054148fcc6"
+   "file": "r/187/index.html",
+   "sha256": "fd752d9f9a17922620dcc79ec286de1982dafc86f7e26129603c3d2313e0246d"
   },
   "app": {
    "version": 37,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/186/pc.json",
-   "sha256": "a29c529bade678cc9d1f4009cb5c4d72eb66a945b4db7f8f41e4728a691a8ea6"
+   "file": "r/187/pc.json",
+   "sha256": "6541e66a690bd817f4eca1741f82a002a903aa6df8696a873410103c7ea28101"
   }
  }
 }
