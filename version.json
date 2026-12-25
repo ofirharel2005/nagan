@@ -1,10 +1,10 @@
 {
- "version": 158,
- "notes": "כותר שהתמונה שלו חסרה או שבורה אצל הספק מקבל תמונה אחרת של אותו כותר מהספק",
+ "version": 159,
+ "notes": "דירוג IMDb בזהב למעלה על כל תמונה של סרט וסדרה; הפוסטרים בשורה מיושרים",
  "android": {
   "code": {
-   "file": "r/158/index.html",
-   "sha256": "c75bbfc9e213a809f522638ea5d274cea25bd9013726a36da4ef0c73c7365b3e"
+   "file": "r/159/index.html",
+   "sha256": "8327c9166868208d18705271ddbcc80d410dd16d29a95e2e7e721fb6c7cec28a"
   },
   "app": {
    "version": 36,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/158/pc.json",
-   "sha256": "9f4e3354f9ef638de864092a47b61123503cbabc06375d3ea0e832a2d4c78656"
+   "file": "r/159/pc.json",
+   "sha256": "e0e59003679ce806f53c44f45ff97b4bd61283a4957602a8e711c717aea9ccd6"
   }
  }
 }
