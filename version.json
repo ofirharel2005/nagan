@@ -1,10 +1,10 @@
 {
- "version": 159,
- "notes": "דירוג IMDb בזהב למעלה על כל תמונה של סרט וסדרה; הפוסטרים בשורה מיושרים",
+ "version": 160,
+ "notes": "אפשר להוסיף בהגדרות מפתח OMDb לדירוגי IMDb",
  "android": {
   "code": {
-   "file": "r/159/index.html",
-   "sha256": "8327c9166868208d18705271ddbcc80d410dd16d29a95e2e7e721fb6c7cec28a"
+   "file": "r/160/index.html",
+   "sha256": "ef6759cbe8af9ebb388b12ede282710b84fb61f5f03088be986893265b44610f"
   },
   "app": {
    "version": 36,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/159/pc.json",
-   "sha256": "e0e59003679ce806f53c44f45ff97b4bd61283a4957602a8e711c717aea9ccd6"
+   "file": "r/160/pc.json",
+   "sha256": "35dc29fc66ebb5b29ab89dfae76b3a17a78b62ca0b6852805bc1e94ed5c9753f"
   }
  }
 }
