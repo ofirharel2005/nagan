@@ -1,10 +1,10 @@
 {
- "version": 154,
- "notes": "חיפוש: הכיתוב בתיבה 'חפש סרט, סדרה או ערוץ'",
+ "version": 155,
+ "notes": "מסך הבית: התמונות של הספק (Xtream), ו-TMDB רק כשאין תמונה מהספק",
  "android": {
   "code": {
-   "file": "r/154/index.html",
-   "sha256": "412775e9b2776cd034c6efedae9d3adf62d05b08ded92cb71613a1cde85e2b93"
+   "file": "r/155/index.html",
+   "sha256": "f0e7d0cf01c5519747bfa4934bed0b7c454cc5f5cef9ac3cea910b0e59bd033b"
   },
   "app": {
    "version": 36,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/154/pc.json",
-   "sha256": "f0274adb1367679904171758dd8d643998a1bbbbd58b59f1bb710188d4f25649"
+   "file": "r/155/pc.json",
+   "sha256": "98db978d0dd0c1b0076919f6980342db9d08d1690a9e4e6640d469ac9f1bd5a6"
   }
  }
 }
