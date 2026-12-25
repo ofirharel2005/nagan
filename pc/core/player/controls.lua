@@ -10,6 +10,7 @@ local SWEEP_STEP = 5    -- a picture every 5 seconds is made in the background, 
 
 local overlay = mp.create_osd_overlay("ass-events")
 local visible, shownAt, lastMouse = false, 0, nil
+local menuOpen = false -- the list of subtitles and audio tracks is open
 local boxes = {}        -- clickable places from the last drawing
 local pictures = {}     -- second -> raw picture data, or "loading"
 local pictureCount = 0
@@ -229,8 +230,51 @@ local function draw()
     boxes[#boxes + 1] = { x1 = rx - s - s * 0.3, y1 = row - s * 0.3, x2 = rx + s * 0.3, y2 = row + s * 1.3, action = function() mp.commandv("cycle", "fullscreen") end }
     out[#out + 1] = drawing(icon("full", rx - s, row, s), "FFFFFF", "00")
     rx = rx - s - math.floor(s * 1.6)
-    out[#out + 1] = text("CC", rx, row + math.floor(s / 2), math.floor(H * 0.032), 6)
-    boxes[#boxes + 1] = { x1 = rx - s * 0.4, y1 = row - s * 0.3, x2 = rx + s * 0.9, y2 = row + s * 1.3, action = function() mp.commandv("cycle", "sub-visibility") end }
+    out[#out + 1] = text("שפות", rx, row + math.floor(s / 2), math.floor(H * 0.032), 5)
+    boxes[#boxes + 1] = { x1 = rx - s * 0.9, y1 = row - s * 0.3, x2 = rx + s * 0.9, y2 = row + s * 1.3, action = function() menuOpen = not menuOpen; draw() end }
+
+    -- the subtitle and audio tracks of the film, in a list above the buttons
+    if menuOpen then
+        local tracks = mp.get_property_native("track-list") or {}
+        local subs, auds = {}, {}
+        for _, t in ipairs(tracks) do
+            if t.type == "sub" then subs[#subs + 1] = t elseif t.type == "audio" then auds[#auds + 1] = t end
+        end
+        local function label(t, fallback)
+            local parts = {}
+            if t.title and t.title ~= "" then parts[#parts + 1] = t.title end
+            if t.lang and t.lang ~= "" then parts[#parts + 1] = t.lang end
+            if #parts == 0 then parts[1] = fallback .. " " .. tostring(t.id) end
+            return table.concat(parts, " - ")
+        end
+        local anySub = false
+        for _, t in ipairs(subs) do if t.selected then anySub = true end end
+        local lines = { { text = "כתוביות", header = true } }
+        lines[#lines + 1] = { text = "כבוי", on = not anySub, action = function() mp.set_property("sid", "no") end }
+        for _, t in ipairs(subs) do
+            local id = t.id
+            lines[#lines + 1] = { text = label(t, "כתובית"), on = t.selected, action = function() mp.set_property("sid", id) end }
+        end
+        lines[#lines + 1] = { text = "שמע (דיבוב)", header = true }
+        for _, t in ipairs(auds) do
+            local id = t.id
+            lines[#lines + 1] = { text = label(t, "שמע"), on = t.selected, action = function() mp.set_property("aid", id) end }
+        end
+        local lh = math.floor(H * 0.04)
+        local pw = math.floor(H * 0.5)
+        local px1, px2 = x2 - pw, x2
+        local ptop = row - lh * #lines - math.floor(H * 0.03)
+        out[#out + 1] = drawing(rect(px1, ptop, pw, row - ptop - math.floor(H * 0.01)), "000000", "30")
+        for i, ln in ipairs(lines) do
+            local y = ptop + lh * (i - 0.5)
+            local str = (ln.on and "• " or "") .. ln.text
+            out[#out + 1] = text(str, math.floor((px1 + px2) / 2), math.floor(y), math.floor(H * 0.03), 5)
+            if ln.action then
+                local act = ln.action
+                boxes[#boxes + 1] = { x1 = px1, y1 = ptop + lh * (i - 1), x2 = px2, y2 = ptop + lh * i, action = function() act(); menuOpen = false; draw() end }
+            end
+        end
+    end
 
     -- title at the top, centred
     local title = mp.get_property("media-title") or ""
@@ -258,7 +302,7 @@ end
 local function tick()
     pump()
     local paused = mp.get_property_bool("pause")
-    if visible and not paused and now() - shownAt > HIDE_AFTER then hide(); return end
+    if visible and not paused and not menuOpen and now() - shownAt > HIDE_AFTER then hide(); return end
     if visible then draw() end
 end
 mp.add_periodic_timer(0.2, tick)
@@ -289,6 +333,7 @@ mp.add_forced_key_binding("MBTN_LEFT", "hanagan-click", function()
             return
         end
     end
+    if menuOpen then menuOpen = false; draw() end
 end)
 
 mp.register_script_message("hanagan-show", show)

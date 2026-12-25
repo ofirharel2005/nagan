@@ -1,10 +1,10 @@
 {
- "version": 109,
- "notes": "נגן במחשב: בלי תמונות בפס, רק הזמן מתחת לעכבר",
+ "version": 110,
+ "notes": "נגן במחשב: כפתור שפות לבחירת כתוביות ושמע (דיבוב)",
  "android": {
   "code": {
-   "file": "r/109/index.html",
-   "sha256": "c068c87a85327f51f45c35955062f23c9a345d3566992e7d582013bb2af4ef53"
+   "file": "r/110/index.html",
+   "sha256": "cd75c205137a0b9836006df9022f656397ab370fbc742eb07ea8790170df3194"
   },
   "app": {
    "version": 8,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/109/pc.json",
-   "sha256": "15d4983c4466d0752b49d47fb2887b525e14442fd86c95858fc2496affab4f14"
+   "file": "r/110/pc.json",
+   "sha256": "ab82004641bb5895fafc4180a9ca12aa80920a6926b39619fc878121e2d56fd0"
   }
  }
 }
