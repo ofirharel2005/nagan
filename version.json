@@ -1,10 +1,10 @@
 {
- "version": 156,
- "notes": "מסך הבית: רק התמונות של הספק (Xtream), בלי TMDB",
+ "version": 157,
+ "notes": "מסך הבית: פוסטרים גבוהים מהספק, כמו בלשוניות סרטים וסדרות; שם הסדרה והדירוג מופיעים בהמשך צפייה",
  "android": {
   "code": {
-   "file": "r/156/index.html",
-   "sha256": "dc5a6750a876ebc2bcb9bd76368dc45dd1a732fb7c682c411bc58eee956cb97e"
+   "file": "r/157/index.html",
+   "sha256": "399fc2e4807b80df77d92096faeea591f17d941e1bc45efb588d9c92502deebd"
   },
   "app": {
    "version": 36,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/156/pc.json",
-   "sha256": "fa486626cefb3e336670ab34618dbe48a0f1efcfae520648e10847927978d5d3"
+   "file": "r/157/pc.json",
+   "sha256": "1ac2a22be02d9bdc38f6750d2c6dd50b735adabb6cb2766d997ca880117e90f4"
   }
  }
 }
