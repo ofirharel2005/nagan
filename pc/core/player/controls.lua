@@ -273,13 +273,11 @@ local function draw()
         local maxRows = math.floor(H * 0.5 / rowH)            -- never more than about half the screen high
         local px1, px2 = x2 - pw, x2
         local shown = lines
-        if #lines > maxRows then
-            local body = maxRows - 2
-            if menuScroll > #lines - body then menuScroll = #lines - body end
+        if #lines > maxRows then                             -- a window of the list, moved with the mouse wheel
+            if menuScroll > #lines - maxRows then menuScroll = #lines - maxRows end
             if menuScroll < 0 then menuScroll = 0 end
-            shown = { { text = "▲", arrow = true, action = function() menuScroll = menuScroll - 3 end } }
-            for i = menuScroll + 1, menuScroll + body do shown[#shown + 1] = lines[i] end
-            shown[#shown + 1] = { text = "▼", arrow = true, action = function() menuScroll = menuScroll + 3 end }
+            shown = {}
+            for i = menuScroll + 1, menuScroll + maxRows do shown[#shown + 1] = lines[i] end
         end
         local contentH = rowH * #shown + pad * 2
         local pbot = row - math.floor(H * 0.02)
@@ -288,11 +286,7 @@ local function draw()
         for i, ln in ipairs(shown) do
             local y0 = ptop + pad + rowH * (i - 1)
             local yc = math.floor(y0 + rowH / 2)
-            if ln.arrow then
-                out[#out + 1] = colored(ln.text, math.floor((px1 + px2) / 2), yc, fs, 5, "FFFFFF")
-                local act = ln.action
-                boxes[#boxes + 1] = { x1 = px1, y1 = y0, x2 = px2, y2 = y0 + rowH, action = function() act(); draw() end }
-            elseif ln.header then
+            if ln.header then
                 out[#out + 1] = colored(ln.text, px2 - pad, yc, math.floor(fs * 0.9), 6, GOLD)
                 out[#out + 1] = drawing(rect(px1 + pad, y0 + rowH - 2, pw - pad * 2, 1), GOLD, "80")
             else
@@ -365,6 +359,14 @@ mp.add_forced_key_binding("MBTN_LEFT", "hanagan-click", function()
         end
     end
     if menuOpen then menuOpen = false; draw() end
+end)
+
+-- the mouse wheel scrolls the open list of tracks; otherwise it changes the volume as before
+mp.add_forced_key_binding("WHEEL_UP", "hanagan-wheel-up", function()
+    if menuOpen then menuScroll = menuScroll - 1; draw() else mp.command("add volume 5") end
+end)
+mp.add_forced_key_binding("WHEEL_DOWN", "hanagan-wheel-down", function()
+    if menuOpen then menuScroll = menuScroll + 1; draw() else mp.command("add volume -5") end
 end)
 
 mp.register_script_message("hanagan-show", show)
