@@ -1,10 +1,10 @@
 {
- "version": 171,
- "notes": "סנכרון עם הרבה פחות בקשות ל-GitHub, כדי שמכשירים לא יפסיקו להסתנכרן",
+ "version": 172,
+ "notes": "סנכרון: כשגיטהאב מגביל, האפליקציה ממתינה יותר זמן וכותבת עד מתי; המפתח מוסתר",
  "android": {
   "code": {
-   "file": "r/171/index.html",
-   "sha256": "430b51c4821c244d32552504fc6c76fde183da3ceb552f3c0a1209e9b4ca4d04"
+   "file": "r/172/index.html",
+   "sha256": "9b3b0cb5078c244b8b4dc35a3d0a91b5d40c785fe91123e2d80613745eb8c5d3"
   },
   "app": {
    "version": 37,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/171/pc.json",
-   "sha256": "81e0e0b7dd41dddf03bdd66d8355e9eb4161c0dbc6ffc4e39e33067b7ec54a93"
+   "file": "r/172/pc.json",
+   "sha256": "20893b034e1d54e64808142647b4c95e60fef2565a953150db0362a6a6e93922"
   }
  }
 }
