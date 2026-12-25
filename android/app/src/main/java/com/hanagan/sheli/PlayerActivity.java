@@ -8,6 +8,12 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.app.AlertDialog;
+import android.graphics.Bitmap;
+import android.media.MediaMetadataRetriever;
+import android.widget.ImageView;
+import androidx.media3.ui.DefaultTimeBar;
+import androidx.media3.ui.TimeBar;
+import java.util.HashMap;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -58,6 +64,17 @@ public class PlayerActivity extends Activity {
     private int index, source, failures;
     private boolean live;
     private long start;
+    // the picture above the seek bar while the remote moves along it
+    private View previewBox;
+    private ImageView previewImg;
+    private TextView previewTime;
+    private volatile String currentUrl = "";
+    private Thread previewThread;
+    private final Object previewLock = new Object();
+    private long previewWanted = -1;
+    private volatile boolean previewAlive = true;
+    private MediaMetadataRetriever retriever;
+    private String retrieverUrl = "";
 
     @Override
     protected void onCreate(Bundle state) {
@@ -87,6 +104,19 @@ public class PlayerActivity extends Activity {
             failures = 0;
             source = 0;
             load();
+        });
+        // the seek bar and the fast forward / rewind move 10 seconds at a time, with a picture of the place on the bar
+        previewBox = view.findViewById(R.id.preview);
+        previewImg = view.findViewById(R.id.preview_img);
+        previewTime = view.findViewById(R.id.preview_time);
+        TimeBar bar = view.findViewById(androidx.media3.ui.R.id.exo_progress);
+        if (bar instanceof DefaultTimeBar) ((DefaultTimeBar) bar).setKeyTimeIncrement(10_000);
+        if (bar != null) bar.addListener(new TimeBar.OnScrubListener() {
+            @Override public void onScrubStart(TimeBar b, long position) { showPreview(b, position); }
+            @Override public void onScrubMove(TimeBar b, long position) { showPreview(b, position); }
+            @Override public void onScrubStop(TimeBar b, long position, boolean canceled) {
+                if (previewBox != null) previewBox.setVisibility(View.GONE);
+            }
         });
         // the subtitles: white, with a black edge, as on the TV player
         view.getSubtitleView().setStyle(new CaptionStyleCompat(0xFFFFFFFF, 0x00000000, 0x00000000, CaptionStyleCompat.EDGE_TYPE_OUTLINE, 0xFF000000, null));
@@ -185,6 +215,68 @@ public class PlayerActivity extends Activity {
                 .show();
     }
 
+    /** The picture of the place the remote is on, above the seek bar. */
+    private void showPreview(TimeBar bar, long position) {
+        if (previewBox == null || previewImg == null || player == null) return;
+        previewBox.setVisibility(View.VISIBLE);
+        long s = position / 1000;
+        previewTime.setText(String.format("%d:%02d", s / 60, s % 60));
+        View parent = (View) previewBox.getParent();
+        int[] barAt = new int[2], rootAt = new int[2];
+        ((View) bar).getLocationOnScreen(barAt);
+        parent.getLocationOnScreen(rootAt);
+        long duration = player.getDuration();
+        float frac = duration > 0 ? Math.min(1f, Math.max(0f, (float) position / duration)) : 0f;
+        float x = (barAt[0] - rootAt[0]) + frac * ((View) bar).getWidth();
+        float left = Math.max(0, Math.min(parent.getWidth() - previewBox.getWidth(), x - previewBox.getWidth() / 2f));
+        previewBox.setTranslationX(left);
+        synchronized (previewLock) {
+            previewWanted = position;
+            previewLock.notifyAll();
+        }
+        if (previewThread == null) {
+            previewThread = new Thread(this::frameLoop);
+            previewThread.setDaemon(true);
+            previewThread.start();
+        }
+    }
+
+    /** One picture at a time, from the stream itself; the newest place wins. */
+    private void frameLoop() {
+        while (previewAlive) {
+            long position;
+            synchronized (previewLock) {
+                while (previewAlive && previewWanted < 0) {
+                    try { previewLock.wait(); } catch (InterruptedException e) { return; }
+                }
+                if (!previewAlive) break;
+                position = previewWanted;
+                previewWanted = -1;
+            }
+            Bitmap picture = null;
+            try {
+                if (retriever == null || !retrieverUrl.equals(currentUrl)) {
+                    if (retriever != null) retriever.release();
+                    retriever = new MediaMetadataRetriever();
+                    retriever.setDataSource(currentUrl, new HashMap<>());
+                    retrieverUrl = currentUrl;
+                }
+                picture = retriever.getFrameAtTime(position * 1000, MediaMetadataRetriever.OPTION_CLOSEST_SYNC);
+            } catch (Exception e) {
+                picture = null;
+            }
+            final Bitmap shown = picture;
+            runOnUiThread(() -> {
+                if (previewImg != null && shown != null) previewImg.setImageBitmap(shown);
+            });
+            try { Thread.sleep(300); } catch (InterruptedException e) { break; }
+        }
+        if (retriever != null) {
+            try { retriever.release(); } catch (Exception ignored) { }
+            retriever = null;
+        }
+    }
+
     private void note(String text) {
         Toast.makeText(this, text, Toast.LENGTH_SHORT).show();
     }
@@ -197,7 +289,8 @@ public class PlayerActivity extends Activity {
             title.setText(item.optString("show", item.optString("title")));
             subline.setText(item.optString("line2"));
             error.setVisibility(View.GONE);
-            MediaItem media = MediaItem.fromUri(urls.getString(source % urls.length()));
+            currentUrl = urls.getString(source % urls.length());
+            MediaItem media = MediaItem.fromUri(currentUrl);
             if (live) player.setMediaItem(media);
             else player.setMediaItem(media, Math.max(0, start));
             player.prepare();
@@ -327,6 +420,8 @@ public class PlayerActivity extends Activity {
     @Override
     protected void onStop() {
         super.onStop();
+        previewAlive = false;
+        synchronized (previewLock) { previewLock.notifyAll(); }
         if (player == null) return;
         handler.removeCallbacksAndMessages(null);
         view.setPlayer(null);
@@ -410,6 +505,16 @@ public class PlayerActivity extends Activity {
     private class Controls extends ForwardingPlayer {
         Controls(Player p) {
             super(p);
+        }
+
+        @Override
+        public void seekBack() {
+            seekTo(Math.max(0, getCurrentPosition() - 10_000));
+        }
+
+        @Override
+        public void seekForward() {
+            seekTo(getCurrentPosition() + 10_000);
         }
 
         @Override

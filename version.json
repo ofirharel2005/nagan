@@ -1,21 +1,21 @@
 {
- "version": 124,
- "notes": "הלוגו של האפליקציה נמצא בקצה השמאלי של הסרגל",
+ "version": 125,
+ "notes": "נגן בטלוויזיה: קפיצה של 10 שניות, ותמונה של המקום בקו בזמן שמזיזים",
  "android": {
   "code": {
-   "file": "r/124/index.html",
-   "sha256": "f3d7a58d215b2494fc83099c4b73c46d70b4c46494077e9ee1153680106a8053"
+   "file": "r/125/index.html",
+   "sha256": "d255a9597a035c0cfac19c4faff013319febf19f0e23d1f75b992d460e9fa9e7"
   },
   "app": {
-   "version": 17,
-   "file": "r/123/HanaganSheli.apk",
-   "sha256": "dcfb7b66840644866f52ae4c8f25f7940f54c701659ec287da9b3dcf7a9ed5c6"
+   "version": 18,
+   "file": "r/125/HanaganSheli.apk",
+   "sha256": "527f40afea4c893103bc2c32ba65f7851f599a52a4ad2697c620c27e2acd0c3c"
   }
  },
  "windows": {
   "code": {
-   "file": "r/124/pc.json",
-   "sha256": "ab64b3d337664294031e823f60280ca7f2f7cf98ea780570eb774fe076cb58df"
+   "file": "r/125/pc.json",
+   "sha256": "1d08423ca1f6e333d95082e85b007efa10692d9e14e6366ff9b2e771c1e1073f"
   }
  }
 }
