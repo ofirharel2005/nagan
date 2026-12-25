@@ -1,10 +1,10 @@
 {
- "version": 179,
- "notes": "מה ששמרת ב'אראה' מופיע רק בספרייה, ולא במסך הבית",
+ "version": 180,
+ "notes": "מה שמוסיפים ל'אראה' נוסף גם ל'אראה' ב-Watchlist",
  "android": {
   "code": {
-   "file": "r/179/index.html",
-   "sha256": "5b2627bdf608494efa12b8e9eb022f9fb514b773d6098a243045de1a1240b560"
+   "file": "r/180/index.html",
+   "sha256": "1d989ccb38821a1cf9c61109f068bef17a23a695c62253ea976586e083128451"
   },
   "app": {
    "version": 37,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/179/pc.json",
-   "sha256": "a50b14b250cc7ef22655197975b0abd5a9e7f6f3083018f5e9ab3d1e34023252"
+   "file": "r/180/pc.json",
+   "sha256": "3f655a6bbfa91b6309327a11033fe135876068e8804f397c23ccb7b95bf4269f"
   }
  }
 }
