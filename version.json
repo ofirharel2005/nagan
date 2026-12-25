@@ -1,10 +1,10 @@
 {
- "version": 185,
- "notes": "ליד כל קטגוריה של סרטים וסדרות כתוב כמה יש בה",
+ "version": 186,
+ "notes": "ליד כל קטגוריה מופיע רק המספר",
  "android": {
   "code": {
-   "file": "r/185/index.html",
-   "sha256": "01289c599970c4d683f1ceb64828780bbbae0f79c598292804ecb934e3ef8831"
+   "file": "r/186/index.html",
+   "sha256": "68a9f1dd569d91897b4f605b325eb5724ec31187751b527a8fef87054148fcc6"
   },
   "app": {
    "version": 37,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/185/pc.json",
-   "sha256": "a26c760ccbc9ea032bc419fce7f2d140dc49e936779d952a7b425a57d460ae49"
+   "file": "r/186/pc.json",
+   "sha256": "a29c529bade678cc9d1f4009cb5c4d72eb66a945b4db7f8f41e4728a691a8ea6"
   }
  }
 }
