@@ -1,21 +1,21 @@
 {
- "version": 119,
- "notes": "עדכון האפליקציה: אם חסרה הרשאת התקנה, נפתח המסך לאישורה",
+ "version": 120,
+ "notes": "נגן בטלוויזיה: אפשר לעמוד על שורת ההתקדמות עם השלט, ולעלות ולרדת אליה משני הכפתורים",
  "android": {
   "code": {
-   "file": "r/119/index.html",
-   "sha256": "415a55122b7e77d8a6c0fd3a38fb100cfd391177c1397470b09ffadf861b394c"
+   "file": "r/120/index.html",
+   "sha256": "28418f91125279d402e841bf92315589c440f58273a41eb0cc528b6e55b4551b"
   },
   "app": {
-   "version": 13,
-   "file": "r/119/HanaganSheli.apk",
-   "sha256": "218ecb18003b6e72b97d7ee802957b93c887571c825f5a74c58e0af9749d6843"
+   "version": 14,
+   "file": "r/120/HanaganSheli.apk",
+   "sha256": "6bae7e9f7a0f61500c1bb362d8aef5f27357fbadc9a6e9bbb9e148ef8eda1712"
   }
  },
  "windows": {
   "code": {
-   "file": "r/119/pc.json",
-   "sha256": "c1fafb16aa0aaf530fdf8c6c458a52c388053d506a89894b6e019f0dae0b2fd5"
+   "file": "r/120/pc.json",
+   "sha256": "355b9eec263870ef66edf1a734c6c2b4726f90d8fdf7190348bdca2f0aebb525"
   }
  }
 }

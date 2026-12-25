@@ -18,7 +18,7 @@
         android:orientation="horizontal">
         <ImageButton
             android:id="@+id/custom_group"
-            android:nextFocusDown="@id/exo_play_pause"
+            android:nextFocusDown="@id/exo_progress"
             android:layout_width="46dp"
             android:layout_height="46dp"
             android:background="@drawable/bg_btn_focus"
@@ -29,7 +29,7 @@
             android:tint="#FFFFFFFF" />
         <ImageButton
             android:id="@+id/custom_pip"
-            android:nextFocusDown="@id/exo_play_pause"
+            android:nextFocusDown="@id/exo_progress"
             android:layout_width="46dp"
             android:layout_height="46dp"
             android:background="@drawable/bg_btn_focus"
@@ -40,7 +40,7 @@
             android:tint="#FFFFFFFF" />
         <ImageButton
             android:id="@+id/custom_compress"
-            android:nextFocusDown="@id/exo_play_pause"
+            android:nextFocusDown="@id/exo_progress"
             android:layout_width="46dp"
             android:layout_height="46dp"
             android:background="@drawable/bg_btn_focus"
@@ -51,7 +51,7 @@
             android:tint="#FFFFFFFF" />
         <ImageButton
             android:id="@+id/custom_close"
-            android:nextFocusDown="@id/exo_play_pause"
+            android:nextFocusDown="@id/exo_progress"
             android:layout_width="46dp"
             android:layout_height="46dp"
             android:background="@drawable/bg_btn_focus"
@@ -99,6 +99,10 @@
             android:id="@id/exo_progress"
             android:layout_width="match_parent"
             android:layout_height="22dp"
+            android:background="@drawable/bg_bar_focus"
+            android:focusable="true"
+            android:nextFocusUp="@id/custom_pip"
+            android:nextFocusDown="@id/exo_play_pause"
             app:bar_height="7dp"
             app:buffered_color="#FFB8B9B7"
             app:played_color="#FFF5B301"
@@ -114,7 +118,7 @@
 
             <ImageButton
                 android:id="@id/exo_play_pause"
-                android:nextFocusUp="@id/custom_pip"
+                android:nextFocusUp="@id/exo_progress"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:background="@drawable/bg_play_focus"
@@ -125,7 +129,7 @@
 
         <ImageButton
             android:id="@+id/custom_pip2"
-                android:nextFocusUp="@id/custom_pip"
+                android:nextFocusUp="@id/exo_progress"
             android:layout_width="46dp"
             android:layout_height="46dp"
             android:background="@drawable/bg_btn_focus"
@@ -136,7 +140,7 @@
             android:tint="#FFFFFFFF" />
         <ImageButton
             android:id="@+id/custom_speed"
-                android:nextFocusUp="@id/custom_pip"
+                android:nextFocusUp="@id/exo_progress"
             android:layout_width="46dp"
             android:layout_height="46dp"
             android:background="@drawable/bg_btn_focus"
@@ -147,7 +151,7 @@
             android:tint="#FFFFFFFF" />
         <ImageButton
             android:id="@+id/exo_subtitle"
-                android:nextFocusUp="@id/custom_pip"
+                android:nextFocusUp="@id/exo_progress"
             android:layout_width="46dp"
             android:layout_height="46dp"
             android:background="@drawable/bg_btn_focus"
@@ -158,7 +162,7 @@
             android:tint="#FFFFFFFF" />
         <ImageButton
             android:id="@+id/exo_settings"
-                android:nextFocusUp="@id/custom_pip"
+                android:nextFocusUp="@id/exo_progress"
             android:layout_width="46dp"
             android:layout_height="46dp"
             android:background="@drawable/bg_btn_focus"
@@ -169,7 +173,7 @@
             android:tint="#FFFFFFFF" />
         <ImageButton
             android:id="@+id/custom_cloud"
-                android:nextFocusUp="@id/custom_pip"
+                android:nextFocusUp="@id/exo_progress"
             android:layout_width="46dp"
             android:layout_height="46dp"
             android:background="@drawable/bg_btn_focus"
@@ -180,7 +184,7 @@
             android:tint="#FFFFFFFF" />
         <ImageButton
             android:id="@+id/custom_copy"
-                android:nextFocusUp="@id/custom_pip"
+                android:nextFocusUp="@id/exo_progress"
             android:layout_width="46dp"
             android:layout_height="46dp"
             android:background="@drawable/bg_btn_focus"
@@ -191,7 +195,7 @@
             android:tint="#FFFFFFFF" />
         <ImageButton
             android:id="@+id/custom_info"
-                android:nextFocusUp="@id/custom_pip"
+                android:nextFocusUp="@id/exo_progress"
             android:layout_width="46dp"
             android:layout_height="46dp"
             android:background="@drawable/bg_btn_focus"
