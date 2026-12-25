@@ -30,7 +30,6 @@ mp.add_hook("on_load", 50, function()
     last = current.key
     mp.set_property("file-local-options/force-media-title", current.title)
     mp.set_property("user-data/hanagan/show", current.show or current.title or "")
-    mp.set_property("user-data/hanagan/serie", current.serie and utils.format_json(current.serie) or "")
     mp.set_property("user-data/hanagan/line2", current.line2 or "")
     if broken then mp.set_property("stream-open-filename", ERROR_SCREEN); return end
     -- the saved place counts once; coming back later in the same session continues from the newest one

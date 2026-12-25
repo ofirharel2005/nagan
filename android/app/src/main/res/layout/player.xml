@@ -27,6 +27,41 @@
         android:textColor="#000000"
         android:textSize="17sp"
         android:visibility="gone" />
+    <FrameLayout
+        android:id="@+id/episodes_panel"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="end"
+        android:background="#F2141210"
+        android:clickable="true"
+        android:visibility="gone">
+        <TextView
+            android:id="@+id/episodes_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="22dp"
+            android:layout_marginEnd="24dp"
+            android:text="פרקים"
+            android:textColor="#FFFFFF"
+            android:textSize="24sp" />
+        <Button
+            android:id="@+id/episodes_close"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|start"
+            android:layout_marginTop="14dp"
+            android:layout_marginStart="16dp"
+            android:text="סגור" />
+        <ListView
+            android:id="@+id/episodes_list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginTop="84dp"
+            android:divider="#33FFFFFF"
+            android:dividerHeight="1dp"
+            android:focusable="true" />
+    </FrameLayout>
     <LinearLayout
         android:id="@+id/error"
         android:layout_width="wrap_content"

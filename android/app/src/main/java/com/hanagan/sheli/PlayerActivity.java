@@ -15,6 +15,11 @@ import androidx.media3.ui.DefaultTimeBar;
 import androidx.media3.ui.TimeBar;
 import java.util.HashMap;
 import android.widget.TextView;
+import android.widget.ArrayAdapter;
+import android.widget.ListView;
+import android.view.ViewGroup;
+import java.util.ArrayList;
+import java.util.List;
 import android.widget.Toast;
 
 import java.io.BufferedReader;
@@ -49,8 +54,8 @@ import org.json.JSONObject;
 public class PlayerActivity extends Activity {
     static String request; // set by MainActivity: can be far too long for an Intent
     static String result;  // positions reached, read by MainActivity on return
-    static String seriesToOpen;  // the series page to open when the copy button is pressed, read by MainActivity on return
-    private JSONObject serie;  // the series of the episode now playing (null for films and live channels)
+    private View episodesPanel;  // the list of the episodes on the right, opened by the copy button
+    private ListView episodesList;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final JSONObject positions = new JSONObject();
@@ -128,7 +133,14 @@ public class PlayerActivity extends Activity {
         findViewById(R.id.custom_pip2).setOnClickListener(pip);
         findViewById(R.id.custom_group).setOnClickListener(v -> note("לא זמין במכשיר הזה"));
         findViewById(R.id.custom_cloud).setOnClickListener(v -> note("לא זמין במכשיר הזה"));
-        findViewById(R.id.custom_copy).setOnClickListener(v -> openSeries());
+        findViewById(R.id.custom_copy).setOnClickListener(v -> toggleEpisodes());
+        episodesPanel = findViewById(R.id.episodes_panel);
+        episodesList = findViewById(R.id.episodes_list);
+        ViewGroup.LayoutParams panelSize = episodesPanel.getLayoutParams();
+        panelSize.width = Math.round(getResources().getDisplayMetrics().widthPixels * 0.4f);
+        episodesPanel.setLayoutParams(panelSize);
+        findViewById(R.id.episodes_close).setOnClickListener(v -> hideEpisodes());
+        episodesList.setOnItemClickListener((parent, row, position, id) -> playEpisode(position));
         findViewById(R.id.custom_info).setOnClickListener(v -> note(title.getText().toString()));
         // the subtitles (CC) and the dubbing (the speaker) open their lists, and the speed opens its own list
         findViewById(R.id.exo_subtitle).setOnClickListener(v -> trackList(C.TRACK_TYPE_TEXT, "כתוביות"));
@@ -280,11 +292,45 @@ public class PlayerActivity extends Activity {
         }
     }
 
-    /** Closes the player and opens the series page with its episodes. */
-    private void openSeries() {
-        if (serie == null) { note("לא נמצאה סדרה בניגון הזה"); return; }
-        seriesToOpen = serie.toString();
-        finish();
+    /** The episodes of the list this one came from, on the right: the one that plays is in gold. */
+    private void toggleEpisodes() {
+        if (items == null || items.length() < 2) { note("אין פרקים נוספים בניגון הזה"); return; }
+        if (episodesPanel.getVisibility() == View.VISIBLE) { hideEpisodes(); return; }
+        List<String> labels = new ArrayList<>();
+        for (int i = 0; i < items.length(); i++) {
+            JSONObject it = items.optJSONObject(i);
+            String line = it == null ? "" : it.optString("line2", "");
+            labels.add(line.isEmpty() && it != null ? it.optString("title") : line);
+        }
+        episodesList.setAdapter(new ArrayAdapter<String>(this, android.R.layout.simple_list_item_1, labels) {
+            @Override
+            public View getView(int position, View convertView, ViewGroup parent) {
+                TextView row = (TextView) super.getView(position, convertView, parent);
+                row.setTextColor(position == index ? 0xFFF5B301 : 0xFFFFFFFF);
+                row.setTextSize(18);
+                return row;
+            }
+        });
+        episodesList.setSelection(index);
+        episodesPanel.setVisibility(View.VISIBLE);
+        episodesList.requestFocus();
+    }
+
+    private void hideEpisodes() {
+        episodesPanel.setVisibility(View.GONE);
+    }
+
+    /** Plays the episode picked in the panel, from its start. */
+    private void playEpisode(int to) {
+        hideEpisodes();
+        if (to == index) return;
+        remember();
+        index = to;
+        source = 0;
+        failures = 0;
+        start = 0;
+        load();
+        view.showController();
     }
 
     private void note(String text) {
@@ -298,7 +344,6 @@ public class PlayerActivity extends Activity {
             JSONArray urls = item.getJSONArray("urls");
             title.setText(item.optString("show", item.optString("title")));
             subline.setText(item.optString("line2"));
-            serie = item.optJSONObject("serie");
             error.setVisibility(View.GONE);
             currentUrl = urls.getString(source % urls.length());
             MediaItem media = MediaItem.fromUri(currentUrl);
@@ -469,6 +514,14 @@ public class PlayerActivity extends Activity {
     public boolean dispatchKeyEvent(KeyEvent e) {
         if (items == null) return super.dispatchKeyEvent(e);
         int k = e.getKeyCode();
+        // with the episodes panel open, Back closes it and the other keys move through the list
+        if (episodesPanel.getVisibility() == View.VISIBLE) {
+            if (k == KeyEvent.KEYCODE_BACK) {
+                if (e.getAction() == KeyEvent.ACTION_UP) hideEpisodes();
+                return true;
+            }
+            return super.dispatchKeyEvent(e);
+        }
         // Back first takes the controls off the screen and stays on the film or episode; with nothing on screen it leaves
         if (k == KeyEvent.KEYCODE_BACK) {
             if (view.isControllerFullyVisible()) {

@@ -20,6 +20,8 @@ local pictureCount = 0
 local shownPicture = nil
 local sweepPos = 0
 
+-- the playlist of this player (the episodes of a series), for the episodes panel
+local episodes = {}
 -- the bundled mpv runs for the pictures: its path comes from the player's request file
 local exe = "mpv"
 do
@@ -28,6 +30,7 @@ do
         local req = utils.parse_json(f:read("*a") or "") or {}
         f:close()
         if req.exe then exe = req.exe end
+        episodes = req.items or {}
     end
 end
 
@@ -229,6 +232,44 @@ end
 
 local function alphaOf(opacity) return string.format("%02X", ii(255 * (1 - opacity))) end
 
+-- the episodes of the list being played, in a panel on the right: the one that plays is in gold, and a click on another plays it
+local function episodesPanel(W, H, out)
+    boxes = {}
+    local pw = math.floor(W * 0.36)
+    local px1, px2 = W - pw, W
+    local pad = math.floor(H * 0.03)
+    out[#out + 1] = drawing(rect(px1, 0, pw, H), "141210", "12")
+    local hy = math.floor(H * 0.07)
+    out[#out + 1] = colored("פרקים", px2 - pad, hy, math.floor(H * 0.034), 6, WHITE)
+    -- the close button, on the other side of the title
+    local bw, bh = math.floor(pw * 0.26), math.floor(H * 0.045)
+    local bx, by = px1 + pad, hy - bh / 2
+    out[#out + 1] = drawing(rect(bx, by, bw, bh), "2A2622", "20")
+    out[#out + 1] = colored("סגור", bx + bw / 2, hy, math.floor(H * 0.022), 5, WHITE)
+    boxes[#boxes + 1] = { x1 = bx, y1 = by, x2 = bx + bw, y2 = by + bh, action = function() menuOpen = false; draw() end }
+    -- the episodes, one under the other; a window of them that the mouse wheel moves
+    local rowH = math.floor(H * 0.056)
+    local fs = math.floor(H * 0.026)
+    local top = hy + math.floor(H * 0.05)
+    local maxRows = math.max(1, math.floor((H - top - pad) / rowH))
+    if menuScroll > #episodes - maxRows then menuScroll = #episodes - maxRows end
+    if menuScroll < 0 then menuScroll = 0 end
+    local playing = mp.get_property_number("playlist-pos", 0) or 0
+    for row = 1, maxRows do
+        local idx = menuScroll + row
+        local e = episodes[idx]
+        if not e then break end
+        local y0 = top + rowH * (row - 1)
+        local label = (e.line2 and e.line2 ~= "") and e.line2 or (e.title or "")
+        if idx - 1 == playing then
+            out[#out + 1] = drawing(rect(px1 + math.floor(pad / 2), y0 + math.floor(rowH * 0.1), pw - pad, math.floor(rowH * 0.8)), GOLD, "66")
+        end
+        out[#out + 1] = colored(label, px2 - pad * 2, math.floor(y0 + rowH / 2), fs, 6, WHITE)
+        local target = idx - 1
+        boxes[#boxes + 1] = { x1 = px1, y1 = y0, x2 = px2, y2 = y0 + rowH, action = function() mp.commandv("playlist-play-index", tostring(target)); menuOpen = false; draw() end }
+    end
+end
+
 local function draw()
     local W, H = mp.get_osd_size()
     if not W or W <= 0 or not H or H <= 0 then return end
@@ -299,18 +340,11 @@ local function draw()
         boxes[#boxes + 1] = { x1 = cx - isz * 0.8, y1 = cy - isz * 0.8, x2 = cx + isz * 0.8, y2 = cy + isz * 0.8, action = action }
     end
     local function toast() mp.osd_message("לא זמין במחשב", 2) end
-    -- the copy button closes the player and opens the series page with its episodes (hanagan.lua says which series)
-    local function openSeries()
-        local s = mp.get_property("user-data/hanagan/serie") or ""
-        if s == "" then mp.osd_message("לא נמצאה סדרה בניגון הזה", 2) return end
-        local f = io.open("open.json", "wb")
-        if f then f:write(s); f:close() end
-        mp.command("quit")
-    end
     -- one list at a time: a button opens its list, the same button again closes it
     local function toggleMenu(kind)
         if menuOpen == kind then menuOpen = false else menuOpen = kind end
         menuScroll = 0
+        if menuOpen == "episodes" then menuScroll = math.max(0, (mp.get_property_number("playlist-pos", 0) or 0) - 2) end
         draw()
     end
     button("pip", 105, function() mp.commandv("cycle", "ontop") end)
@@ -318,7 +352,9 @@ local function draw()
     button("cc", 221, function() toggleMenu("subs") end)
     button("audio", 279, function() toggleMenu("audio") end)
     button("cloud", 337, toast)
-    button("copy", 395, openSeries)
+    button("copy", 395, function()
+        if #episodes > 1 then toggleMenu("episodes") else mp.osd_message("אין פרקים נוספים בניגון הזה", 2) end
+    end)
     button("info", 453, function() mp.osd_message(mp.get_property("filename") or "", 3) end)
 
     -- the time, and the volume with its knob, bottom right
@@ -354,7 +390,9 @@ local function draw()
     topButton("close", 1864, function() mp.command("quit") end)
 
     -- the subtitle and audio tracks of the film: a compact panel above the audio button, the chosen track in gold
-    if menuOpen then
+    if menuOpen == "episodes" then
+        episodesPanel(W, H, out)
+    elseif menuOpen then
         local lines = {}
         if menuOpen == "speed" then
             lines[1] = { text = "מהירות ניגון", header = true }

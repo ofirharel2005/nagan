@@ -1,21 +1,21 @@
 {
- "version": 132,
- "notes": "הנגן: בטלוויזיה שורת הכפתורים נשארת עד חזור, בטלפון היא יורדת לבד כמו קודם",
+ "version": 133,
+ "notes": "הנגן: הכפתור למטה פותח רשימת פרקים בצד ימין, כמו בתמונה (בטלוויזיה, בטלפון ובמחשב)",
  "android": {
   "code": {
-   "file": "r/132/index.html",
-   "sha256": "8ff86443730c5193c235002594fbe414b421fcc7f8739d401b4656145da8c67e"
+   "file": "r/133/index.html",
+   "sha256": "f2f1ea94f2e8498631a285a0eb94e7de58c5b37655f1f851ffd3d6565894b417"
   },
   "app": {
-   "version": 21,
-   "file": "r/132/HanaganSheli.apk",
-   "sha256": "190fade31d4a479d5dfd10937cd512e3809e75c30f15832c7187647561531747"
+   "version": 22,
+   "file": "r/133/HanaganSheli.apk",
+   "sha256": "db9127544386ca408358764c2e9f05874ac675b12ba04d227038ba16290d4911"
   }
  },
  "windows": {
   "code": {
-   "file": "r/132/pc.json",
-   "sha256": "066619be600da2ae4afb20a9c01b94a86cf7f898adde3507bd0f911d66415da5"
+   "file": "r/133/pc.json",
+   "sha256": "ef1efe7695bc02e9a1c8f169436a4039b2235f6b2273d99e120f6d72fcbe92d0"
   }
  }
 }
