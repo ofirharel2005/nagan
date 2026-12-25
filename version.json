@@ -1,10 +1,10 @@
 {
- "version": 126,
- "notes": "סנכרון: כש-GitHub מגביל בקשות (403) הסנכרון מחכה לבד ומציג את הסיבה",
+ "version": 127,
+ "notes": "סנכרון: כשהחיבור נתקע הוא מתחבר שוב לבד כל דקה, בכל המכשירים",
  "android": {
   "code": {
-   "file": "r/126/index.html",
-   "sha256": "27c8173816a08d499e693ea4fa95441dda13f6a0c06963b6184391d5c6fd706f"
+   "file": "r/127/index.html",
+   "sha256": "7fa6f92c5b653f53311669cfc860d8d76e9da154e3f5c59c196d9397ef24ef4c"
   },
   "app": {
    "version": 18,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/126/pc.json",
-   "sha256": "4bdf80cf4e659d9d3c9e1875d2473b6758f9483afd9fd561110c0b417bbc7ff0"
+   "file": "r/127/pc.json",
+   "sha256": "55adaf843a0d81c38675ce9409f5df32306262fa41dadff9de2e0bcbfdca4052"
   }
  }
 }
