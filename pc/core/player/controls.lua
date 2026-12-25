@@ -744,7 +744,14 @@ end)
 
 -- a click: a button, a place on the seek bar, or the picture itself, which stops or resumes the film
 mp.add_forced_key_binding("MBTN_LEFT", "hanagan-click", function()
-    if not visible then show(); mp.commandv("cycle", "pause"); return end
+    if not visible then
+        -- hidden controls: a click on the picture shows them and stops or resumes the film; a click on the bar only shows them
+        show()
+        local p = mp.get_property_native("mouse-pos")
+        local H = mp.get_property_number("osd-height", 0) or 0
+        if p and H > 0 and p.y < H * 0.88 then mp.commandv("cycle", "pause") end
+        return
+    end
     local p = mp.get_property_native("mouse-pos")
     if not p then return end
     show()
