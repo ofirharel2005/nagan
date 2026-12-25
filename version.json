@@ -1,10 +1,10 @@
 {
- "version": 152,
- "notes": "מסך הבית: קו החיפוש קטן יותר",
+ "version": 153,
+ "notes": "מסך בית: בזמן חיפוש רואים רק את התוצאות, בלי הרשימות שמתחתיהן",
  "android": {
   "code": {
-   "file": "r/152/index.html",
-   "sha256": "907bd6a16f55e841f1884026a0e3a9e4216378893b63baf11b812cf1d83a4e0b"
+   "file": "r/153/index.html",
+   "sha256": "844aaf89230326631028cc12b838b3ac2c969c1e651035b9f901a239075ec702"
   },
   "app": {
    "version": 36,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/152/pc.json",
-   "sha256": "c5553a73f9b97168c1e6b2df329a8745e20d8856e86e81fefce41ad21a43ab14"
+   "file": "r/153/pc.json",
+   "sha256": "383141f46628e0e85c60d5fa2c37ea441baa8d4a67416361531a3fb3654184e4"
   }
  }
 }
