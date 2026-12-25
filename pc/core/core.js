@@ -42,7 +42,7 @@ function play(json) {
   for (const f of ["hanagan.lua", "controls.lua", "input.conf", "black.png"]) fs.copyFileSync(path.join(scripts, f), path.join(dir, f));
   const p = mpv = spawn(engine(), ["--no-config", "--ytdl=no", "--script=hanagan.lua", "--script=controls.lua", "--osc=no", "--osd-bar=no", "--input-conf=input.conf",
     "--playlist=list.m3u", `--playlist-start=${req.index}`, "--fullscreen", "--force-window=immediate", "--hwdec=auto-safe",
-    `--user-agent=${UA}`, "--network-timeout=20", "--cache=yes", "--demuxer-max-bytes=150MiB", "--sub-auto=no",
+    `--user-agent=${UA}`, "--network-timeout=20", "--cache=yes", "--demuxer-max-bytes=150MiB", "--sub-auto=no", "--sub-font-size=38", "--sub-border-size=3",
     "--title=${media-title}", "--idle=yes", "--image-display-duration=inf", `--keep-open=${req.live ? "always" : "no"}`,
     ...(process.env.HANAGAN_MPV_ARGS || "").split(" ").filter(Boolean)], { cwd: dir, stdio: "ignore" });
   let over = false;

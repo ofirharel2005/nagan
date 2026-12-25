@@ -1,21 +1,21 @@
 {
- "version": 115,
- "notes": "נגן במחשב: חץ ימינה ושמאלה מדלגים 10 שניות",
+ "version": 116,
+ "notes": "נגן בכל המכשירים: מראה חדש של הנגן לפי מסך הטלוויזיה, כתוביות יותר גדולות במחשב",
  "android": {
   "code": {
-   "file": "r/115/index.html",
-   "sha256": "fb2e875c3481ef3ec662a61ca47d7072d440a1d20b0e0671ab84f24149be0143"
+   "file": "r/116/index.html",
+   "sha256": "b42adb8b654e3feae35dea6abeb5f29d310b8a020397face52cc55cdee63f8d2"
   },
   "app": {
-   "version": 9,
-   "file": "r/111/HanaganSheli.apk",
-   "sha256": "e47f4534d08dde90593bc7c2d86ab2bea1fa2eddec155756afd71a20e77edee9"
+   "version": 10,
+   "file": "r/116/HanaganSheli.apk",
+   "sha256": "bb2b993d9b1dc4e73f89e961929b361b322df548fd8418c44a84d6a6f0846059"
   }
  },
  "windows": {
   "code": {
-   "file": "r/115/pc.json",
-   "sha256": "152b8510f6f59da8cfd38e026f40eca67dab84e337a82b89db8d404fb515e6c2"
+   "file": "r/116/pc.json",
+   "sha256": "ec728cc1bd345d7312b444a3349d1faab3218dadadebf07aef70004f5f06b748"
   }
  }
 }

@@ -11,18 +11,6 @@
         app:show_buffering="when_playing"
         app:show_subtitle_button="true" />
     <TextView
-        android:id="@+id/title"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="top|center_horizontal"
-        android:layout_margin="20dp"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:shadowColor="#000000"
-        android:shadowRadius="6"
-        android:textColor="#FFFFFF"
-        android:textSize="20sp" />
-    <TextView
         android:id="@+id/skip_intro"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

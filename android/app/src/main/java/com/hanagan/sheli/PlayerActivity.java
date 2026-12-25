@@ -8,6 +8,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -21,12 +22,14 @@ import androidx.media3.common.C;
 import androidx.media3.common.ForwardingPlayer;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.PlaybackException;
+import androidx.media3.common.PlaybackParameters;
 import androidx.media3.common.Player;
 import androidx.media3.common.util.UnstableApi;
 import androidx.media3.datasource.DefaultDataSource;
 import androidx.media3.datasource.DefaultHttpDataSource;
 import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
+import androidx.media3.ui.CaptionStyleCompat;
 import androidx.media3.ui.PlayerView;
 
 import org.json.JSONArray;
@@ -44,7 +47,7 @@ public class PlayerActivity extends Activity {
     private ExoPlayer player;
     private int hideMs; // from the page's request; 0 keeps the player's own time
     private PlayerView view;
-    private TextView title, errorText, skipIntro;
+    private TextView title, subline, errorText, skipIntro;
     private final Runnable tick = this::checkIntro;
     private long introStart = -1, introEnd = -1;
     private String introKey = "";
@@ -73,6 +76,7 @@ public class PlayerActivity extends Activity {
         setContentView(R.layout.player);
         view = findViewById(R.id.view);
         title = findViewById(R.id.title);
+        subline = findViewById(R.id.subline);
         error = findViewById(R.id.error);
         errorText = findViewById(R.id.error_text);
         skipIntro = findViewById(R.id.skip_intro);
@@ -82,7 +86,26 @@ public class PlayerActivity extends Activity {
             source = 0;
             load();
         });
-        view.setControllerVisibilityListener((PlayerView.ControllerVisibilityListener) title::setVisibility);
+        // the subtitles: white, with a black edge, as on the TV player
+        view.getSubtitleView().setStyle(new CaptionStyleCompat(0xFFFFFFFF, 0x00000000, 0x00000000, CaptionStyleCompat.EDGE_TYPE_OUTLINE, 0xFF000000, null));
+        // the buttons of the TV-style controls that are not in the player itself
+        final float[] speeds = {1f, 1.25f, 1.5f, 2f, 0.75f};
+        final int[] speedAt = {0};
+        View.OnClickListener pip = v -> note("לא זמין במכשיר הזה");
+        findViewById(R.id.custom_pip).setOnClickListener(pip);
+        findViewById(R.id.custom_pip2).setOnClickListener(pip);
+        findViewById(R.id.custom_group).setOnClickListener(v -> note("לא זמין במכשיר הזה"));
+        findViewById(R.id.custom_cloud).setOnClickListener(v -> note("לא זמין במכשיר הזה"));
+        findViewById(R.id.custom_copy).setOnClickListener(v -> note("לא זמין במכשיר הזה"));
+        findViewById(R.id.custom_info).setOnClickListener(v -> note(title.getText().toString()));
+        findViewById(R.id.custom_speed).setOnClickListener(v -> {
+            if (player == null) return;
+            speedAt[0] = (speedAt[0] + 1) % speeds.length;
+            player.setPlaybackParameters(new PlaybackParameters(speeds[speedAt[0]]));
+            note("מהירות " + speeds[speedAt[0]]);
+        });
+        findViewById(R.id.custom_close).setOnClickListener(v -> finish());
+        findViewById(R.id.custom_compress).setOnClickListener(v -> finish());
         view.setShowRewindButton(!live);
         view.setShowFastForwardButton(!live);
         /* how long the controls stay on screen: set by the page, so it changes with an update of the page */
@@ -141,12 +164,17 @@ public class PlayerActivity extends Activity {
         load();
     }
 
+    private void note(String text) {
+        Toast.makeText(this, text, Toast.LENGTH_SHORT).show();
+    }
+
     private void load() {
         handler.removeCallbacksAndMessages(null);
         try {
             JSONObject item = items.getJSONObject(index);
             JSONArray urls = item.getJSONArray("urls");
-            title.setText(item.optString("title"));
+            title.setText(item.optString("show", item.optString("title")));
+            subline.setText(item.optString("line2"));
             error.setVisibility(View.GONE);
             MediaItem media = MediaItem.fromUri(urls.getString(source % urls.length()));
             if (live) player.setMediaItem(media);

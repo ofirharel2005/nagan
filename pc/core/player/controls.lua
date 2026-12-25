@@ -1,5 +1,6 @@
--- Player controls in the same look as the TV player: the title at the top, and at the bottom a seek bar with the time and a row of buttons.
--- Moving the mouse onto the seek bar shows the time and a small picture of that second.
+-- Player controls drawn to match the TV player: the title and the line under it at the bottom left, a thin seek bar
+-- with the buttons under it, the volume at the bottom right, and four buttons at the top right.
+-- Everything is laid out for a 1912 x 1070 screen and scaled to the real window.
 -- The built-in mpv controls are turned off (--osc=no); this file draws its own and works with the mouse.
 local utils = require "mp.utils"
 
@@ -7,10 +8,12 @@ local HIDE_AFTER = 2.5 -- seconds the controls stay after the mouse last moved (
 local PW, PH = 256, 144 -- size of the picture of a second
 local CACHE_MAX = 2000  -- pictures kept on disk for one film
 local SWEEP_STEP = 5    -- a picture every 5 seconds is made in the background, so the bar fills up quickly
+local REF_W, REF_H = 1912, 1070
 
 local overlay = mp.create_osd_overlay("ass-events")
 local visible, shownAt, lastMouse = false, 0, nil
-local menuOpen = false -- the list of subtitles and audio tracks is open
+local menuOpen = false  -- the list of subtitles and audio tracks is open
+local menuScroll = 0    -- first row of that list that is shown
 local boxes = {}        -- clickable places from the last drawing
 local pictures = {}     -- second -> raw picture data, or "loading"
 local pictureCount = 0
@@ -37,24 +40,87 @@ local function fmt(t)
     return string.format("%02d:%02d", m, s)
 end
 
+local function ii(v) return math.floor(v + 0.5) end
+-- ASS colours are written blue-green-red: "F5B301" becomes "01B3F5"
+local function bgr(h) return h:sub(5, 6) .. h:sub(3, 4) .. h:sub(1, 2) end
+local GOLD = bgr("F5B301")  -- the gold of the TV player
+local WHITE = "FFFFFF"
+
 -- ASS drawing helpers (coordinates in pixels of the screen)
-local function rect(x, y, w, h)
-    return string.format("m %d %d l %d %d l %d %d l %d %d ", x, y, x + w, y, x + w, y + h, x, y + h)
+local function poly(p)
+    local t = { string.format("m %.2f %.2f", p[1], p[2]) }
+    for i = 3, #p, 2 do t[#t + 1] = string.format("l %.2f %.2f", p[i], p[i + 1]) end
+    return table.concat(t, " ") .. " "
 end
--- a triangle that points right (dir 1) or left (dir -1)
-local function tri(x, y, w, h, dir)
-    if dir > 0 then return string.format("m %d %d l %d %d l %d %d ", x, y, x + w, y + h / 2, x, y + h) end
-    return string.format("m %d %d l %d %d l %d %d ", x + w, y, x, y + h / 2, x + w, y + h)
+local function rect(x, y, w, h) return poly({ x, y, x + w, y, x + w, y + h, x, y + h }) end
+local function circle(cx, cy, r, reverse)
+    local p, n = {}, 28
+    for i = 0, n - 1 do
+        local a = (reverse and -1 or 1) * 2 * math.pi * i / n
+        p[#p + 1] = cx + r * math.cos(a); p[#p + 1] = cy + r * math.sin(a)
+    end
+    return poly(p)
+end
+-- a ring: a circle with a hole in it, the hole running the other way
+local function ring(cx, cy, r, t) return circle(cx, cy, r) .. circle(cx, cy, r - t, true) end
+-- a piece of a ring from angle a1 to a2 (radians)
+local function arcRing(cx, cy, r, t, a1, a2)
+    local p, n = {}, 24
+    for i = 0, n do local a = a1 + (a2 - a1) * i / n; p[#p + 1] = cx + r * math.cos(a); p[#p + 1] = cy + r * math.sin(a) end
+    for i = n, 0, -1 do local a = a1 + (a2 - a1) * i / n; p[#p + 1] = cx + (r - t) * math.cos(a); p[#p + 1] = cy + (r - t) * math.sin(a) end
+    return poly(p)
+end
+local function rectRing(x, y, w, h, t)
+    return rect(x, y, w, h) .. poly({ x + t, y + t, x + t, y + h - t, x + w - t, y + h - t, x + w - t, y + t })
+end
+local function line(x1, y1, x2, y2, t)
+    local dx, dy = x2 - x1, y2 - y1
+    local L = math.sqrt(dx * dx + dy * dy)
+    local nx, ny = -dy / L * t / 2, dx / L * t / 2
+    return poly({ x1 + nx, y1 + ny, x2 + nx, y2 + ny, x2 - nx, y2 - ny, x1 - nx, y1 - ny })
 end
 
-local function icon(kind, x, y, s)
-    if kind == "play" then return tri(x + s * 0.12, y, s * 0.8, s, 1)
-    elseif kind == "pause" then return rect(x + s * 0.18, y, s * 0.24, s) .. rect(x + s * 0.58, y, s * 0.24, s)
-    elseif kind == "back" then return tri(x + s * 0.5, y, s * 0.45, s, -1) .. tri(x + s * 0.05, y, s * 0.45, s, -1)
-    elseif kind == "fwd" then return tri(x + s * 0.05, y, s * 0.45, s, 1) .. tri(x + s * 0.5, y, s * 0.45, s, 1)
-    elseif kind == "full" then
-        local t = math.max(2, math.floor(s * 0.12))
-        return rect(x, y, s, t) .. rect(x, y + s - t, s, t) .. rect(x, y, t, s) .. rect(x + s - t, y, t, s)
+-- the icons, drawn around a centre (cx, cy) in a square of size sz; the strokes are t thick
+local function icon(kind, cx, cy, sz)
+    local t = math.max(1.6, sz * 0.1)
+    if kind == "play" then
+        return poly({ cx - sz * 0.3, cy - sz * 0.45, cx - sz * 0.3, cy + sz * 0.45, cx + sz * 0.42, cy })
+    elseif kind == "pause" then
+        return rect(cx - sz * 0.3, cy - sz * 0.42, sz * 0.2, sz * 0.84) .. rect(cx + sz * 0.1, cy - sz * 0.42, sz * 0.2, sz * 0.84)
+    elseif kind == "pip" then
+        return rectRing(cx - sz * 0.5, cy - sz * 0.4, sz, sz * 0.8, t) .. rect(cx - sz * 0.05, cy + sz * 0.02, sz * 0.4, sz * 0.26)
+    elseif kind == "speed" then
+        return arcRing(cx, cy + sz * 0.12, sz * 0.5, t, math.pi, 2 * math.pi) .. line(cx, cy + sz * 0.12, cx + sz * 0.26, cy - sz * 0.2, t) .. circle(cx, cy + sz * 0.12, sz * 0.07)
+    elseif kind == "cc" then
+        return arcRing(cx - sz * 0.22, cy, sz * 0.36, t, math.pi * 0.35, math.pi * 1.65) .. arcRing(cx + sz * 0.22, cy, sz * 0.36, t, math.pi * 0.35, math.pi * 1.65)
+    elseif kind == "audio" then
+        return rect(cx - sz * 0.5, cy - sz * 0.14, sz * 0.2, sz * 0.28)
+            .. poly({ cx - sz * 0.3, cy - sz * 0.14, cx - sz * 0.02, cy - sz * 0.42, cx - sz * 0.02, cy + sz * 0.42, cx - sz * 0.3, cy + sz * 0.14 })
+            .. arcRing(cx + sz * 0.12, cy, sz * 0.3, t, -math.pi / 3, math.pi / 3)
+    elseif kind == "cloud" then
+        return circle(cx - sz * 0.22, cy + sz * 0.06, sz * 0.22) .. circle(cx + sz * 0.05, cy - sz * 0.1, sz * 0.3)
+            .. circle(cx + sz * 0.3, cy + sz * 0.08, sz * 0.2) .. rect(cx - sz * 0.42, cy + sz * 0.06, sz * 0.84, sz * 0.26)
+    elseif kind == "copy" then
+        return rectRing(cx - sz * 0.2, cy - sz * 0.42, sz * 0.62, sz * 0.62, t) .. rectRing(cx - sz * 0.42, cy - sz * 0.2, sz * 0.62, sz * 0.62, t)
+    elseif kind == "info" then
+        return ring(cx, cy, sz * 0.5, t) .. circle(cx, cy - sz * 0.2, sz * 0.07) .. rect(cx - sz * 0.07, cy - sz * 0.06, sz * 0.14, sz * 0.4)
+    elseif kind == "group" then
+        return circle(cx - sz * 0.2, cy - sz * 0.22, sz * 0.16) .. circle(cx + sz * 0.2, cy - sz * 0.22, sz * 0.16)
+            .. rect(cx - sz * 0.42, cy + sz * 0.02, sz * 0.84, sz * 0.36)
+    elseif kind == "compress" then
+        local out = ""
+        for _, d in ipairs({ { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } }) do
+            local ex, ey = cx + d[1] * sz * 0.2, cy + d[2] * sz * 0.2
+            out = out .. line(ex + d[1] * sz * 0.3, ey, ex, ey, t) .. line(ex, ey + d[2] * sz * 0.3, ex, ey, t)
+        end
+        return out
+    elseif kind == "close" then
+        return line(cx - sz * 0.4, cy - sz * 0.4, cx + sz * 0.4, cy + sz * 0.4, t) .. line(cx + sz * 0.4, cy - sz * 0.4, cx - sz * 0.4, cy + sz * 0.4, t)
+    elseif kind == "vol" then
+        return rect(cx - sz * 0.5, cy - sz * 0.14, sz * 0.2, sz * 0.28)
+            .. poly({ cx - sz * 0.3, cy - sz * 0.14, cx - sz * 0.02, cy - sz * 0.42, cx - sz * 0.02, cy + sz * 0.42, cx - sz * 0.3, cy + sz * 0.14 })
+            .. arcRing(cx + sz * 0.12, cy, sz * 0.3, t, -math.pi / 3, math.pi / 3)
+            .. arcRing(cx + sz * 0.12, cy, sz * 0.5, t, -math.pi / 3, math.pi / 3)
     end
     return ""
 end
@@ -63,13 +129,13 @@ local function drawing(path, color, alpha)
     return string.format("{\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H%s&\\p1}%s{\\p0}", color, alpha, path)
 end
 
-local menuScroll = 0
-local function colored(str, x, y, size, anchor, color)
-    return string.format("{\\an%d\\pos(%d,%d)\\fs%d\\bord0\\shad0\\1c&H%s&}%s", anchor, x, y, size, color, str)
+-- text: anchor 4 is middle left, 6 middle right, 2 bottom centre
+local function text(str, x, y, size, anchor, bold)
+    return string.format("{\\an%d\\pos(%d,%d)\\fs%d\\b%d\\bord1\\shad1\\1c&H%s&\\3c&H000000&\\4c&H000000&}%s",
+        anchor, ii(x), ii(y), ii(size), bold and 1 or 0, WHITE, str)
 end
-
-local function text(str, x, y, size, anchor)
-    return string.format("{\\an%d\\pos(%d,%d)\\fs%d\\bord2\\shad0\\1c&HFFFFFF&\\3c&H000000&}%s", anchor, x, y, size, str)
+local function colored(str, x, y, size, anchor, color)
+    return string.format("{\\an%d\\pos(%d,%d)\\fs%d\\b0\\bord0\\shad0\\1c&H%s&}%s", anchor, ii(x), ii(y), ii(size), color, str)
 end
 
 -- the pictures are made by the bundled mpv from the same address, in this folder.
@@ -155,90 +221,128 @@ local function nearestFile(sec)
     return nil
 end
 
-local function barHeight(H) return math.max(4, math.floor(H * 0.008)) end
-
 -- the picture is drawn by mpv itself, on overlay number 7
 local function clearPicture()
     if shownPicture then mp.commandv("overlay-remove", "7") end
     shownPicture = nil
 end
 
+local function alphaOf(opacity) return string.format("%02X", ii(255 * (1 - opacity))) end
+
 local function draw()
     local W, H = mp.get_osd_size()
     if not W or W <= 0 or not H or H <= 0 then return end
     overlay.res_x, overlay.res_y = W, H
     boxes = {}
+    clearPicture()
     local out = {}
-    local s = math.floor(H * 0.05)              -- icon size
-    local row = math.floor(H - H * 0.085)        -- top of the button row
-    local track = math.floor(H - H * 0.135)      -- seek bar line
-    local th = barHeight(H)
-    local x1, x2 = math.floor(W * 0.03), math.floor(W * 0.97)
+    local s = H / REF_H
+    local function L(x) return x * s end                 -- a place counted from the left edge
+    local function R(x) return W - (REF_W - x) * s end   -- counted from the right edge
+    local function T(y) return y * s end                 -- counted from the top
+    local function B(y) return H - (REF_H - y) * s end   -- counted from the bottom
 
-    -- darker band at the bottom and at the top, like the TV player
-    out[#out + 1] = drawing(rect(0, math.floor(H * 0.72), W, H - math.floor(H * 0.72)), "000000", "58")
-    out[#out + 1] = drawing(rect(0, 0, W, math.floor(H * 0.14)), "000000", "8C")
+    -- darker bands at the top and at the bottom, so the controls read on a bright picture
+    local function band(y0, y1, o0, o1, steps)
+        local h = (y1 - y0) / steps
+        for i = 0, steps - 1 do
+            local o = o0 + (o1 - o0) * (i + 0.5) / steps
+            local a, b = ii(y0 + h * i), ii(y0 + h * (i + 1))
+            out[#out + 1] = drawing(rect(0, a, W, b - a), "000000", alphaOf(o))
+        end
+    end
+    band(H * 0.6, H, 0, 0.8, 24)
+    band(0, H * 0.14, 0.55, 0, 12)
 
+    -- the title and the line under it, bottom left
+    local show = mp.get_property_native("user-data/hanagan/show") or ""
+    local line2 = mp.get_property_native("user-data/hanagan/line2") or ""
+    local title = show ~= "" and show or (mp.get_property("media-title") or "")
+    if title ~= "" then out[#out + 1] = text(title, L(24), B(895), 30 * s, 4, true) end
+    if line2 ~= "" then out[#out + 1] = text(line2, L(24), B(926), 19 * s, 4, false) end
+
+    -- the seek bar: grey, the part buffered in light grey, and the played part in gold
     local dur = mp.get_property_number("duration") or 0
     local pos = mp.get_property_number("time-pos") or 0
+    local cache = mp.get_property_number("demuxer-cache-time") or pos
     local frac = dur > 0 and math.min(1, pos / dur) or 0
-    local p = mp.get_property_native("mouse-pos")
-
-    -- seek bar: a grey line, the played part in white, and a knob
-    out[#out + 1] = drawing(rect(x1, track, x2 - x1, th), "888888", "50")
-    local px = x1 + math.floor((x2 - x1) * frac)
-    out[#out + 1] = drawing(rect(x1, track, px - x1, th), "FFFFFF", "00")
-    local knob = th * 3
-    out[#out + 1] = drawing(rect(px - math.floor(knob / 2), track + math.floor(th / 2) - math.floor(knob / 2), knob, knob), "FFFFFF", "00")
+    local bufFrac = dur > 0 and math.min(1, math.max(frac, cache / dur)) or 0
+    local x1, x2 = L(22), W - 25 * s
+    local th = math.max(3, ii(7 * s))
+    local ty = B(973)
+    out[#out + 1] = drawing(rect(x1, ty, x2 - x1, th), bgr("4F5150"), "00")
+    out[#out + 1] = drawing(rect(x1, ty, (x2 - x1) * bufFrac, th), bgr("B8B9B7"), "00")
+    out[#out + 1] = drawing(rect(x1, ty, (x2 - x1) * frac, th), GOLD, "00")
     local reach = math.floor(H * 0.025)
-    boxes[#boxes + 1] = { x1 = x1, y1 = track - reach, x2 = x2, y2 = track + th + reach, seek = true }
+    boxes[#boxes + 1] = { x1 = x1, y1 = ty - reach, x2 = x2, y2 = ty + th + reach, seek = true, sx1 = x1, sx2 = x2 }
 
-    -- the place under the mouse: a marker, the time, and the picture of that second
-    local hovering = visible and dur > 0 and p and p.x >= x1 and p.x <= x2 and p.y >= track - reach and p.y <= track + th + reach
-    if hovering then
+    -- the place under the mouse on the seek bar shows its time above the bar
+    local p = mp.get_property_native("mouse-pos")
+    if visible and dur > 0 and p and p.x >= x1 and p.x <= x2 and p.y >= ty - reach and p.y <= ty + th + reach then
         local t = (p.x - x1) / (x2 - x1) * dur
-        local sec = math.floor(t)
-        local py = track - PH - 60
-        local pxl = math.min(x2 - PW, math.max(x1, p.x - math.floor(PW / 2)))
-        out[#out + 1] = drawing(rect(p.x - 1, track - th * 2, 2, th * 4), "FFFFFF", "00")
-        out[#out + 1] = text(fmt(t), math.floor(pxl + PW / 2), py + PH + 24, math.floor(H * 0.03), 8)
-        if not pictures[sec] or pictures[sec] == "loading" then makePicture(sec) end
-        local file = nearestFile(sec)
-        if file then
-            local key = file .. ":" .. math.floor(pxl) .. ":" .. math.floor(py)
-            if shownPicture ~= key then
-                mp.commandv("overlay-add", "7", tostring(math.floor(pxl)), tostring(math.floor(py)), file, "0", "bgra", tostring(PW), tostring(PH), tostring(PW * 4))
-                shownPicture = key
-            end
-        else
-            clearPicture()
-        end
-    else
-        clearPicture()
+        out[#out + 1] = text(fmt(t), p.x, ty - 12 * s, 17 * s, 2, false)
     end
 
-    -- buttons on the left: back 10 s, play or pause, forward 30 s, then the time
-    local bx = x1
-    local function button(kind, action)
-        out[#out + 1] = drawing(icon(kind, bx, row, s), "FFFFFF", "00")
-        boxes[#boxes + 1] = { x1 = bx - s * 0.3, y1 = row - s * 0.3, x2 = bx + s * 1.3, y2 = row + s * 1.3, action = action }
-        bx = bx + math.floor(s * 1.6)
-    end
-    button("back", function() mp.commandv("seek", "-10", "relative") end)
+    -- the buttons under the bar: a gold play button, then the icons
+    local cy = B(1020)
+    local r = 24 * s
+    local pcx = L(47)
     local paused = mp.get_property_bool("pause")
-    button(paused and "play" or "pause", function() mp.commandv("cycle", "pause") end)
-    button("fwd", function() mp.commandv("seek", "30", "relative") end)
-    out[#out + 1] = text(fmt(pos) .. " / " .. fmt(dur), bx + math.floor(s * 0.3), row + math.floor(s / 2), math.floor(H * 0.032), 4)
+    out[#out + 1] = drawing(circle(pcx, cy, r), GOLD, "00")
+    out[#out + 1] = drawing(icon(paused and "play" or "pause", pcx, cy, r * 1.0), "000000", "00")
+    boxes[#boxes + 1] = { x1 = pcx - r, y1 = cy - r, x2 = pcx + r, y2 = cy + r, action = function() mp.commandv("cycle", "pause") end }
 
-    -- buttons on the right: subtitles and full screen
-    local rx = x2
-    boxes[#boxes + 1] = { x1 = rx - s - s * 0.3, y1 = row - s * 0.3, x2 = rx + s * 0.3, y2 = row + s * 1.3, action = function() mp.commandv("cycle", "fullscreen") end }
-    out[#out + 1] = drawing(icon("full", rx - s, row, s), "FFFFFF", "00")
-    rx = rx - s - math.floor(s * 1.6)
-    out[#out + 1] = text("שפות", rx, row + math.floor(s / 2), math.floor(H * 0.032), 5)
-    boxes[#boxes + 1] = { x1 = rx - s * 0.9, y1 = row - s * 0.3, x2 = rx + s * 0.9, y2 = row + s * 1.3, action = function() menuOpen = not menuOpen; draw() end }
+    local isz = 24 * s
+    local function button(kind, xr, action)
+        local cx = L(xr)
+        out[#out + 1] = drawing(icon(kind, cx, cy, isz), WHITE, "00")
+        boxes[#boxes + 1] = { x1 = cx - isz * 0.8, y1 = cy - isz * 0.8, x2 = cx + isz * 0.8, y2 = cy + isz * 0.8, action = action }
+    end
+    local function toast() mp.osd_message("לא זמין במחשב", 2) end
+    button("pip", 105, function() mp.commandv("cycle", "ontop") end)
+    button("speed", 163, function()
+        mp.commandv("cycle-values", "speed", "1", "1.25", "1.5", "2", "0.75")
+        mp.osd_message("מהירות " .. tostring(mp.get_property_number("speed", 1)), 2)
+    end)
+    button("cc", 221, function() mp.commandv("cycle", "sub") end)
+    button("audio", 279, function() menuOpen = not menuOpen; menuScroll = 0; draw() end)
+    button("cloud", 337, toast)
+    button("copy", 395, toast)
+    button("info", 453, function() mp.osd_message(mp.get_property("filename") or "", 3) end)
 
-    -- the subtitle and audio tracks of the film: a compact panel above the buttons, the chosen track in the app's gold
+    -- the time, and the volume with its knob, bottom right
+    out[#out + 1] = text(fmt(pos) .. " / " .. fmt(dur), R(1887), cy, 19 * s, 6, false)
+    local vcx = R(1580)
+    out[#out + 1] = drawing(icon("vol", vcx, cy, isz), WHITE, "00")
+    local vx1, vx2 = R(1606), R(1756)
+    local vy = B(1020.5)
+    local vth = math.max(3, ii(5 * s))
+    local steps = 14
+    for i = 0, steps - 1 do
+        local f = (i + 0.5) / steps
+        local c = string.format("%02X%02X%02X", ii(108 + (237 - 108) * f), ii(100 + (114 - 100) * f), ii(78 + (68 - 78) * f))
+        out[#out + 1] = drawing(rect(vx1 + (vx2 - vx1) * i / steps, vy - vth / 2, (vx2 - vx1) / steps + 1, vth), bgr(c), "00")
+    end
+    local vol = math.min(1, math.max(0, (mp.get_property_number("volume") or 100) / 100))
+    local kx = vx1 + (vx2 - vx1) * vol
+    out[#out + 1] = drawing(rect(vx1, vy - vth / 2, kx - vx1, vth), GOLD, "00")
+    out[#out + 1] = drawing(circle(kx, vy, 9 * s), WHITE, "00")
+    boxes[#boxes + 1] = { x1 = vx1 - 8 * s, y1 = vy - 14 * s, x2 = vx2 + 8 * s, y2 = vy + 14 * s, volume = true, vx1 = vx1, vx2 = vx2 }
+
+    -- the buttons at the top right: a group, the window on top, full screen, and close
+    local ty0 = T(42)
+    local tsz = 24 * s
+    local function topButton(kind, xr, action)
+        local cx = R(xr)
+        out[#out + 1] = drawing(icon(kind, cx, ty0, tsz), WHITE, "00")
+        boxes[#boxes + 1] = { x1 = cx - tsz * 0.8, y1 = ty0 - tsz * 0.8, x2 = cx + tsz * 0.8, y2 = ty0 + tsz * 0.8, action = action }
+    end
+    topButton("group", 1702, toast)
+    topButton("pip", 1757, function() mp.commandv("cycle", "ontop") end)
+    topButton("compress", 1810, function() mp.commandv("cycle", "fullscreen") end)
+    topButton("close", 1864, function() mp.command("quit") end)
+
+    -- the subtitle and audio tracks of the film: a compact panel above the audio button, the chosen track in gold
     if menuOpen then
         local tracks = mp.get_property_native("track-list") or {}
         local subs, auds = {}, {}
@@ -265,13 +369,14 @@ local function draw()
             local id = t.id
             lines[#lines + 1] = { text = label(t, "שמע"), on = t.selected, action = function() mp.set_property("aid", id) end }
         end
-        local GOLD, PANEL = "44B5F2", "19170E"                -- the app's gold and dark panel colour, in ASS order
+        local PANEL = "19170E"
         local rowH = math.floor(H * 0.04)
         local fs = math.floor(H * 0.024)
         local pad = math.floor(H * 0.012)
         local pw = math.floor(H * 0.36)
         local maxRows = math.floor(H * 0.5 / rowH)            -- never more than about half the screen high
-        local px1, px2 = x2 - pw, x2
+        local px1 = math.max(8, math.min(W - pw - 8, L(279) - pw / 2))
+        local px2 = px1 + pw
         local shown = lines
         if #lines > maxRows then                             -- a window of the list, moved with the mouse wheel
             if menuScroll > #lines - maxRows then menuScroll = #lines - maxRows end
@@ -280,7 +385,7 @@ local function draw()
             for i = menuScroll + 1, menuScroll + maxRows do shown[#shown + 1] = lines[i] end
         end
         local contentH = rowH * #shown + pad * 2
-        local pbot = row - math.floor(H * 0.02)
+        local pbot = cy - 30 * s
         local ptop = pbot - contentH
         out[#out + 1] = drawing(rect(px1, ptop, pw, contentH), PANEL, "28")
         for i, ln in ipairs(shown) do
@@ -294,16 +399,12 @@ local function draw()
                     out[#out + 1] = drawing(rect(px1 + math.floor(pad / 2), y0 + math.floor(rowH * 0.12), pw - pad, math.floor(rowH * 0.76)), GOLD, "66")
                     out[#out + 1] = drawing(rect(px1 + pad, yc - math.floor(H * 0.005), math.floor(H * 0.01), math.floor(H * 0.01)), GOLD, "00")
                 end
-                out[#out + 1] = colored(ln.text, px2 - pad * 2, yc, fs, 6, "FFFFFF")
+                out[#out + 1] = colored(ln.text, px2 - pad * 2, yc, fs, 6, WHITE)
                 local act = ln.action
                 boxes[#boxes + 1] = { x1 = px1, y1 = y0, x2 = px2, y2 = y0 + rowH, action = function() act(); menuOpen = false; draw() end }
             end
         end
     end
-
-    -- title at the top, centred
-    local title = mp.get_property("media-title") or ""
-    if title ~= "" then out[#out + 1] = text(title, math.floor(W / 2), math.floor(H * 0.06), math.floor(H * 0.035), 8) end
 
     overlay.data = table.concat(out, "\n")
     overlay:update()
@@ -348,12 +449,14 @@ mp.add_forced_key_binding("MBTN_LEFT", "hanagan-click", function()
     for _, b in ipairs(boxes) do
         if p.x >= b.x1 and p.x <= b.x2 and p.y >= b.y1 and p.y <= b.y2 then
             if b.seek then
-                local W = mp.get_osd_size()
                 local dur = mp.get_property_number("duration") or 0
                 if dur > 0 then
-                    local f = math.min(1, math.max(0, (p.x - W * 0.03) / (W * 0.94)))
+                    local f = math.min(1, math.max(0, (p.x - b.sx1) / (b.sx2 - b.sx1)))
                     mp.commandv("seek", tostring(f * dur), "absolute")
                 end
+            elseif b.volume then
+                local f = math.min(1, math.max(0, (p.x - b.vx1) / (b.vx2 - b.vx1)))
+                mp.set_property("volume", tostring(ii(f * 100)))
             elseif b.action then b.action() end
             return
         end
