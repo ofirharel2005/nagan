@@ -1,10 +1,10 @@
 {
- "version": 178,
- "notes": "בספרייה: 'סדרות מועדפות' נקרא עכשיו 'אראה'",
+ "version": 179,
+ "notes": "מה ששמרת ב'אראה' מופיע רק בספרייה, ולא במסך הבית",
  "android": {
   "code": {
-   "file": "r/178/index.html",
-   "sha256": "23beedbc1c34016a82a54578914ced11f1c42104bf882e0121fc342533a1bc3d"
+   "file": "r/179/index.html",
+   "sha256": "5b2627bdf608494efa12b8e9eb022f9fb514b773d6098a243045de1a1240b560"
   },
   "app": {
    "version": 37,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/178/pc.json",
-   "sha256": "2d577deee59d7572ca74dad5c155e25a1be68c3e5094ac9d9352e35e9b79db57"
+   "file": "r/179/pc.json",
+   "sha256": "a50b14b250cc7ef22655197975b0abd5a9e7f6f3083018f5e9ab3d1e34023252"
   }
  }
 }
