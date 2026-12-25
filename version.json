@@ -1,10 +1,10 @@
 {
- "version": 123,
- "notes": "נגן בטלוויזיה: לחיצה על ימין או שמאל בלי כפתורים על המסך מציגה את שורת ההתקדמות ומזיזה את הפרק",
+ "version": 124,
+ "notes": "הלוגו של האפליקציה נמצא בקצה השמאלי של הסרגל",
  "android": {
   "code": {
-   "file": "r/123/index.html",
-   "sha256": "de3ddb2bed1515fa5d3660aa6af2b1b40e7f36961ac13f94a6815d42787f2659"
+   "file": "r/124/index.html",
+   "sha256": "f3d7a58d215b2494fc83099c4b73c46d70b4c46494077e9ee1153680106a8053"
   },
   "app": {
    "version": 17,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/123/pc.json",
-   "sha256": "a25031801807bede3c9b6ae57440a8fed2f740ee58d82503f0ddaf71c047930f"
+   "file": "r/124/pc.json",
+   "sha256": "ab64b3d337664294031e823f60280ca7f2f7cf98ea780570eb774fe076cb58df"
   }
  }
 }
