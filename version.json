@@ -1,21 +1,21 @@
 {
- "version": 131,
- "notes": "הנגן: שורת הכפתורים נשארת על המסך עד שלוחצים חזור (לא יורדת לבד)",
+ "version": 132,
+ "notes": "הנגן: בטלוויזיה שורת הכפתורים נשארת עד חזור, בטלפון היא יורדת לבד כמו קודם",
  "android": {
   "code": {
-   "file": "r/131/index.html",
-   "sha256": "cbbe76facfbfef50ae317c331ff2dba23aaa7515553cc744d04f34a44aec3061"
+   "file": "r/132/index.html",
+   "sha256": "8ff86443730c5193c235002594fbe414b421fcc7f8739d401b4656145da8c67e"
   },
   "app": {
-   "version": 20,
-   "file": "r/131/HanaganSheli.apk",
-   "sha256": "0326874153adfb241ec3736a6c15706c49809721799b5ec55e2d13489e78617f"
+   "version": 21,
+   "file": "r/132/HanaganSheli.apk",
+   "sha256": "190fade31d4a479d5dfd10937cd512e3809e75c30f15832c7187647561531747"
   }
  },
  "windows": {
   "code": {
-   "file": "r/131/pc.json",
-   "sha256": "ca1728ee6ef704147fe4168995ed5a37c346b40ce738772b2d069b43efe396ee"
+   "file": "r/132/pc.json",
+   "sha256": "066619be600da2ae4afb20a9c01b94a86cf7f898adde3507bd0f911d66415da5"
   }
  }
 }
