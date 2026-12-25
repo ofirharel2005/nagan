@@ -1,21 +1,21 @@
 {
- "version": 145,
- "notes": "המשך צפייה: שם הסדרה והדירוג בזהב על התמונה (app 31)",
+ "version": 146,
+ "notes": "סרגל עליון: שם האפליקציה ליד הלוגו (app 32)",
  "android": {
   "code": {
-   "file": "r/145/index.html",
-   "sha256": "7986f3e65175863c5de5558c4281a0f0efd8702eec17c92c5e6907e5df08794d"
+   "file": "r/146/index.html",
+   "sha256": "8c8cd6cf51889802ef77be3052142bdfc960bd958365a2051c0e0f272f54f1e7"
   },
   "app": {
-   "version": 31,
-   "file": "r/145/HanaganSheli.apk",
-   "sha256": "319d52f8a33edad0f2893a3dae20bfc653f52c6e794977dd84f86a21ef29ae8d"
+   "version": 32,
+   "file": "r/146/HanaganSheli.apk",
+   "sha256": "a38b98e6ed7c3fbe97c308b59a198a105b34dc94489291a54adaba642925564c"
   }
  },
  "windows": {
   "code": {
-   "file": "r/145/pc.json",
-   "sha256": "6c3a4a3e6039b7fc912e2e23a5e89649306a17d73eb30c7db6e7c21aad0c2c99"
+   "file": "r/146/pc.json",
+   "sha256": "0a70f05219ac3f15a397b9aa441a6fa0075cf36160db319dbdc017abfb3de9d6"
   }
  }
 }
