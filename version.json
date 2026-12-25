@@ -1,10 +1,10 @@
 {
- "version": 162,
- "notes": "הכנת הדירוגים ברקע עוצרת כשמשתמשים באפליקציה, כדי לא להכביד",
+ "version": 163,
+ "notes": "זיהוי טוב יותר של סדרות וסרטים לדירוג IMDb, ורשימה בהגדרות של מי שנשאר בלי דירוג",
  "android": {
   "code": {
-   "file": "r/162/index.html",
-   "sha256": "bdc14bc4f8a0f4ce4c39649484fadf6b4c18dd01b2d4041e2713611145031a63"
+   "file": "r/163/index.html",
+   "sha256": "2be63a43eb3290b294267efeca4241503f8c8d0e607507550b6f8c83293149e5"
   },
   "app": {
    "version": 36,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/162/pc.json",
-   "sha256": "a65f82f37ebc7dbc1f10ee6da5521b2e520b4a8aa7059b28df764a9eaa7255cf"
+   "file": "r/163/pc.json",
+   "sha256": "91d2606f6125c4f9761c26d552ad8510b10e4cf82192baa2ab65521fe300c6c3"
   }
  }
 }
