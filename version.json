@@ -1,10 +1,10 @@
 {
- "version": 111,
- "notes": "טלפון: כפתור שידור מסך לטלוויזיה בהגדרות",
+ "version": 112,
+ "notes": "נגן במחשב: חלונית שפות מעוצבת, השפה שנבחרה מודגשת בזהב",
  "android": {
   "code": {
-   "file": "r/111/index.html",
-   "sha256": "709e2c5f8c705cb4ff5379a45f1c9b8193b99d6807f948f5f9e0dd39d4a090bd"
+   "file": "r/112/index.html",
+   "sha256": "eb08d03badbd5017bb7620d51a1fe7638ef1cca5c2f3e02601a4171f2b946824"
   },
   "app": {
    "version": 9,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/111/pc.json",
-   "sha256": "ea4411fc3cf0728f103d8229b410ab457e9588ff4eee597ab631386a23d2fc77"
+   "file": "r/112/pc.json",
+   "sha256": "55b593450fa1aebb460ed7cb1689930b047f56ef18ffac664df66acbfae19840"
   }
  }
 }
