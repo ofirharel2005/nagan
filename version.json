@@ -1,21 +1,21 @@
 {
- "version": 167,
- "notes": "כפתור 'לצפייה ב-SeriesHub' באפליקציה Watchlist פותח כאן את הדף של הסדרה או הסרט",
+ "version": 168,
+ "notes": "קישורים מ-Watchlist פותחים את הדף של הסרט או הסדרה באפליקציה (app 37)",
  "android": {
   "code": {
-   "file": "r/167/index.html",
-   "sha256": "b347c096a1b0416bb80e13cc0e09d68c52c7285f3b2e6d310b73b35cd961d2b1"
+   "file": "r/168/index.html",
+   "sha256": "5c7155aea7e73e944a516d9c77d361985525ce7fd98676305ce39552341c901a"
   },
   "app": {
-   "version": 36,
-   "file": "r/150/HanaganSheli.apk",
-   "sha256": "8f4565ffba00398c6c54fcfcc744524fc8bb9e4576c076df9c21f123ec6bbc55"
+   "version": 37,
+   "file": "r/168/HanaganSheli.apk",
+   "sha256": "3b3037423cd9a1b34071c351c4b32e23d289de9d20bc9fff80211277b49f233e"
   }
  },
  "windows": {
   "code": {
-   "file": "r/167/pc.json",
-   "sha256": "8f1854bba269a425c0a9390168554b2772b08c20c12d44061513c445e5b7f602"
+   "file": "r/168/pc.json",
+   "sha256": "5e13af0c5bbc0daac34b6c4b2c3a8a582b9bfba43988a7889699125bd748f201"
   }
  }
 }
