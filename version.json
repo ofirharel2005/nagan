@@ -1,10 +1,10 @@
 {
- "version": 180,
- "notes": "מה שמוסיפים ל'אראה' נוסף גם ל'אראה' ב-Watchlist",
+ "version": 181,
+ "notes": "מה שמוסיפים ל'אראה' ב-Watchlist נוסף גם ל'אראה' כאן, אם הוא קיים אצל הספק",
  "android": {
   "code": {
-   "file": "r/180/index.html",
-   "sha256": "1d989ccb38821a1cf9c61109f068bef17a23a695c62253ea976586e083128451"
+   "file": "r/181/index.html",
+   "sha256": "323643a7467321dff66ac5664f4daad26e0e65b4ef0b22f81f2d8b28f6cefea9"
   },
   "app": {
    "version": 37,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/180/pc.json",
-   "sha256": "3f655a6bbfa91b6309327a11033fe135876068e8804f397c23ccb7b95bf4269f"
+   "file": "r/181/pc.json",
+   "sha256": "5f74df3d0d9ef4c0275589cc1cbd686efbc26a8cde315e32ef66a853ff0f4f23"
   }
  }
 }
