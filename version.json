@@ -1,10 +1,10 @@
 {
- "version": 153,
- "notes": "מסך בית: בזמן חיפוש רואים רק את התוצאות, בלי הרשימות שמתחתיהן",
+ "version": 154,
+ "notes": "חיפוש: הכיתוב בתיבה 'חפש סרט, סדרה או ערוץ'",
  "android": {
   "code": {
-   "file": "r/153/index.html",
-   "sha256": "844aaf89230326631028cc12b838b3ac2c969c1e651035b9f901a239075ec702"
+   "file": "r/154/index.html",
+   "sha256": "412775e9b2776cd034c6efedae9d3adf62d05b08ded92cb71613a1cde85e2b93"
   },
   "app": {
    "version": 36,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/153/pc.json",
-   "sha256": "383141f46628e0e85c60d5fa2c37ea441baa8d4a67416361531a3fb3654184e4"
+   "file": "r/154/pc.json",
+   "sha256": "f0274adb1367679904171758dd8d643998a1bbbbd58b59f1bb710188d4f25649"
   }
  }
 }
