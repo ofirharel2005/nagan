@@ -1,21 +1,21 @@
 {
- "version": 140,
- "notes": "במחשב: שורת 'המשך צפייה' עוברת לשורה הבאה כשהשורה הראשונה מלאה",
+ "version": 141,
+ "notes": "המשך צפייה: הכיתוב על הכרטיס הוא 'המשך צפייה עונה ופרק' במקום S ו-E (app 27)",
  "android": {
   "code": {
-   "file": "r/140/index.html",
-   "sha256": "b43512b4578f204870a149326e210c9e3e3c7386dfc37a56783457b74301b120"
+   "file": "r/141/index.html",
+   "sha256": "8ce7b0d963636fbeb4933cc5fc7204055d40069c6b07dfebb51b1c80ac87c579"
   },
   "app": {
-   "version": 26,
-   "file": "r/139/HanaganSheli.apk",
-   "sha256": "819f91439fc3373263e5549986fff21057ce1ba57ba88420c414f0e84698a6ee"
+   "version": 27,
+   "file": "r/141/HanaganSheli.apk",
+   "sha256": "94afaf984abad1545b4592e40ce807b53b4566ecd1f96f0713f3113ca3e3cb6b"
   }
  },
  "windows": {
   "code": {
-   "file": "r/140/pc.json",
-   "sha256": "b7b7439dc16e7279d4f3a4691bba7915676be917df242c4b7b5b0fcd60926cc4"
+   "file": "r/141/pc.json",
+   "sha256": "c953dc2ad467644e4417403ffffa7ee600b0b46d9f955f9da9e5282f45e97cb1"
   }
  }
 }
