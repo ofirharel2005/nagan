@@ -1,21 +1,21 @@
 {
- "version": 110,
- "notes": "נגן במחשב: כפתור שפות לבחירת כתוביות ושמע (דיבוב)",
+ "version": 111,
+ "notes": "טלפון: כפתור שידור מסך לטלוויזיה בהגדרות",
  "android": {
   "code": {
-   "file": "r/110/index.html",
-   "sha256": "cd75c205137a0b9836006df9022f656397ab370fbc742eb07ea8790170df3194"
+   "file": "r/111/index.html",
+   "sha256": "709e2c5f8c705cb4ff5379a45f1c9b8193b99d6807f948f5f9e0dd39d4a090bd"
   },
   "app": {
-   "version": 8,
-   "file": "r/101/HanaganSheli.apk",
-   "sha256": "14ed76c7165c77a9e0cbfecab31120dbbf34be1849286e8ae39fbf05d39c6cf9"
+   "version": 9,
+   "file": "r/111/HanaganSheli.apk",
+   "sha256": "e47f4534d08dde90593bc7c2d86ab2bea1fa2eddec155756afd71a20e77edee9"
   }
  },
  "windows": {
   "code": {
-   "file": "r/110/pc.json",
-   "sha256": "ab82004641bb5895fafc4180a9ca12aa80920a6926b39619fc878121e2d56fd0"
+   "file": "r/111/pc.json",
+   "sha256": "ea4411fc3cf0728f103d8229b410ab457e9588ff4eee597ab631386a23d2fc77"
   }
  }
 }

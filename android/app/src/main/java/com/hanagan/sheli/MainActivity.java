@@ -156,6 +156,19 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** Opens the phone's own screen-cast chooser: the whole screen then shows on the TV. */
+        @JavascriptInterface
+        public void cast() {
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent("android.settings.CAST_SETTINGS"));
+                } catch (Exception e) {
+                    try { startActivity(new Intent("android.settings.WIFI_DISPLAY_SETTINGS")); }
+                    catch (Exception e2) { /* no screen-cast settings on this phone */ }
+                }
+            });
+        }
+
         /** What is installed, so that the interface can tell whether the server has something newer. */
         @JavascriptInterface
         public String about() {
