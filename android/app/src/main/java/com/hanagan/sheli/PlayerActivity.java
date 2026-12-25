@@ -373,6 +373,17 @@ public class PlayerActivity extends Activity {
             return true;
         }
         boolean failedNow = error.getVisibility() == View.VISIBLE;
+        // Left or right with nothing on screen: the controls come up with the seek bar in focus, and the key moves the film
+        if ((k == KeyEvent.KEYCODE_DPAD_LEFT || k == KeyEvent.KEYCODE_DPAD_RIGHT) && !live && !failedNow
+                && !view.isControllerFullyVisible()) {
+            view.showController();
+            View bar = view.findViewById(R.id.exo_progress);
+            if (bar != null) {
+                bar.requestFocus();
+                bar.dispatchKeyEvent(e);
+                return true;
+            }
+        }
         // While watching live TV with nothing on screen, up/down on the remote zaps.
         boolean zap = live && !failedNow && !view.isControllerFullyVisible();
         int step = 0;
