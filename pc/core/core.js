@@ -7,7 +7,9 @@ const crypto = require("crypto"), fs = require("fs"), os = require("os"), path =
 const UA = "HanaganSheli/1.0 (Windows)", HOME = "app://ui/";
 let win, mpv;
 
-if (!app.requestSingleInstanceLock()) app.quit();
+// A second start (a link, or the icon clicked twice) only wakes the open window. main.js has already marked the downloaded
+// copy as "being tried"; unless that is cleared here, the next start takes it for a failed update and deletes it.
+if (!app.requestSingleInstanceLock()) { global.hanaganReady(); app.exit(); }
 // Links from Watchlist: serieshub://open?... Windows starts the app with the link as an argument.
 const linkIn = argv => { const a = argv.find(x => /^serieshub:/i.test(x)); try { return a ? new URL(a).search.slice(1, 2000) : null; } catch { return null; } };
 const openLink = q => { if (win && q) win.webContents.executeJavaScript(`window.openLink&&openLink(${JSON.stringify(q)})`).catch(() => {}); };
