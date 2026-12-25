@@ -1,10 +1,10 @@
 {
- "version": 135,
- "notes": "הנגן: השמע, הכתוביות והמהירות נפתחים בפאנל יפה בצד, כמו במחשב (בטלוויזיה ובטלפון)",
+ "version": 136,
+ "notes": "במחשב: לחיצה על התמונה עוצרת או ממשיכה את הסרט",
  "android": {
   "code": {
-   "file": "r/135/index.html",
-   "sha256": "87f9270cfb8cb554ecac61d297e5e7d1fec203dcc2faf0cf564650dbbef37856"
+   "file": "r/136/index.html",
+   "sha256": "d6055b3d691b76c4203f9fd04f91b4ac2e553a440fe63d36b307128fe17b4d32"
   },
   "app": {
    "version": 24,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/135/pc.json",
-   "sha256": "f34c2303124173eabb3a60d18611faee805c3c59a2b57599afe480c37aa5bf62"
+   "file": "r/136/pc.json",
+   "sha256": "7a22b33ca14a1fc6656137def7aba3197fbf135cdec49387d2d4a017e6199cd4"
   }
  }
 }

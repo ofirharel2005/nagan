@@ -690,9 +690,9 @@ mp.observe_property("mouse-pos", "native", function(_, p)
     lastMouse = p
 end)
 
--- a click: a button, a place on the seek bar, or nothing when the controls are not shown
+-- a click: a button, a place on the seek bar, or the picture itself, which stops or resumes the film
 mp.add_forced_key_binding("MBTN_LEFT", "hanagan-click", function()
-    if not visible then show(); return end
+    if not visible then show(); mp.commandv("cycle", "pause"); return end
     local p = mp.get_property_native("mouse-pos")
     if not p then return end
     show()
@@ -711,7 +711,8 @@ mp.add_forced_key_binding("MBTN_LEFT", "hanagan-click", function()
             return
         end
     end
-    if menuOpen then menuOpen = false; draw() end
+    if menuOpen then menuOpen = false; draw(); return end
+    mp.commandv("cycle", "pause") -- a click on the picture itself stops or resumes it
 end)
 
 -- the mouse wheel scrolls the open list of tracks; otherwise it changes the volume as before
