@@ -1,21 +1,21 @@
 {
- "version": 134,
- "notes": "הנגן: ברשימת הפרקים יש תמונה ליד כל פרק (בטלוויזיה, בטלפון ובמחשב)",
+ "version": 135,
+ "notes": "הנגן: השמע, הכתוביות והמהירות נפתחים בפאנל יפה בצד, כמו במחשב (בטלוויזיה ובטלפון)",
  "android": {
   "code": {
-   "file": "r/134/index.html",
-   "sha256": "7bf2c2959202cc456b1557a5f419498c0f0e7c036cd338fe096b6cf581f644a9"
+   "file": "r/135/index.html",
+   "sha256": "87f9270cfb8cb554ecac61d297e5e7d1fec203dcc2faf0cf564650dbbef37856"
   },
   "app": {
-   "version": 23,
-   "file": "r/134/HanaganSheli.apk",
-   "sha256": "58b6cd5fc04e9dbbd1d24c10cc7cb25292aa9fb21f1345205a0055e13ce190b9"
+   "version": 24,
+   "file": "r/135/HanaganSheli.apk",
+   "sha256": "f176d577743a22f7181829154d5fda9808f1eb298ae90915f9bb14611a7989a6"
   }
  },
  "windows": {
   "code": {
-   "file": "r/134/pc.json",
-   "sha256": "b340450d233c9f36ac667e5b878082006c8666f5461fef32ef3903cfdeca2114"
+   "file": "r/135/pc.json",
+   "sha256": "f34c2303124173eabb3a60d18611faee805c3c59a2b57599afe480c37aa5bf62"
   }
  }
 }

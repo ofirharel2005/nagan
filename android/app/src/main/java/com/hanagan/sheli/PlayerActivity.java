@@ -7,7 +7,6 @@ import android.os.Looper;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
-import android.app.AlertDialog;
 import android.graphics.Bitmap;
 import android.media.MediaMetadataRetriever;
 import android.widget.ImageView;
@@ -15,6 +14,7 @@ import androidx.media3.ui.DefaultTimeBar;
 import androidx.media3.ui.TimeBar;
 import java.util.HashMap;
 import android.widget.TextView;
+import android.widget.FrameLayout;
 import android.widget.ArrayAdapter;
 import android.widget.ListView;
 import android.view.ViewGroup;
@@ -49,7 +49,11 @@ import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory;
 import androidx.media3.ui.CaptionStyleCompat;
 import androidx.media3.ui.PlayerView;
-import androidx.media3.ui.TrackSelectionDialogBuilder;
+import androidx.media3.common.Format;
+import androidx.media3.common.TrackSelectionOverride;
+import androidx.media3.common.TrackSelectionParameters;
+import androidx.media3.common.Tracks;
+import android.graphics.Typeface;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -150,9 +154,17 @@ public class PlayerActivity extends Activity {
         episodesList.setOnItemClickListener((parent, row, position, id) -> playEpisode(position));
         findViewById(R.id.custom_info).setOnClickListener(v -> note(title.getText().toString()));
         // the subtitles (CC) and the dubbing (the speaker) open their lists, and the speed opens its own list
-        findViewById(R.id.exo_subtitle).setOnClickListener(v -> trackList(C.TRACK_TYPE_TEXT, "כתוביות"));
-        findViewById(R.id.exo_settings).setOnClickListener(v -> trackList(C.TRACK_TYPE_AUDIO, "שמע (דיבוב)"));
-        findViewById(R.id.custom_speed).setOnClickListener(v -> speedList());
+        findViewById(R.id.exo_subtitle).setOnClickListener(v -> showSide("subs"));
+        findViewById(R.id.exo_settings).setOnClickListener(v -> showSide("audio"));
+        findViewById(R.id.custom_speed).setOnClickListener(v -> showSide("speed"));
+        sidePanel = findViewById(R.id.side_panel);
+        sideTitle = findViewById(R.id.side_title);
+        sideList = findViewById(R.id.side_list);
+        sideList2 = findViewById(R.id.side_list2);
+        sideList.setDivider(null);
+        sideList2.setDivider(null);
+        sideList.setOnItemClickListener((parent, row, position, id) -> pickRow(leftRows.get(position)));
+        sideList2.setOnItemClickListener((parent, row, position, id) -> pickRow(rightRows.get(position)));
         findViewById(R.id.custom_close).setOnClickListener(v -> finish());
         findViewById(R.id.custom_compress).setOnClickListener(v -> finish());
         view.setShowRewindButton(!live);
@@ -214,27 +226,175 @@ public class PlayerActivity extends Activity {
         load();
     }
 
-    /** The list of subtitles or of the dubbing, with the one that plays chosen. */
-    private void trackList(int type, String title) {
-        if (player == null) return;
-        new TrackSelectionDialogBuilder(this, title, player, type).build().show();
+    // ---- the speed, audio and subtitles panels: a dark panel at the side, the chosen item in gold with a tick.
+    // The speed panel is on the left, the others on the right, as on the computer. The audio delay is not on this player.
+
+    /** One row of a panel. A row that does not keep the panel open closes it when it is picked. */
+    private static final class Row {
+        final String label;
+        final boolean on, keepOpen;
+        final Runnable pick;
+
+        Row(String label, boolean on, boolean keepOpen, Runnable pick) {
+            this.label = label;
+            this.on = on;
+            this.keepOpen = keepOpen;
+            this.pick = pick;
+        }
     }
 
-    /** The list of speeds; the one that plays now is marked. */
-    private void speedList() {
+    private class RowAdapter extends ArrayAdapter<Row> {
+        RowAdapter(List<Row> rows) {
+            super(PlayerActivity.this, 0, rows);
+        }
+
+        @Override
+        public View getView(int position, View convertView, ViewGroup parent) {
+            TextView row = convertView instanceof TextView ? (TextView) convertView : new TextView(PlayerActivity.this);
+            Row r = getItem(position);
+            row.setPadding(dp(18), dp(14), dp(18), dp(14));
+            row.setTextSize(20);
+            row.setText(r.on ? r.label + "  \u2713" : r.label);
+            row.setTypeface(null, r.on ? Typeface.BOLD : Typeface.NORMAL);
+            row.setTextColor(r.on ? 0xFF000000 : (r.pick == null ? 0xFF9A9A9A : 0xFFFFFFFF));
+            row.setBackgroundResource(r.on ? R.drawable.bg_choice_on : 0);
+            return row;
+        }
+    }
+
+    private String sideKind = "";
+    private String subLang;  // the language picked in the subtitles panel (null: none)
+    private View sidePanel;
+    private TextView sideTitle;
+    private ListView sideList, sideList2;
+    private List<Row> leftRows = new ArrayList<>(), rightRows = new ArrayList<>();
+
+    /** Opens the speed ("speed"), audio ("audio") or subtitles ("subs") panel. */
+    private void showSide(String kind) {
         if (player == null) return;
-        final float[] values = {0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f};
-        final String[] names = {"0.5x", "0.75x", "1x", "1.25x", "1.5x", "2x"};
-        int checked = 2;
-        float now = player.getPlaybackParameters().speed;
-        for (int i = 0; i < values.length; i++) if (Math.abs(values[i] - now) < 0.01f) checked = i;
-        new AlertDialog.Builder(this)
-                .setTitle("מהירות ניגון")
-                .setSingleChoiceItems(names, checked, (d, which) -> {
-                    player.setPlaybackParameters(new PlaybackParameters(values[which]));
-                    d.dismiss();
-                })
-                .show();
+        sideKind = kind;
+        boolean subs = kind.equals("subs");
+        FrameLayout.LayoutParams size = (FrameLayout.LayoutParams) sidePanel.getLayoutParams();
+        size.width = Math.round(getResources().getDisplayMetrics().widthPixels * (subs ? 0.56f : 0.36f));
+        size.gravity = (kind.equals("speed") ? Gravity.START : Gravity.END) | Gravity.FILL_VERTICAL;
+        sidePanel.setLayoutParams(size);
+        if (subs) subLang = selectedTextLanguage();
+        sidePanel.setVisibility(View.VISIBLE);
+        buildSide();
+        sideList.requestFocus();
+    }
+
+    private void hideSide() {
+        sidePanel.setVisibility(View.GONE);
+    }
+
+    private void pickRow(Row r) {
+        if (r.pick != null) r.pick.run();
+        if (r.keepOpen) buildSide(); else hideSide();
+    }
+
+    /** Fills the panel with the rows of its kind, the chosen ones marked. */
+    private void buildSide() {
+        leftRows = new ArrayList<>();
+        rightRows = new ArrayList<>();
+        boolean two = sideKind.equals("subs");
+        sideList2.setVisibility(two ? View.VISIBLE : View.GONE);
+        if (sideKind.equals("speed")) {
+            sideTitle.setText("Playback speed");
+            float now = player.getPlaybackParameters().speed;
+            for (float v : new float[]{0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f}) {
+                final float speed = v;
+                String name = (v == (int) v ? String.valueOf((int) v) : String.valueOf(v)) + "x";
+                leftRows.add(new Row(name, Math.abs(now - v) < 0.01f, false,
+                        () -> player.setPlaybackParameters(new PlaybackParameters(speed))));
+            }
+        } else if (sideKind.equals("audio")) {
+            sideTitle.setText("Audio Tracks");
+            for (Tracks.Group g : player.getCurrentTracks().getGroups()) {
+                if (g.getType() == C.TRACK_TYPE_AUDIO) addTrackRows(g, leftRows);
+            }
+        } else {
+            sideTitle.setText("Subtitles");
+            List<String> langs = new ArrayList<>();
+            for (Tracks.Group g : textGroups()) {
+                String l = languageOf(g);
+                if (!langs.contains(l)) langs.add(l);
+            }
+            boolean none = selectedTextLanguage() == null;
+            leftRows.add(new Row("None", none, true, () -> {
+                player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
+                        .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).build());
+                subLang = null;
+            }));
+            for (String l : langs) {
+                final String lang = l;
+                leftRows.add(new Row(lang, lang.equals(subLang), true, () -> subLang = lang));
+            }
+            if (subLang == null) {
+                rightRows.add(new Row("None", false, true, null));
+            } else {
+                for (Tracks.Group g : textGroups()) {
+                    if (languageOf(g).equals(subLang)) addTrackRows(g, rightRows);
+                }
+            }
+            sideList2.setAdapter(new RowAdapter(rightRows));
+        }
+        sideList.setAdapter(new RowAdapter(leftRows));
+    }
+
+    /** The rows of the tracks of one group (audio or subtitles that the player can play). */
+    private void addTrackRows(Tracks.Group g, List<Row> rows) {
+        for (int i = 0; i < g.getMediaTrackGroup().length; i++) {
+            if (!g.isTrackSupported(i)) continue;
+            final Tracks.Group group = g;
+            final int track = i;
+            rows.add(new Row(trackName(g.getTrackFormat(i), g.getType()), g.isTrackSelected(i), false,
+                    () -> chooseTrack(group, track)));
+        }
+    }
+
+    /** Plays the track chosen in a panel, and turns its kind back on when it was off. */
+    private void chooseTrack(Tracks.Group g, int track) {
+        player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
+                .setOverrideForType(new TrackSelectionOverride(g.getMediaTrackGroup(), track))
+                .setTrackTypeDisabled(g.getType(), false)
+                .build());
+    }
+
+    private List<Tracks.Group> textGroups() {
+        List<Tracks.Group> out = new ArrayList<>();
+        for (Tracks.Group g : player.getCurrentTracks().getGroups()) {
+            if (g.getType() == C.TRACK_TYPE_TEXT) out.add(g);
+        }
+        return out;
+    }
+
+    private String languageOf(Tracks.Group g) {
+        String l = g.getMediaTrackGroup().length > 0 ? g.getTrackFormat(0).language : null;
+        return l == null || l.isEmpty() ? "und" : l;
+    }
+
+    /** The language of the subtitles now showing, or null when there are none. */
+    private String selectedTextLanguage() {
+        for (Tracks.Group g : textGroups()) {
+            for (int i = 0; i < g.getMediaTrackGroup().length; i++) {
+                if (g.isTrackSelected(i)) return languageOf(g);
+            }
+        }
+        return null;
+    }
+
+    /** A track's name: its language, then its channels and codec in brackets. */
+    private String trackName(Format f, int type) {
+        String lang = f.language == null || f.language.isEmpty() ? "" : f.language;
+        List<String> extra = new ArrayList<>();
+        if (type == C.TRACK_TYPE_AUDIO) {
+            if (f.channelCount > 0) extra.add(f.channelCount + "ch");
+            if (f.codecs != null) extra.add(f.codecs.startsWith("mp4a") ? "AAC" : f.codecs);
+        }
+        String name = lang.isEmpty() ? (f.label != null ? f.label : "track") : lang;
+        if (type == C.TRACK_TYPE_TEXT && f.label != null && !f.label.isEmpty()) name = f.label;
+        return extra.isEmpty() ? name : name + " (" + String.join(", ", extra) + ")";
     }
 
     /** The picture of the place the remote is on, above the seek bar. */
@@ -578,7 +738,14 @@ public class PlayerActivity extends Activity {
     public boolean dispatchKeyEvent(KeyEvent e) {
         if (items == null) return super.dispatchKeyEvent(e);
         int k = e.getKeyCode();
-        // with the episodes panel open, Back closes it and the other keys move through the list
+        // with a panel open, Back closes it and the other keys move through its list
+        if (sidePanel.getVisibility() == View.VISIBLE) {
+            if (k == KeyEvent.KEYCODE_BACK) {
+                if (e.getAction() == KeyEvent.ACTION_UP) hideSide();
+                return true;
+            }
+            return super.dispatchKeyEvent(e);
+        }
         if (episodesPanel.getVisibility() == View.VISIBLE) {
             if (k == KeyEvent.KEYCODE_BACK) {
                 if (e.getAction() == KeyEvent.ACTION_UP) hideEpisodes();

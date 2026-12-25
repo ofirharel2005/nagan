@@ -14,6 +14,7 @@ local overlay = mp.create_osd_overlay("ass-events")
 local visible, shownAt, lastMouse = false, 0, nil
 local menuOpen = false  -- the list of subtitles and audio tracks is open
 local menuScroll = 0    -- first row of that list that is shown
+local subLang = nil     -- the language picked in the subtitles panel (nil: none)
 local boxes = {}        -- clickable places from the last drawing
 local pictures = {}     -- second -> raw picture data, or "loading"
 local pictureCount = 0
@@ -370,6 +371,154 @@ local function episodesPanel(W, H, out)
     syncThumbs(spec)
 end
 
+-- a rounded rectangle, for the chosen row and the buttons of the panels
+local function roundRect(x, y, w, h, r)
+    local p = {}
+    local function corner(cx, cy, a1)
+        for i = 0, 6 do
+            local a = a1 + (math.pi / 2) * i / 6
+            p[#p + 1] = cx + r * math.cos(a); p[#p + 1] = cy + r * math.sin(a)
+        end
+    end
+    corner(x + w - r, y + r, -math.pi / 2)
+    corner(x + w - r, y + h - r, 0)
+    corner(x + r, y + h - r, math.pi / 2)
+    corner(x + r, y + r, math.pi)
+    return poly(p)
+end
+
+-- text with its own colour and weight (the colour in the usual hex, not reversed)
+local function styled(str, x, y, size, anchor, color, bold)
+    return string.format("{\\an%d\\pos(%d,%d)\\fs%d\\b%d\\bord0\\shad0\\1c&H%s&}%s",
+        anchor, ii(x), ii(y), ii(size), bold and 1 or 0, color, str)
+end
+
+local function trackLabel(t)
+    local ch = (t["demux-channels"] or ""):gsub("%(.-%)", "")
+    if ch:match("^unknown") then ch = "" end
+    local codec = t.codec and string.upper(t.codec) or ""
+    local parts = {}
+    if t.lang and t.lang ~= "" then parts[#parts + 1] = t.lang else parts[#parts + 1] = "track " .. tostring(t.id) end
+    local extra = {}
+    if ch ~= "" then extra[#extra + 1] = ch end
+    if codec ~= "" then extra[#extra + 1] = codec end
+    if #extra > 0 then parts[#parts + 1] = "(" .. table.concat(extra, ", ") .. ")" end
+    return table.concat(parts, " ")
+end
+
+-- the speed, audio and subtitles panels: a dark panel at the side, the chosen item in gold with a tick.
+-- The speed panel is on the left, the others on the right. Picking an item closes the panel; the delay buttons do not.
+local function sidePanel(kind, W, H, out)
+    boxes = {}
+    local pad = math.floor(H * 0.035)
+    local pw = math.floor(W * (kind == "subs" and 0.56 or 0.36))
+    local px1 = kind == "speed" and 0 or (W - pw)
+    local px2 = px1 + pw
+    out[#out + 1] = drawing(rect(px1, 0, pw, H), "0C0C0C", "38")
+
+    local tsize = math.floor(H * 0.052)
+    local ty = pad + math.floor(tsize * 0.6)
+    local titles = { speed = "Playback speed", audio = "Audio Tracks", subs = "Subtitles" }
+    out[#out + 1] = styled(titles[kind], px1 + pad, ty, tsize, 4, WHITE, false)
+    local top = ty + math.floor(tsize * 0.8) + pad
+    local rowH = math.floor(H * 0.066)
+    local fs = math.floor(H * 0.03)
+    local small = math.floor(H * 0.023)
+    local radius = math.floor(rowH * 0.22)
+
+    -- one row of a list; a row that is on is gold with a black tick
+    local function listRow(x1, x2, yy, label, sub, on, action, keep)
+        if on then
+            out[#out + 1] = drawing(roundRect(x1, yy + 4, x2 - x1, rowH - 8, radius), GOLD, "00")
+            local cy, cx = yy + rowH * 0.5, x2 - pad * 0.9
+            local t = math.max(2, math.floor(fs * 0.22))
+            out[#out + 1] = drawing(line(cx - fs * 0.5, cy, cx - fs * 0.1, cy + fs * 0.4, t) .. line(cx - fs * 0.1, cy + fs * 0.4, cx + fs * 0.5, cy - fs * 0.4, t), "000000", "00")
+            out[#out + 1] = styled(label, x1 + pad * 0.8, sub and (yy + rowH * 0.4) or (yy + rowH * 0.5), fs, 4, "000000", true)
+            if sub then out[#out + 1] = styled(sub, x1 + pad * 0.8, yy + rowH * 0.74, small, 4, "1A1A1A", false) end
+        else
+            out[#out + 1] = styled(label, x1 + pad * 0.8, sub and (yy + rowH * 0.4) or (yy + rowH * 0.5), fs, 4, WHITE, false)
+            if sub then out[#out + 1] = styled(sub, x1 + pad * 0.8, yy + rowH * 0.74, small, 4, "A9A9A9", false) end
+        end
+        if action then
+            boxes[#boxes + 1] = { x1 = x1, y1 = yy, x2 = x2, y2 = yy + rowH, action = function()
+                action()
+                if not keep then menuOpen = false end
+                redraw()
+            end }
+        end
+    end
+
+    if kind == "speed" then
+        local cur = mp.get_property_number("speed", 1)
+        for i, v in ipairs({ 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2 }) do
+            listRow(px1 + pad, px2 - pad, top + rowH * (i - 1), string.format("%gx", v), nil,
+                math.abs(cur - v) < 0.01, function() mp.set_property("speed", v) end)
+        end
+
+    elseif kind == "audio" then
+        local tracks = mp.get_property_native("track-list") or {}
+        local n = 0
+        for _, t in ipairs(tracks) do
+            if t.type == "audio" then
+                n = n + 1
+                local id = t.id
+                listRow(px1 + pad, px2 - pad, top + rowH * 1.25 * (n - 1), trackLabel(t), t.title, t.selected,
+                    function() mp.set_property("aid", id) end)
+            end
+        end
+        -- the delay of the sound, in steps of 50 ms
+        local y = top + rowH * 1.25 * n + pad
+        out[#out + 1] = styled("Audio Delay", px1 + pad, y, small, 4, "A9A9A9", false)
+        local by = y + pad * 0.8
+        local bh = math.floor(rowH * 0.8)
+        local function button(x1, w, label, action)
+            out[#out + 1] = drawing(roundRect(x1, by, w, bh, radius), "FFFFFF", "E8")
+            out[#out + 1] = styled(label, x1 + w / 2, by + bh / 2, fs, 5, "000000", false)
+            boxes[#boxes + 1] = { x1 = x1, y1 = by, x2 = x1 + w, y2 = by + bh, action = function() action(); redraw() end }
+        end
+        local d = mp.get_property_number("audio-delay", 0) or 0
+        local bw = math.floor(pw * 0.14)
+        button(px1 + pad, bw, "-", function() mp.set_property_number("audio-delay", math.floor((d - 0.05) * 1000 + 0.5) / 1000) end)
+        out[#out + 1] = styled(string.format("%+.3fs", d), px1 + pad + bw + pad * 0.8 + (pw * 0.14), by + bh / 2, fs, 5, WHITE, false)
+        button(px1 + pad + bw + pad * 0.8 + pw * 0.28, bw, "+", function() mp.set_property_number("audio-delay", math.floor((d + 0.05) * 1000 + 0.5) / 1000) end)
+        local rw = math.floor(pw * 0.26)
+        button(px2 - pad - rw, rw, "Reset", function() mp.set_property_number("audio-delay", 0) end)
+
+    else -- subtitles: the languages on the left, the subtitles of the chosen language on the right
+        local tracks = mp.get_property_native("track-list") or {}
+        local subs = {}
+        for _, t in ipairs(tracks) do if t.type == "sub" then subs[#subs + 1] = t end end
+        local colL = px1 + pad
+        local colR = px1 + math.floor(pw * 0.42)
+        local colLx2 = colR - pad
+        out[#out + 1] = styled("Languages", colL, top, small, 4, "A9A9A9", false)
+        out[#out + 1] = styled("Subtitles", colR, top, small, 4, "A9A9A9", false)
+        local y0 = top + rowH * 0.6
+        local langs, seen = {}, {}
+        for _, t in ipairs(subs) do
+            local key = t.lang or "und"
+            if not seen[key] then seen[key] = true; langs[#langs + 1] = key end
+        end
+        listRow(colL, colLx2, y0, "None", nil, subLang == nil, function() mp.set_property("sid", "no") subLang = nil end, true)
+        for i, key in ipairs(langs) do
+            listRow(colL, colLx2, y0 + rowH * i, key, nil, subLang == key, function() subLang = key end, true)
+        end
+        if subLang == nil then
+            out[#out + 1] = styled("None", colR + pad * 0.8, y0 + rowH * 0.5, fs, 4, "9A9A9A", false)
+        else
+            local n = 0
+            for _, t in ipairs(subs) do
+                if (t.lang or "und") == subLang then
+                    n = n + 1
+                    local id = t.id
+                    listRow(colR, px2 - pad, y0 + rowH * (n - 1), t.title ~= nil and t.title ~= "" and t.title or ("track " .. tostring(t.id)), nil, t.selected,
+                        function() mp.set_property("sid", id) end)
+                end
+            end
+        end
+    end
+end
+
 local function draw()
     local W, H = mp.get_osd_size()
     if not W or W <= 0 or not H or H <= 0 then return end
@@ -447,6 +596,12 @@ local function draw()
         if menuOpen == kind then menuOpen = false else menuOpen = kind end
         menuScroll = 0
         if menuOpen == "episodes" then menuScroll = math.max(0, (mp.get_property_number("playlist-pos", 0) or 0) - 2) end
+        if menuOpen == "subs" then
+            subLang = nil
+            for _, t in ipairs(mp.get_property_native("track-list") or {}) do
+                if t.type == "sub" and t.selected then subLang = t.lang or "und" end
+            end
+        end
         draw()
     end
     button("pip", 105, function() mp.commandv("cycle", "ontop") end)
@@ -495,79 +650,7 @@ local function draw()
     if menuOpen == "episodes" then
         episodesPanel(W, H, out)
     elseif menuOpen then
-        local lines = {}
-        if menuOpen == "speed" then
-            lines[1] = { text = "מהירות ניגון", header = true }
-            local cur = mp.get_property_number("speed", 1)
-            for _, v in ipairs({ 0.5, 0.75, 1, 1.25, 1.5, 2 }) do
-                lines[#lines + 1] = { text = v .. "x", on = math.abs(cur - v) < 0.01, action = function() mp.set_property("speed", v) end }
-            end
-        else
-            local tracks = mp.get_property_native("track-list") or {}
-            local subs, auds = {}, {}
-            for _, t in ipairs(tracks) do
-                if t.type == "sub" then subs[#subs + 1] = t elseif t.type == "audio" then auds[#auds + 1] = t end
-            end
-            local function label(t, fallback)
-                local parts = {}
-                if t.title and t.title ~= "" then parts[#parts + 1] = t.title end
-                if t.lang and t.lang ~= "" then parts[#parts + 1] = t.lang end
-                if #parts == 0 then parts[1] = fallback .. " " .. tostring(t.id) end
-                return table.concat(parts, " - ")
-            end
-            if menuOpen == "subs" then
-                local anySub = false
-                for _, t in ipairs(subs) do if t.selected then anySub = true end end
-                lines[#lines + 1] = { text = "כתוביות", header = true }
-                lines[#lines + 1] = { text = "ללא כתוביות", on = not anySub, action = function() mp.set_property("sid", "no") end }
-                for _, t in ipairs(subs) do
-                    local id = t.id
-                    lines[#lines + 1] = { text = label(t, "כתובית"), on = t.selected, action = function() mp.set_property("sid", id) end }
-                end
-            else
-                lines[#lines + 1] = { text = "שמע (דיבוב)", header = true }
-                for _, t in ipairs(auds) do
-                    local id = t.id
-                    lines[#lines + 1] = { text = label(t, "שמע"), on = t.selected, action = function() mp.set_property("aid", id) end }
-                end
-            end
-        end
-        local PANEL = "19170E"
-        local rowH = math.floor(H * 0.04)
-        local fs = math.floor(H * 0.024)
-        local pad = math.floor(H * 0.012)
-        local pw = math.floor(H * 0.36)
-        local maxRows = math.floor(H * 0.5 / rowH)            -- never more than about half the screen high
-        local anchorX = ({ speed = 163, subs = 221, audio = 279 })[menuOpen] or 279
-        local px1 = math.max(8, math.min(W - pw - 8, L(anchorX) - pw / 2))
-        local px2 = px1 + pw
-        local shown = lines
-        if #lines > maxRows then                             -- a window of the list, moved with the mouse wheel
-            if menuScroll > #lines - maxRows then menuScroll = #lines - maxRows end
-            if menuScroll < 0 then menuScroll = 0 end
-            shown = {}
-            for i = menuScroll + 1, menuScroll + maxRows do shown[#shown + 1] = lines[i] end
-        end
-        local contentH = rowH * #shown + pad * 2
-        local pbot = cy - 30 * s
-        local ptop = pbot - contentH
-        out[#out + 1] = drawing(rect(px1, ptop, pw, contentH), PANEL, "28")
-        for i, ln in ipairs(shown) do
-            local y0 = ptop + pad + rowH * (i - 1)
-            local yc = math.floor(y0 + rowH / 2)
-            if ln.header then
-                out[#out + 1] = colored(ln.text, px2 - pad, yc, math.floor(fs * 0.9), 6, GOLD)
-                out[#out + 1] = drawing(rect(px1 + pad, y0 + rowH - 2, pw - pad * 2, 1), GOLD, "80")
-            else
-                if ln.on then
-                    out[#out + 1] = drawing(rect(px1 + math.floor(pad / 2), y0 + math.floor(rowH * 0.12), pw - pad, math.floor(rowH * 0.76)), GOLD, "66")
-                    out[#out + 1] = drawing(rect(px1 + pad, yc - math.floor(H * 0.005), math.floor(H * 0.01), math.floor(H * 0.01)), GOLD, "00")
-                end
-                out[#out + 1] = colored(ln.text, px2 - pad * 2, yc, fs, 6, WHITE)
-                local act = ln.action
-                boxes[#boxes + 1] = { x1 = px1, y1 = y0, x2 = px2, y2 = y0 + rowH, action = function() act(); menuOpen = false; draw() end }
-            end
-        end
+        sidePanel(menuOpen, W, H, out)
     end
 
     if menuOpen ~= "episodes" then syncThumbs({}) end
