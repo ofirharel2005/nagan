@@ -1,10 +1,10 @@
 {
- "version": 150,
- "notes": "מסך הבית נפתח מהר יותר: הרשימות נשמרות במכשיר ומתעדכנות ברקע (app 36)",
+ "version": 151,
+ "notes": "מסך הבית: קו חיפוש למעלה, בדיוק כמו מסך החיפוש",
  "android": {
   "code": {
-   "file": "r/150/index.html",
-   "sha256": "dd48dc142577161f46f272c432c3f5f2da05b3e811b69588d2c38fb296b789f5"
+   "file": "r/151/index.html",
+   "sha256": "b51bbae4dbd8a39bca0b849fcd3fbcd8d3ca20b5738720f6e4ac29b504f64604"
   },
   "app": {
    "version": 36,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/150/pc.json",
-   "sha256": "eb1227423d7693a00d61791e19b6c585651691b782150661521a11d808426f35"
+   "file": "r/151/pc.json",
+   "sha256": "7233a231010eb77f5f4c39c571020651b0ab667908af7c41f0daeb016fb776e5"
   }
  }
 }
