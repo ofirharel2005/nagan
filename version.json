@@ -1,10 +1,10 @@
 {
- "version": 166,
- "notes": "העתקת כל הסרטים והסדרות עם מזהה IMDb ליד כל שם",
+ "version": 167,
+ "notes": "כפתור 'לצפייה ב-SeriesHub' באפליקציה Watchlist פותח כאן את הדף של הסדרה או הסרט",
  "android": {
   "code": {
-   "file": "r/166/index.html",
-   "sha256": "d9a0fb6b37686121fef6020394b425b2ed7b4dd82352f314ef6827ffc7fa7503"
+   "file": "r/167/index.html",
+   "sha256": "b347c096a1b0416bb80e13cc0e09d68c52c7285f3b2e6d310b73b35cd961d2b1"
   },
   "app": {
    "version": 36,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/166/pc.json",
-   "sha256": "fcfb2cbec27ff84bf7633349db4e1bad6e2670bf3e187ae76e2cec413a95a2b1"
+   "file": "r/167/pc.json",
+   "sha256": "8f1854bba269a425c0a9390168554b2772b08c20c12d44061513c445e5b7f602"
   }
  }
 }

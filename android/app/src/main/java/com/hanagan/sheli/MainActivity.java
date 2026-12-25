@@ -26,11 +26,14 @@ public class MainActivity extends Activity {
     static final String USER_AGENT = "HanaganSheli/1.0 (Android)";
     private WebView web;
     private Updates updates;
+    private String link; // a Watchlist link that waits for the interface to start
+    private boolean started;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         updates = new Updates(this);
+        if (state == null) link = linkIn(getIntent());
         web = new WebView(this);
         web.setBackgroundColor(0xFF0E1719);
         setContentView(web);
@@ -65,6 +68,29 @@ public class MainActivity extends Activity {
         });
         web.loadUrl("https://" + HOST + "/");
         web.requestFocus();
+    }
+
+    /** The part after "?" of serieshub://open?..., or null. The interface only looks the title up and shows its page. */
+    private static String linkIn(Intent i) {
+        Uri u = i == null || !Intent.ACTION_VIEW.equals(i.getAction()) ? null : i.getData();
+        if (u == null || !"serieshub".equals(u.getScheme()) || !u.isHierarchical()) return null;
+        return u.getEncodedQuery();
+    }
+
+    private void openLink() {
+        if (!started || link == null) return;
+        String q = link;
+        link = null;
+        web.evaluateJavascript("window.openLink&&openLink(" + JSONObject.quote(q) + ")", null);
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        String q = linkIn(i);
+        if (q == null) return;
+        link = q;
+        openLink();
     }
 
     private static InputStream text(String s) {
@@ -179,6 +205,10 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void ready() {
             updates.confirm();
+            runOnUiThread(() -> {
+                started = true;
+                openLink();
+            });
         }
 
         @JavascriptInterface

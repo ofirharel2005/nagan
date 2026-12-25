@@ -8,7 +8,12 @@ const UA = "HanaganSheli/1.0 (Windows)", HOME = "app://ui/";
 let win, mpv;
 
 if (!app.requestSingleInstanceLock()) app.quit();
-app.on("second-instance", () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+// Links from Watchlist: serieshub://open?... Windows starts the app with the link as an argument.
+const linkIn = argv => { const a = argv.find(x => /^serieshub:/i.test(x)); try { return a ? new URL(a).search.slice(1, 2000) : null; } catch { return null; } };
+const openLink = q => { if (win && q) win.webContents.executeJavaScript(`window.openLink&&openLink(${JSON.stringify(q)})`).catch(() => {}); };
+let firstLink = linkIn(process.argv);
+if (app.isPackaged) app.setAsDefaultProtocolClient("serieshub");
+app.on("second-instance", (e, argv) => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); openLink(linkIn(argv)); } });
 // Not marked "secure": logos and posters are often served over plain http.
 protocol.registerSchemesAsPrivileged([{ scheme: "app", privileges: { standard: true, supportFetchAPI: true } }]);
 
@@ -109,7 +114,7 @@ app.whenReady().then(() => {
   win.on("closed", () => { win = null; if (mpv) mpv.kill(); app.quit(); });
   ipcMain.on("play", (e, json) => { if (e.sender === win.webContents) play(json); });
   ipcMain.on("about", e => { e.returnValue = JSON.stringify({ platform: "windows", app: +app.getVersion().split(".")[0] }); });
-  ipcMain.on("ready", () => global.hanaganReady());
+  ipcMain.on("ready", () => { global.hanaganReady(); openLink(firstLink); firstLink = null; });
   ipcMain.on("update", (e, url, sha256) => { if (e.sender === win.webContents) update(url, sha256); });
   win.loadURL(HOME);
 });
