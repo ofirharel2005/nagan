@@ -38,6 +38,10 @@ const engine = () => process.platform !== "win32" ? "mpv"
   : app.isPackaged ? path.join(process.resourcesPath, "mpv", "mpv.exe") : path.join(app.getAppPath(), "mpv-win", "mpv.exe");
 const scripts = path.join(__dirname, "player").replace("app.asar" + path.sep, "app.asar.unpacked" + path.sep);
 
+// Whether the better-picture button was left on; the player writes the choice into "enhance".
+const enhanceFile = () => path.join(app.getPath("userData"), "enhance");
+const enhanced = () => { try { return fs.readFileSync(enhanceFile(), "utf8") === "1"; } catch { return false; } };
+
 // Where the opening of an episode is, {start, end} in seconds, or null. The two sites are filled in by viewers.
 async function findIntro(i) {
   if (!i || !(i.season > 0) || !(i.episode > 0)) return null;
@@ -59,11 +63,11 @@ function play(json) {
   // mpv runs inside this folder with relative names, so a Hebrew Windows user name cannot break a path.
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "hanagan-"));
   const line = s => String(s).replace(/[\r\n]+/g, " ");
-  fs.writeFileSync(path.join(dir, "items.json"), JSON.stringify({ ...req, exe: engine() }));
+  fs.writeFileSync(path.join(dir, "items.json"), JSON.stringify({ ...req, exe: engine(), enhance: enhanced() }));
   fs.writeFileSync(path.join(dir, "list.m3u"), "#EXTM3U\n" + req.items.map(i => `#EXTINF:-1,${line(i.title)}\n${line(i.urls[0])}\n`).join(""));
-  for (const f of ["hanagan.lua", "controls.lua", "input.conf", "black.png"]) fs.copyFileSync(path.join(scripts, f), path.join(dir, f));
+  for (const f of ["hanagan.lua", "controls.lua", "input.conf", "black.png", "ai.glsl"]) fs.copyFileSync(path.join(scripts, f), path.join(dir, f));
   const p = mpv = spawn(engine(), ["--no-config", "--ytdl=no", "--script=hanagan.lua", "--script=controls.lua", "--osc=no", "--osd-bar=no", "--input-conf=input.conf",
-    "--playlist=list.m3u", `--playlist-start=${req.index}`, "--fullscreen", "--force-window=immediate", "--hwdec=auto-safe",
+    "--playlist=list.m3u", `--playlist-start=${req.index}`, "--fullscreen", "--force-window=immediate", "--hwdec=auto-safe", "--vo=gpu-next,gpu,",
     `--user-agent=${UA}`, "--network-timeout=20", "--cache=yes", "--demuxer-max-bytes=150MiB", "--sub-auto=no", "--sub-font-size=38", "--sub-border-size=3",
     "--title=${media-title}", "--idle=yes", "--image-display-duration=inf", `--keep-open=${req.live ? "always" : "no"}`,
     ...(process.env.HANAGAN_MPV_ARGS || "").split(" ").filter(Boolean)], { cwd: dir, stdio: "ignore" });
@@ -80,6 +84,7 @@ function play(json) {
     if (over) return;
     over = true;
     clearInterval(ask);
+    try { fs.writeFileSync(enhanceFile(), fs.readFileSync(path.join(dir, "enhance"), "utf8") === "1" ? "1" : "0"); } catch { /* not touched this time */ }
     if (mpv === p) mpv = null;
     try {
       const r = fs.readFileSync(path.join(dir, "result.json"), "utf8");

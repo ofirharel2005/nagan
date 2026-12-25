@@ -12,6 +12,11 @@ import android.media.MediaMetadataRetriever;
 import android.widget.ImageView;
 import androidx.media3.ui.DefaultTimeBar;
 import androidx.media3.ui.TimeBar;
+import android.content.res.ColorStateList;
+import java.util.Collections;
+import androidx.media3.common.ColorInfo;
+import androidx.media3.exoplayer.DecoderReuseEvaluation;
+import androidx.media3.exoplayer.analytics.AnalyticsListener;
 import java.util.HashMap;
 import android.widget.TextView;
 import android.widget.FrameLayout;
@@ -144,7 +149,9 @@ public class PlayerActivity extends Activity {
         findViewById(R.id.custom_pip).setOnClickListener(pip);
         findViewById(R.id.custom_pip2).setOnClickListener(pip);
         findViewById(R.id.custom_group).setOnClickListener(v -> note("לא זמין במכשיר הזה"));
-        findViewById(R.id.custom_cloud).setOnClickListener(v -> note("לא זמין במכשיר הזה"));
+        enhance = getSharedPreferences("player", MODE_PRIVATE).getBoolean("enhance", false);
+        findViewById(R.id.custom_enhance).setOnClickListener(v -> toggleEnhance());
+        paintEnhance();
         findViewById(R.id.custom_copy).setOnClickListener(v -> toggleEpisodes());
         episodesPanel = findViewById(R.id.episodes_panel);
         episodesList = findViewById(R.id.episodes_list);
@@ -194,6 +201,11 @@ public class PlayerActivity extends Activity {
     protected void onStart() {
         super.onStart();
         if (items == null) return;
+        openPlayer();
+        load();
+    }
+
+    private void openPlayer() {
         DefaultHttpDataSource.Factory http = new DefaultHttpDataSource.Factory()
                 .setUserAgent(MainActivity.USER_AGENT)
                 .setConnectTimeoutMs(15000)
@@ -223,8 +235,93 @@ public class PlayerActivity extends Activity {
                 }
             }
         });
+        enhancing = enhance && !enhanceBlocked;
+        firstFrame = false;
+        if (enhancing) {
+            player.setVideoEffects(Collections.singletonList(new SharpPicture()));
+            watchEnhance(player);
+        }
         view.setPlayer(new Controls(player));
+    }
+
+    // ---- the better picture: SharpPicture draws every frame. It can only be put in before a player starts, so the
+    // button opens a new player at the same place. If the device cannot do it, it goes off and the film goes on.
+    private boolean enhance, enhancing, enhanceBlocked, firstFrame;
+
+    private void toggleEnhance() {
+        enhance = !enhance;
+        enhanceBlocked = false;
+        getSharedPreferences("player", MODE_PRIVATE).edit().putBoolean("enhance", enhance).apply();
+        note(enhance ? "שיפור תמונה: פועל" : "שיפור תמונה: כבוי");
+        reopen();
+    }
+
+    private void paintEnhance() {
+        ((ImageView) findViewById(R.id.custom_enhance)).setImageTintList(
+                ColorStateList.valueOf(enhance && !enhanceBlocked ? 0xFFF5B301 : 0xFFFFFFFF));
+    }
+
+    private void reopen() {
+        paintEnhance();
+        if (player == null) return;
+        boolean paused = !player.getPlayWhenReady();
+        TrackSelectionParameters tracks = player.getTrackSelectionParameters();
+        PlaybackParameters speed = player.getPlaybackParameters();
+        if (!live && player.getCurrentPosition() > 0) start = player.getCurrentPosition();
+        view.setPlayer(null);
+        player.release();
+        openPlayer();
+        player.setTrackSelectionParameters(tracks);
+        player.setPlaybackParameters(speed);
         load();
+        if (paused) player.pause();
+    }
+
+    /** Goes back to the regular picture until the button is pressed again or the player is opened again. */
+    private void stopEnhance(ExoPlayer from, String why) {
+        handler.post(() -> {
+            if (player != from || !enhancing || enhanceBlocked) return;
+            enhanceBlocked = true;
+            note(why);
+            reopen();
+        });
+    }
+
+    private void watchEnhance(ExoPlayer mine) {
+        mine.addAnalyticsListener(new AnalyticsListener() {
+            private long since;
+            private int dropped;
+
+            @Override
+            public void onVideoInputFormatChanged(EventTime t, Format f, DecoderReuseEvaluation r) {
+                if (ColorInfo.isTransferHdr(f.colorInfo) || f.height > 1100)
+                    stopEnhance(mine, "הסרטון הזה כבר באיכות גבוהה, אין צורך בשיפור");
+            }
+
+            @Override
+            public void onRenderedFirstFrame(EventTime t, Object output, long time) {
+                firstFrame = true;
+            }
+
+            @Override
+            public void onPlaybackStateChanged(EventTime t, int state) {
+                // playing with no picture: the device does not support it
+                if (state == Player.STATE_READY && !firstFrame) handler.postDelayed(() -> {
+                    if (player == mine && !firstFrame && mine.getPlaybackState() == Player.STATE_READY)
+                        stopEnhance(mine, "שיפור התמונה לא נתמך במכשיר הזה");
+                }, 6000);
+            }
+
+            @Override
+            public void onDroppedVideoFrames(EventTime t, int count, long elapsedMs) {
+                if (t.realtimeMs - since > 15000) {
+                    since = t.realtimeMs;
+                    dropped = 0;
+                }
+                dropped += count;
+                if (dropped > 90) stopEnhance(mine, "שיפור התמונה כבה: המכשיר לא מספיק מהיר בשבילו");
+            }
+        });
     }
 
     // ---- the speed, audio and subtitles panels: a dark panel at the side, the chosen item in gold with a tick.
@@ -707,6 +804,11 @@ public class PlayerActivity extends Activity {
 
     /** Tries the item's other address, waits and tries again, and only then gives up with a message. */
     private void failed(PlaybackException e) {
+        // with the better picture on, any fault that is not the network's is first tried again without it
+        if (enhancing && !enhanceBlocked && e != null && (e.errorCode < 2000 || e.errorCode >= 3000)) {
+            stopEnhance(player, "שיפור התמונה לא נתמך במכשיר הזה");
+            return;
+        }
         if (!live && player.getCurrentPosition() > 0) start = player.getCurrentPosition();
         failures++;
         source++;

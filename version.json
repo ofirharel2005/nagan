@@ -1,21 +1,21 @@
 {
- "version": 189,
- "notes": "כפתור 'דלג על הפתיח' בסדרות: חדש במחשב, ותיקון בטלוויזיה ובטלפון",
+ "version": 190,
+ "notes": "כפתור חדש בנגן: שיפור תמונה. במחשב עם AI, בטלוויזיה ובטלפון חידוד והגדלה",
  "android": {
   "code": {
-   "file": "r/189/index.html",
-   "sha256": "ecb8b96ef381727366a8ca10ce0e861c5abad8564c5f400975b13898fa049e1a"
+   "file": "r/190/index.html",
+   "sha256": "2f4bc030c74aa2406268fd366d6d9ccb7a294090ff7071b13199eb6ad1240fd5"
   },
   "app": {
-   "version": 38,
-   "file": "r/189/HanaganSheli.apk",
-   "sha256": "093abf786bb3c98c2288db821039fb957ccb112dcdfed9c472e49accea04d29c"
+   "version": 39,
+   "file": "r/190/HanaganSheli.apk",
+   "sha256": "191c67faaa9e96ecf55211649ea16d55dbf995a5e4f126c162a09c870a47e59e"
   }
  },
  "windows": {
   "code": {
-   "file": "r/189/pc.json",
-   "sha256": "4946c93f15796d0ba5dd3e0090ad31be27bdfab97583f2dbe54a5c7274b12c82"
+   "file": "r/190/pc.json",
+   "sha256": "9600711da9b7ffbc81277e1746329ee6670bb2e2a13ff8107b64699aea5b82b8"
   }
  }
 }

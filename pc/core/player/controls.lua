@@ -25,6 +25,7 @@ local sweepPos = 0
 local episodes = {}
 -- the bundled mpv runs for the pictures: its path comes from the player's request file
 local exe = "mpv"
+local enhance = false   -- the AI picture: on or off, kept for the next time
 do
     local f = io.open("items.json", "rb")
     if f then
@@ -32,6 +33,7 @@ do
         f:close()
         if req.exe then exe = req.exe end
         episodes = req.items or {}
+        enhance = req.enhance == true
     end
 end
 
@@ -101,9 +103,16 @@ local function icon(kind, cx, cy, sz)
         return rect(cx - sz * 0.5, cy - sz * 0.14, sz * 0.2, sz * 0.28)
             .. poly({ cx - sz * 0.3, cy - sz * 0.14, cx - sz * 0.02, cy - sz * 0.42, cx - sz * 0.02, cy + sz * 0.42, cx - sz * 0.3, cy + sz * 0.14 })
             .. arcRing(cx + sz * 0.12, cy, sz * 0.3, t, -math.pi / 3, math.pi / 3)
-    elseif kind == "cloud" then
-        return circle(cx - sz * 0.22, cy + sz * 0.06, sz * 0.22) .. circle(cx + sz * 0.05, cy - sz * 0.1, sz * 0.3)
-            .. circle(cx + sz * 0.3, cy + sz * 0.08, sz * 0.2) .. rect(cx - sz * 0.42, cy + sz * 0.06, sz * 0.84, sz * 0.26)
+    elseif kind == "enhance" then
+        local function star(x, y, r)
+            local p = {}
+            for i = 0, 7 do
+                local a, q = math.pi / 4 * i - math.pi / 2, i % 2 == 0 and r or r * 0.36
+                p[#p + 1] = x + q * math.cos(a); p[#p + 1] = y + q * math.sin(a)
+            end
+            return poly(p)
+        end
+        return star(cx - sz * 0.1, cy + sz * 0.08, sz * 0.46) .. star(cx + sz * 0.36, cy - sz * 0.32, sz * 0.22)
     elseif kind == "copy" then
         return rectRing(cx - sz * 0.2, cy - sz * 0.42, sz * 0.62, sz * 0.62, t) .. rectRing(cx - sz * 0.42, cy - sz * 0.2, sz * 0.62, sz * 0.62, t)
     elseif kind == "info" then
@@ -571,6 +580,45 @@ local function sidePanel(kind, W, H, out)
     end
 end
 
+-- the better picture: a small neural network (ai.glsl) redraws every frame at twice the size on the graphics card.
+-- When the computer cannot keep up, it goes off by itself.
+local enhanceFrom, enhanceDrops = nil, 0
+local function setEnhance(on, keep)
+    enhance = on
+    mp.set_property("glsl-shaders", on and "ai.glsl" or "")
+    enhanceFrom = nil
+    if keep then
+        local f = io.open("enhance", "wb")
+        if f then f:write(on and "1" or "0"); f:close() end
+    end
+end
+local function toggleEnhance()
+    if not enhance and mp.get_property("current-vo") ~= "gpu-next" then
+        mp.osd_message("שיפור התמונה לא נתמך במחשב הזה", 3)
+        return
+    end
+    setEnhance(not enhance, true)
+    if not enhance then mp.osd_message("שיפור תמונה: כבוי", 2)
+    elseif (mp.get_property_number("video-params/h") or 0) >= 1200 then mp.osd_message("שיפור תמונה: פועל. הסרטון הזה כבר באיכות גבוהה", 3)
+    else mp.osd_message("שיפור תמונה ב-AI: פועל", 2) end
+    redraw()
+end
+local function watchEnhance()
+    if not enhance then return end
+    if mp.get_property_bool("pause") or mp.get_property_bool("paused-for-cache") or mp.get_property_bool("seeking") or mp.get_property_bool("core-idle") then
+        enhanceFrom = nil
+        return
+    end
+    local drops = mp.get_property_number("frame-drop-count") or 0
+    if not enhanceFrom then enhanceFrom, enhanceDrops = now() + 3, nil; return end -- the first seconds do not count
+    if now() < enhanceFrom then return end
+    if not enhanceDrops or drops < enhanceDrops then enhanceDrops = drops; return end
+    if drops - enhanceDrops > 25 then
+        setEnhance(false, true)
+        mp.osd_message("שיפור התמונה כבה: המחשב לא מספיק מהיר בשבילו", 4)
+    elseif now() - enhanceFrom > 8 then enhanceFrom, enhanceDrops = now(), drops end
+end
+
 local function draw()
     local W, H = mp.get_osd_size()
     if not W or W <= 0 or not H or H <= 0 then return end
@@ -637,9 +685,9 @@ local function draw()
     boxes[#boxes + 1] = { x1 = pcx - r, y1 = cy - r, x2 = pcx + r, y2 = cy + r, action = function() mp.commandv("cycle", "pause") end }
 
     local isz = 24 * s
-    local function button(kind, xr, action)
+    local function button(kind, xr, action, on)
         local cx = L(xr)
-        out[#out + 1] = drawing(icon(kind, cx, cy, isz), WHITE, "00")
+        out[#out + 1] = drawing(icon(kind, cx, cy, isz), on and GOLD or WHITE, "00")
         boxes[#boxes + 1] = { x1 = cx - isz * 0.8, y1 = cy - isz * 0.8, x2 = cx + isz * 0.8, y2 = cy + isz * 0.8, action = action }
     end
     local function toast() mp.osd_message("לא זמין במחשב", 2) end
@@ -660,7 +708,7 @@ local function draw()
     button("speed", 163, function() toggleMenu("speed") end)
     button("cc", 221, function() toggleMenu("subs") end)
     button("audio", 279, function() toggleMenu("audio") end)
-    button("cloud", 337, toast)
+    button("enhance", 337, toggleEnhance, enhance)
     button("copy", 395, function()
         if #episodes > 1 then toggleMenu("episodes") else mp.osd_message("אין פרקים נוספים בניגון הזה", 2) end
     end)
@@ -771,6 +819,7 @@ end
 local function tick()
     pump()
     drawSkip()
+    watchEnhance()
     local paused = mp.get_property_bool("pause")
     if visible and not paused and not menuOpen and now() - shownAt > HIDE_AFTER then hide(); return end
     if visible then draw() end
@@ -838,6 +887,7 @@ mp.register_event("file-loaded", function()
     fileGen = fileGen + 1
     hoverQueue = {}
     hideSkip()
+    if enhance then if mp.get_property("current-vo") == "gpu-next" or not mp.get_property("current-vo") then setEnhance(true) else enhance = false end end
     intro, introFile = nil, nil
     local n = mp.get_property_number("playlist-pos")
     local ep = n and episodes[n + 1]

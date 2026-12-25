@@ -172,7 +172,8 @@
             android:src="@drawable/ic_audio"
             android:tint="#FFFFFFFF" />
         <ImageButton
-            android:id="@+id/custom_cloud"
+            android:id="@+id/custom_enhance"
+            android:contentDescription="שיפור תמונה"
                 android:nextFocusUp="@id/exo_progress"
             android:layout_width="46dp"
             android:layout_height="46dp"
@@ -180,7 +181,7 @@
             android:focusable="true"
             android:padding="11dp"
             android:scaleType="fitCenter"
-            android:src="@drawable/ic_cloud"
+            android:src="@drawable/ic_enhance"
             android:tint="#FFFFFFFF" />
         <ImageButton
             android:id="@+id/custom_copy"
