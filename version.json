@@ -1,10 +1,10 @@
 {
- "version": 182,
- "notes": "הסרה מ'אראה' עוברת בין SeriesHub ל-Watchlist בשני הכיוונים",
+ "version": 183,
+ "notes": "ספרייה: 'אראה' מחולק לסרטים, סדרות ואנימה",
  "android": {
   "code": {
-   "file": "r/182/index.html",
-   "sha256": "0086ad7e02ee38fcde8170202cf353713af11e7c0f7bda26c2bea5096431c158"
+   "file": "r/183/index.html",
+   "sha256": "1f7dc1f01721742bc897fc9db4a9bc390a37c4c3510e74ea128653bd7daa8781"
   },
   "app": {
    "version": 37,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/182/pc.json",
-   "sha256": "b6740b1a36cb80dd88aec4251c9a6657871ea9a1ce952d036695c267d4357349"
+   "file": "r/183/pc.json",
+   "sha256": "1d3ea7ae5cde6acff0b20e4c9c9169f06d30572f134ad6d6f5f50c724c3e08a6"
   }
  }
 }
