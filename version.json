@@ -1,10 +1,10 @@
 {
- "version": 181,
- "notes": "מה שמוסיפים ל'אראה' ב-Watchlist נוסף גם ל'אראה' כאן, אם הוא קיים אצל הספק",
+ "version": 182,
+ "notes": "הסרה מ'אראה' עוברת בין SeriesHub ל-Watchlist בשני הכיוונים",
  "android": {
   "code": {
-   "file": "r/181/index.html",
-   "sha256": "323643a7467321dff66ac5664f4daad26e0e65b4ef0b22f81f2d8b28f6cefea9"
+   "file": "r/182/index.html",
+   "sha256": "0086ad7e02ee38fcde8170202cf353713af11e7c0f7bda26c2bea5096431c158"
   },
   "app": {
    "version": 37,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/181/pc.json",
-   "sha256": "5f74df3d0d9ef4c0275589cc1cbd686efbc26a8cde315e32ef66a853ff0f4f23"
+   "file": "r/182/pc.json",
+   "sha256": "b6740b1a36cb80dd88aec4251c9a6657871ea9a1ce952d036695c267d4357349"
   }
  }
 }
