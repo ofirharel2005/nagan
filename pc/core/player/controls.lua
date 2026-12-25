@@ -26,6 +26,7 @@ local episodes = {}
 -- the bundled mpv runs for the pictures: its path comes from the player's request file
 local exe = "mpv"
 local enhance = false   -- the AI picture: on or off, kept for the next time
+local level, anime = 1, false -- 1: the biggest model, 2: a small one, 3: only sharpening. Anime has models of its own
 do
     local f = io.open("items.json", "rb")
     if f then
@@ -33,7 +34,10 @@ do
         f:close()
         if req.exe then exe = req.exe end
         episodes = req.items or {}
-        enhance = req.enhance == true
+        level = tonumber(req.enhance) or 0
+        enhance = level > 0
+        if level < 1 or level > 3 then level = 1 end
+        anime = req.anime == true
     end
 end
 
@@ -581,7 +585,7 @@ local function sidePanel(kind, W, H, out)
 end
 
 -- the better picture: a small neural network (ai.glsl) redraws every frame at twice the size on the graphics card.
--- Then clear.glsl sharpens it and deepens the contrast, at any size. When the computer cannot keep up, it goes off by itself.
+-- Then clear.glsl sharpens it, at any size. When the computer cannot keep up, a lighter model is used, and at last it goes off.
 -- For a few seconds after the button is pressed only the right half is changed, with a line between, so the difference shows.
 local halfUntil, shaderFault = nil, false
 local function useShaders(half)
@@ -603,7 +607,8 @@ local function useShaders(half)
         end
     end
     halfUntil = nil
-    mp.set_property_native("glsl-shaders", { "ai.glsl", "clear.glsl" })
+    local model = ({ anime and "anime-big.glsl" or "ai-big.glsl", anime and "anime.glsl" or "ai.glsl" })[level]
+    mp.set_property_native("glsl-shaders", model and { model, "clear.glsl" } or { "clear.glsl" })
 end
 mp.enable_messages("warn")
 mp.register_event("log-message", function(e)
@@ -619,7 +624,7 @@ local function setEnhance(on, keep)
     enhanceFrom = nil
     if keep then
         local f = io.open("enhance", "wb")
-        if f then f:write(on and "1" or "0"); f:close() end
+        if f then f:write(on and tostring(level) or "0"); f:close() end
     end
 end
 local function toggleEnhance()
@@ -627,6 +632,7 @@ local function toggleEnhance()
         mp.osd_message("שיפור התמונה לא נתמך במחשב הזה", 3)
         return
     end
+    level = 1
     setEnhance(not enhance, true)
     if not enhance then mp.osd_message("שיפור תמונה: כבוי", 2)
     else mp.osd_message("שיפור תמונה פועל. לכמה שניות: שמאל רגיל, ימין משופר", 6) end
@@ -643,7 +649,15 @@ local function watchEnhance()
     if not enhanceFrom then enhanceFrom, enhanceDrops = now() + 3, nil; return end -- the first seconds do not count
     if now() < enhanceFrom then return end
     if not enhanceDrops or drops < enhanceDrops then enhanceDrops = drops; return end
-    if drops - enhanceDrops > 25 then
+    if drops - enhanceDrops > 12 then
+        if level < 3 then -- a lighter model first
+            level = level + 1
+            useShaders(false)
+            enhanceFrom = nil
+            local f = io.open("enhance", "wb")
+            if f then f:write(tostring(level)); f:close() end
+            return
+        end
         setEnhance(false, true)
         mp.osd_message("שיפור התמונה כבה: המחשב לא מספיק מהיר בשבילו", 4)
     elseif now() - enhanceFrom > 8 then enhanceFrom, enhanceDrops = now(), drops end

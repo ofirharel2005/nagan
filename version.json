@@ -1,10 +1,10 @@
 {
- "version": 191,
- "notes": "שיפור תמונה חזק בהרבה, גם בפרקים ב-1080p, עם השוואה על המסך",
+ "version": 192,
+ "notes": "שיפור תמונה במחשב: מודל AI גדול יותר, ומודל מיוחד לאנימה",
  "android": {
   "code": {
-   "file": "r/191/index.html",
-   "sha256": "b1e3f5a8050b58eb80d60ffc3876208c53178b777eb65c0d824d5352f730950e"
+   "file": "r/192/index.html",
+   "sha256": "d4d02d4b98aed45a7d6ecc13960b7117f9e1b4c0eae8a24bfd46f6baa7565cc6"
   },
   "app": {
    "version": 40,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/191/pc.json",
-   "sha256": "a7638589d168c24d762a7f1a33ffd91d93e571e7cd55827d4e7701f89bc67af3"
+   "file": "r/192/pc.json",
+   "sha256": "cc2d7e43b62264a81b121a1cc1a4ea601ec1a3730968b1bcaea3f8236b92c46a"
   }
  }
 }

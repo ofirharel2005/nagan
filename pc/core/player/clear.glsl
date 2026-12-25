@@ -19,8 +19,8 @@ vec4 hook() {
     }
     float y = Y(e), g = y - w / 12.0;
     g = sign(g) * max(abs(g) - 0.006, 0.0);
-    c += clamp(g * 0.55, -0.09, 0.09) * (0.35 + 2.6 * y * (1.0 - y));
+    c += clamp(g * 0.38, -0.07, 0.07) * (0.35 + 2.6 * y * (1.0 - y));
     float n = Y(c);
-    c = mix(vec3(n), c, 1.12);
+    c = mix(vec3(n), c, 1.04);
     return vec4(clamp(c, 0.0, 1.0), 1.0);
 }
