@@ -1,10 +1,10 @@
 {
- "version": 174,
- "notes": "מה שמסירים מהצפייה ב-Watchlist יורד גם מהמשך צפייה כאן",
+ "version": 175,
+ "notes": "הסרה מהמשך צפייה כאן מורידה גם ב-Watchlist",
  "android": {
   "code": {
-   "file": "r/174/index.html",
-   "sha256": "a410aa89fafa8a82ab6cf835171af2dd0d0ab7abaacfb21a0c01e78467e18ce6"
+   "file": "r/175/index.html",
+   "sha256": "5cd233459fb5892e12358664b603a762ceddfe969bcc404f67ac3f15e2fc9d0f"
   },
   "app": {
    "version": 37,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/174/pc.json",
-   "sha256": "2356f429a2ee8041887015684f940e254ecee39b6ac7e5be7678fb9e4542c053"
+   "file": "r/175/pc.json",
+   "sha256": "0f2e34108dfbbf7cbb9934a6b9f46a6138d0f4207e3ff07728e9303f1ddb19c5"
   }
  }
 }
