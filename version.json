@@ -1,10 +1,10 @@
 {
- "version": 187,
- "notes": "חיפוש במסך הבית נשמר כשחוזרים אחורה מדף של סדרה או סרט",
+ "version": 188,
+ "notes": "חיפוש באנגלית מוצא גם סרטים וסדרות שהשם שלהם בעברית",
  "android": {
   "code": {
-   "file": "r/187/index.html",
-   "sha256": "fd752d9f9a17922620dcc79ec286de1982dafc86f7e26129603c3d2313e0246d"
+   "file": "r/188/index.html",
+   "sha256": "4a07bac3374bc25f2f1549e8b581cba1143d461b42f4abd1913e697cf95820b3"
   },
   "app": {
    "version": 37,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/187/pc.json",
-   "sha256": "6541e66a690bd817f4eca1741f82a002a903aa6df8696a873410103c7ea28101"
+   "file": "r/188/pc.json",
+   "sha256": "dd4f7b575c2167878866f1d74a3ab1b0f1f6fc5042be8d7a29d3d6ba3cad32b3"
   }
  }
 }
