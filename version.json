@@ -1,21 +1,21 @@
 {
- "version": 149,
- "notes": "מסך הבית: הוסרו האנימה אאושי ואאוהארו x מכונת ירייה (app 35)",
+ "version": 150,
+ "notes": "מסך הבית נפתח מהר יותר: הרשימות נשמרות במכשיר ומתעדכנות ברקע (app 36)",
  "android": {
   "code": {
-   "file": "r/149/index.html",
-   "sha256": "0b21665b237a37857687a4137ef7fcf93b787a7334e15bc450c423cc57159768"
+   "file": "r/150/index.html",
+   "sha256": "dd48dc142577161f46f272c432c3f5f2da05b3e811b69588d2c38fb296b789f5"
   },
   "app": {
-   "version": 35,
-   "file": "r/149/HanaganSheli.apk",
-   "sha256": "14a956e636fde8993bea596ef65b388df85cef816739997b262621613687c999"
+   "version": 36,
+   "file": "r/150/HanaganSheli.apk",
+   "sha256": "8f4565ffba00398c6c54fcfcc744524fc8bb9e4576c076df9c21f123ec6bbc55"
   }
  },
  "windows": {
   "code": {
-   "file": "r/149/pc.json",
-   "sha256": "3245c16557972aa53f9fe5a411500fe402753f41b5fe7c7b083cd7a9a6244ee6"
+   "file": "r/150/pc.json",
+   "sha256": "eb1227423d7693a00d61791e19b6c585651691b782150661521a11d808426f35"
   }
  }
 }
