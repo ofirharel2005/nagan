@@ -65,7 +65,7 @@ function play(json) {
   const line = s => String(s).replace(/[\r\n]+/g, " ");
   fs.writeFileSync(path.join(dir, "items.json"), JSON.stringify({ ...req, exe: engine(), enhance: enhanced() }));
   fs.writeFileSync(path.join(dir, "list.m3u"), "#EXTM3U\n" + req.items.map(i => `#EXTINF:-1,${line(i.title)}\n${line(i.urls[0])}\n`).join(""));
-  for (const f of ["hanagan.lua", "controls.lua", "input.conf", "black.png", "ai.glsl"]) fs.copyFileSync(path.join(scripts, f), path.join(dir, f));
+  for (const f of ["hanagan.lua", "controls.lua", "input.conf", "black.png", "ai.glsl", "clear.glsl"]) fs.copyFileSync(path.join(scripts, f), path.join(dir, f));
   const p = mpv = spawn(engine(), ["--no-config", "--ytdl=no", "--script=hanagan.lua", "--script=controls.lua", "--osc=no", "--osd-bar=no", "--input-conf=input.conf",
     "--playlist=list.m3u", `--playlist-start=${req.index}`, "--fullscreen", "--force-window=immediate", "--hwdec=auto-safe", "--vo=gpu-next,gpu,",
     `--user-agent=${UA}`, "--network-timeout=20", "--cache=yes", "--demuxer-max-bytes=150MiB", "--sub-auto=no", "--sub-font-size=38", "--sub-border-size=3",

@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
@@ -252,7 +253,8 @@ public class PlayerActivity extends Activity {
         enhance = !enhance;
         enhanceBlocked = false;
         getSharedPreferences("player", MODE_PRIVATE).edit().putBoolean("enhance", enhance).apply();
-        note(enhance ? "שיפור תמונה: פועל" : "שיפור תמונה: כבוי");
+        if (enhance) SharpPicture.halfUntil = SystemClock.elapsedRealtime() + 9000; // with the time the player takes to open
+        Toast.makeText(this, enhance ? "שיפור תמונה פועל. לכמה שניות: שמאל רגיל, ימין משופר" : "שיפור תמונה: כבוי", Toast.LENGTH_LONG).show();
         reopen();
     }
 

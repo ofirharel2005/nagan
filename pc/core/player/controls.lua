@@ -581,11 +581,41 @@ local function sidePanel(kind, W, H, out)
 end
 
 -- the better picture: a small neural network (ai.glsl) redraws every frame at twice the size on the graphics card.
--- When the computer cannot keep up, it goes off by itself.
+-- Then clear.glsl sharpens it and deepens the contrast, at any size. When the computer cannot keep up, it goes off by itself.
+-- For a few seconds after the button is pressed only the right half is changed, with a line between, so the difference shows.
+local halfUntil, shaderFault = nil, false
+local function useShaders(half)
+    if half then
+        local f = io.open("clear.glsl", "rb")
+        local code = f and f:read("*a") or ""
+        if f then f:close() end
+        local n
+        code, n = code:gsub("vec4 hook%(%) {", [[vec4 hook() {
+    float side = HOOKED_pos.x - 0.5;
+    if (abs(side) * HOOKED_size.x < 1.5) return vec4(0.96, 0.70, 0.0, 1.0);
+    if (side < 0.0) return HOOKED_tex(HOOKED_pos);]], 1)
+        local out = n == 1 and io.open("half.glsl", "wb")
+        if out then
+            out:write(code); out:close()
+            mp.set_property_native("glsl-shaders", { "half.glsl" })
+            halfUntil = now() + 6
+            return
+        end
+    end
+    halfUntil = nil
+    mp.set_property_native("glsl-shaders", { "ai.glsl", "clear.glsl" })
+end
+mp.enable_messages("warn")
+mp.register_event("log-message", function(e)
+    if enhance and not shaderFault and e.prefix:find("^vo/gpu") and e.text:lower():find("shader") then
+        shaderFault = true
+        mp.osd_message("כרטיס המסך לא הצליח להפעיל חלק משיפור התמונה", 5)
+    end
+end)
 local enhanceFrom, enhanceDrops = nil, 0
 local function setEnhance(on, keep)
     enhance = on
-    mp.set_property("glsl-shaders", on and "ai.glsl" or "")
+    if on then useShaders(keep) else mp.set_property("glsl-shaders", ""); halfUntil = nil end
     enhanceFrom = nil
     if keep then
         local f = io.open("enhance", "wb")
@@ -599,12 +629,12 @@ local function toggleEnhance()
     end
     setEnhance(not enhance, true)
     if not enhance then mp.osd_message("שיפור תמונה: כבוי", 2)
-    elseif (mp.get_property_number("video-params/h") or 0) >= 1200 then mp.osd_message("שיפור תמונה: פועל. הסרטון הזה כבר באיכות גבוהה", 3)
-    else mp.osd_message("שיפור תמונה ב-AI: פועל", 2) end
+    else mp.osd_message("שיפור תמונה פועל. לכמה שניות: שמאל רגיל, ימין משופר", 6) end
     redraw()
 end
 local function watchEnhance()
     if not enhance then return end
+    if halfUntil and now() > halfUntil then useShaders(false) end
     if mp.get_property_bool("pause") or mp.get_property_bool("paused-for-cache") or mp.get_property_bool("seeking") or mp.get_property_bool("core-idle") then
         enhanceFrom = nil
         return
