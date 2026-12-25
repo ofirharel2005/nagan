@@ -1,10 +1,10 @@
 {
- "version": 160,
- "notes": "אפשר להוסיף בהגדרות מפתח OMDb לדירוגי IMDb",
+ "version": 161,
+ "notes": "דירוגי IMDb מוכנים מראש לכל הסרטים והסדרות ומופיעים יחד עם התמונה",
  "android": {
   "code": {
-   "file": "r/160/index.html",
-   "sha256": "ef6759cbe8af9ebb388b12ede282710b84fb61f5f03088be986893265b44610f"
+   "file": "r/161/index.html",
+   "sha256": "be3fdb7dc9915d3309bb445c3fb71f8357f1055158e9dcc4c7b4c4482310af52"
   },
   "app": {
    "version": 36,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/160/pc.json",
-   "sha256": "35dc29fc66ebb5b29ab89dfae76b3a17a78b62ca0b6852805bc1e94ed5c9753f"
+   "file": "r/161/pc.json",
+   "sha256": "03d2c9d19af81eacd3383ac0d1a30a5d97638f84d75af6b96d54baa329b28d99"
   }
  }
 }
