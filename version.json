@@ -1,10 +1,10 @@
 {
- "version": 165,
- "notes": "בהגדרות: כפתורים להעתקת שמות הסרטים והסדרות והדירוגים שלהם",
+ "version": 166,
+ "notes": "העתקת כל הסרטים והסדרות עם מזהה IMDb ליד כל שם",
  "android": {
   "code": {
-   "file": "r/165/index.html",
-   "sha256": "644f538efd872fea9489693f0096a7406a3a0482e2f6c4b3dc49fd16ebf26e4f"
+   "file": "r/166/index.html",
+   "sha256": "d9a0fb6b37686121fef6020394b425b2ed7b4dd82352f314ef6827ffc7fa7503"
   },
   "app": {
    "version": 36,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/165/pc.json",
-   "sha256": "eae9f18059bb73388f04d185654e2c76e881dd03466f8dc981d804751bffaba3"
+   "file": "r/166/pc.json",
+   "sha256": "fcfb2cbec27ff84bf7633349db4e1bad6e2670bf3e187ae76e2cec413a95a2b1"
   }
  }
 }
