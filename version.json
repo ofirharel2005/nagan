@@ -1,21 +1,21 @@
 {
- "version": 148,
- "notes": "סרגל עליון: הלוגו ושם האפליקציה בקצה השמאלי של הסרגל (app 34)",
+ "version": 149,
+ "notes": "מסך הבית: הוסרו האנימה אאושי ואאוהארו x מכונת ירייה (app 35)",
  "android": {
   "code": {
-   "file": "r/148/index.html",
-   "sha256": "204aeb7c427ce160aba3eafddf7d8940de35c0ffe2a9fffbcae0beec6893f2a8"
+   "file": "r/149/index.html",
+   "sha256": "0b21665b237a37857687a4137ef7fcf93b787a7334e15bc450c423cc57159768"
   },
   "app": {
-   "version": 34,
-   "file": "r/148/HanaganSheli.apk",
-   "sha256": "bda9d38e0827ce1b9513564572d6dbc09426b6ae857ab423646eec449aad16bb"
+   "version": 35,
+   "file": "r/149/HanaganSheli.apk",
+   "sha256": "14a956e636fde8993bea596ef65b388df85cef816739997b262621613687c999"
   }
  },
  "windows": {
   "code": {
-   "file": "r/148/pc.json",
-   "sha256": "675df8a8994bbb459c93360754f97d450eee0d942478b81ac069e38c668de3cb"
+   "file": "r/149/pc.json",
+   "sha256": "3245c16557972aa53f9fe5a411500fe402753f41b5fe7c7b083cd7a9a6244ee6"
   }
  }
 }
