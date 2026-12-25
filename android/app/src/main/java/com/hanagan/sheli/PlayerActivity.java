@@ -624,11 +624,22 @@ public class PlayerActivity extends Activity {
         skipIntro.setVisibility(View.GONE);
         handler.post(tick);
         int tmdb = item.optInt("tmdb"), season = item.optInt("season"), episode = item.optInt("episode");
-        if (tmdb <= 0 || season <= 0 || episode <= 0) return;
+        String imdb = item.optString("imdb");
         String key = item.optString("key");
         introKey = key;
+        if (season <= 0 || episode <= 0) return;
+        String at = "&season=" + season + "&episode=" + episode;
+        List<String> places = new ArrayList<>();
+        if (imdb.matches("tt\\d+")) {
+            places.add("https://api.theintrodb.org/v4/media?imdb_id=" + imdb + at);
+            places.add("https://api.introdb.app/segments?imdb_id=" + imdb + at);
+        }
+        if (tmdb > 0) places.add("https://api.theintrodb.org/v4/media?tmdb_id=" + tmdb + at);
+        if (places.isEmpty()) return;
         new Thread(() -> {
-            long[] segment = lookupIntro(tmdb, season, episode);
+            long[] found = null;
+            for (String place : places) if ((found = lookupIntro(place)) != null) break;
+            long[] segment = found;
             handler.post(() -> {
                 if (!key.equals(introKey) || segment == null) return;
                 introStart = segment[0];
@@ -637,13 +648,11 @@ public class PlayerActivity extends Activity {
         }).start();
     }
 
-    /** The first opening TheIntroDB reports with enough confidence, as {start, end} in milliseconds, or null. */
-    private static long[] lookupIntro(int tmdb, int season, int episode) {
+    /** The first opening this address reports with enough confidence, as {start, end} in milliseconds, or null. */
+    private static long[] lookupIntro(String address) {
         HttpURLConnection c = null;
         try {
-            URL u = new URL("https://api.theintrodb.org/v4/media?tmdb_id=" + tmdb
-                    + "&season=" + season + "&episode=" + episode);
-            c = (HttpURLConnection) u.openConnection();
+            c = (HttpURLConnection) new URL(address).openConnection();
             c.setRequestProperty("User-Agent", MainActivity.USER_AGENT);
             c.setConnectTimeout(8000);
             c.setReadTimeout(8000);
@@ -652,11 +661,12 @@ public class PlayerActivity extends Activity {
             try (BufferedReader r = new BufferedReader(new InputStreamReader(c.getInputStream(), StandardCharsets.UTF_8))) {
                 for (String line; (line = r.readLine()) != null; ) body.append(line);
             }
-            JSONArray intro = new JSONObject(body.toString()).optJSONArray("intro");
-            if (intro == null) return null;
+            // one site sends a list of openings, the other a single one
+            Object got = new JSONObject(body.toString()).opt("intro");
+            JSONArray intro = got instanceof JSONArray ? (JSONArray) got : new JSONArray().put(got);
             for (int i = 0; i < intro.length(); i++) {
-                JSONObject seg = intro.getJSONObject(i);
-                if (seg.isNull("end_ms")) continue;
+                JSONObject seg = intro.optJSONObject(i);
+                if (seg == null || seg.isNull("end_ms")) continue;
                 if (seg.optDouble("confidence", 1) < 0.7) continue;
                 long start = seg.isNull("start_ms") ? 0 : seg.getLong("start_ms");
                 long end = seg.getLong("end_ms");
@@ -674,15 +684,25 @@ public class PlayerActivity extends Activity {
     private void checkIntro() {
         if (player == null) return;
         long now = player.getCurrentPosition();
-        boolean inside = introEnd > 0 && now >= introStart && now < introEnd;
-        skipIntro.setVisibility(inside ? View.VISIBLE : View.GONE);
+        boolean inside = introEnd > 0 && now >= introStart && now < introEnd - 1000
+                && sidePanel.getVisibility() != View.VISIBLE && episodesPanel.getVisibility() != View.VISIBLE;
+        if (inside != (skipIntro.getVisibility() == View.VISIBLE)) showSkip(inside);
         handler.postDelayed(tick, 500);
     }
 
     private void skip() {
         if (player == null || introEnd <= 0) return;
         player.seekTo(introEnd);
-        skipIntro.setVisibility(View.GONE);
+        showSkip(false);
+    }
+
+    /** On the TV the button takes the focus when it appears, so OK skips even while the controls are on screen. */
+    private void showSkip(boolean on) {
+        boolean had = skipIntro.isFocused();
+        View bar = view.findViewById(androidx.media3.ui.R.id.exo_progress);
+        skipIntro.setVisibility(on ? View.VISIBLE : View.GONE);
+        if (on && (bar == null || !bar.isFocused())) skipIntro.requestFocus();
+        if (!on && had && view.isControllerFullyVisible() && bar != null) bar.requestFocus();
     }
 
     /** Tries the item's other address, waits and tries again, and only then gives up with a message. */
@@ -822,9 +842,9 @@ public class PlayerActivity extends Activity {
             }
             return true;
         }
-        // On the TV remote, OK skips while the button is on screen and the controls are hidden.
+        // On the TV remote, OK skips while the button is in focus, or on screen with the controls hidden.
         if ((k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER)
-                && skipIntro.getVisibility() == View.VISIBLE && !view.isControllerFullyVisible()) {
+                && skipIntro.getVisibility() == View.VISIBLE && (skipIntro.isFocused() || !view.isControllerFullyVisible())) {
             if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) skip();
             return true;
         }

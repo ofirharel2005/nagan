@@ -17,7 +17,7 @@
         android:layout_gravity="bottom|end"
         android:layout_marginBottom="110dp"
         android:layout_marginEnd="24dp"
-        android:background="#E6FFFFFF"
+        android:background="@drawable/bg_skip"
         android:focusable="true"
         android:paddingStart="22dp"
         android:paddingEnd="22dp"

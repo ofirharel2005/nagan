@@ -1,21 +1,21 @@
 {
- "version": 188,
- "notes": "חיפוש באנגלית מוצא גם סרטים וסדרות שהשם שלהם בעברית",
+ "version": 189,
+ "notes": "כפתור 'דלג על הפתיח' בסדרות: חדש במחשב, ותיקון בטלוויזיה ובטלפון",
  "android": {
   "code": {
-   "file": "r/188/index.html",
-   "sha256": "4a07bac3374bc25f2f1549e8b581cba1143d461b42f4abd1913e697cf95820b3"
+   "file": "r/189/index.html",
+   "sha256": "ecb8b96ef381727366a8ca10ce0e861c5abad8564c5f400975b13898fa049e1a"
   },
   "app": {
-   "version": 37,
-   "file": "r/168/HanaganSheli.apk",
-   "sha256": "3b3037423cd9a1b34071c351c4b32e23d289de9d20bc9fff80211277b49f233e"
+   "version": 38,
+   "file": "r/189/HanaganSheli.apk",
+   "sha256": "093abf786bb3c98c2288db821039fb957ccb112dcdfed9c472e49accea04d29c"
   }
  },
  "windows": {
   "code": {
-   "file": "r/188/pc.json",
-   "sha256": "dd4f7b575c2167878866f1d74a3ab1b0f1f6fc5042be8d7a29d3d6ba3cad32b3"
+   "file": "r/189/pc.json",
+   "sha256": "4946c93f15796d0ba5dd3e0090ad31be27bdfab97583f2dbe54a5c7274b12c82"
   }
  }
 }

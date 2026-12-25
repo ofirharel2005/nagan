@@ -711,6 +711,47 @@ local function draw()
 end
 redraw = draw
 
+-- the button that jumps over the opening: core.js finds the times, and the button shows only while the opening plays
+local skipOverlay = mp.create_osd_overlay("ass-events")
+skipOverlay.z = 10
+local intro, introFile, introTry, skipBox = nil, nil, 0, nil
+local function skipIntro()
+    if not intro then return end
+    mp.commandv("seek", tostring(intro["end"]), "absolute+exact")
+end
+local function hideSkip()
+    if not skipBox then return end
+    skipBox = nil
+    skipOverlay:remove()
+    mp.remove_key_binding("hanagan-skip")
+end
+local function drawSkip()
+    if not intro and introFile and now() - introTry > 0.5 then
+        introTry = now()
+        local f = io.open(introFile, "rb")
+        if f then
+            local got = utils.parse_json(f:read("*a") or "")
+            f:close()
+            if type(got) == "table" and tonumber(got.start) and tonumber(got["end"]) then intro = got; introFile = nil end
+        end
+    end
+    local pos = mp.get_property_number("time-pos")
+    if not intro or not pos or menuOpen or pos < intro.start or pos >= intro["end"] - 1 then hideSkip(); return end
+    local W, H = mp.get_osd_size()
+    if not W or W <= 0 or not H or H <= 0 then return end
+    local s = H / REF_H
+    local w, h = 230 * s, 62 * s
+    local x, y = W - 40 * s - w, H - 235 * s
+    local p = mp.get_property_native("mouse-pos")
+    local over = p and p.x >= x and p.x <= x + w and p.y >= y and p.y <= y + h
+    if not skipBox then mp.add_forced_key_binding("ENTER", "hanagan-skip", skipIntro) end
+    skipBox = { x1 = x, y1 = y, x2 = x + w, y2 = y + h }
+    skipOverlay.res_x, skipOverlay.res_y = W, H
+    skipOverlay.data = drawing(roundRect(x, y, w, h, 10 * s), over and GOLD or WHITE, over and "00" or "18") .. "\n"
+        .. styled("דלג על הפתיח", x + w / 2, y + h / 2, 27 * s, 5, "000000", true)
+    skipOverlay:update()
+end
+
 local function show()
     shownAt = now()
     visible = true
@@ -729,6 +770,7 @@ end
 -- a tick a few times a second: keeps the time and the picture moving, and hides the controls when they are due to
 local function tick()
     pump()
+    drawSkip()
     local paused = mp.get_property_bool("pause")
     if visible and not paused and not menuOpen and now() - shownAt > HIDE_AFTER then hide(); return end
     if visible then draw() end
@@ -744,6 +786,11 @@ end)
 
 -- a click: a button, a place on the seek bar, or the picture itself, which stops or resumes the film
 mp.add_forced_key_binding("MBTN_LEFT", "hanagan-click", function()
+    local at = mp.get_property_native("mouse-pos")
+    if skipBox and at and at.x >= skipBox.x1 and at.x <= skipBox.x2 and at.y >= skipBox.y1 and at.y <= skipBox.y2 then
+        skipIntro()
+        return
+    end
     if not visible then
         -- hidden controls: a click on the picture shows them and stops or resumes the film; a click on the bar only shows them
         show()
@@ -790,6 +837,15 @@ mp.register_event("file-loaded", function()
     sweepPos = 0
     fileGen = fileGen + 1
     hoverQueue = {}
+    hideSkip()
+    intro, introFile = nil, nil
+    local n = mp.get_property_number("playlist-pos")
+    local ep = n and episodes[n + 1]
+    if ep and (tonumber(ep.episode) or 0) > 0 then
+        introFile = "intro-" .. math.floor(n) .. ".json"
+        local f = io.open("want", "wb")
+        if f then f:write(tostring(math.floor(n))); f:close() end
+    end
     show()
 end)
 mp.observe_property("pause", "bool", function() if visible then draw() end end)

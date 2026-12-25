@@ -38,6 +38,21 @@ const engine = () => process.platform !== "win32" ? "mpv"
   : app.isPackaged ? path.join(process.resourcesPath, "mpv", "mpv.exe") : path.join(app.getAppPath(), "mpv-win", "mpv.exe");
 const scripts = path.join(__dirname, "player").replace("app.asar" + path.sep, "app.asar.unpacked" + path.sep);
 
+// Where the opening of an episode is, {start, end} in seconds, or null. The two sites are filled in by viewers.
+async function findIntro(i) {
+  if (!i || !(i.season > 0) || !(i.episode > 0)) return null;
+  const at = `&season=${+i.season}&episode=${+i.episode}`, places = [];
+  if (/^tt\d+$/.test(i.imdb || "")) places.push(`https://api.theintrodb.org/v4/media?imdb_id=${i.imdb}${at}`, `https://api.introdb.app/segments?imdb_id=${i.imdb}${at}`);
+  if (+i.tmdb > 0) places.push(`https://api.theintrodb.org/v4/media?tmdb_id=${+i.tmdb}${at}`);
+  for (const u of places) try {
+    const r = await net.fetch(u, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(8000) });
+    if (!r.ok) continue;
+    const s = [].concat((await r.json()).intro || []).find(s => s && s.end_ms > (s.start_ms || 0) && (s.confidence ?? 1) >= 0.7);
+    if (s) return { start: (s.start_ms || 0) / 1000, end: s.end_ms / 1000 };
+  } catch { /* the next site */ }
+  return null;
+}
+
 function play(json) {
   const req = JSON.parse(json);
   if (mpv) { mpv.replaced = true; mpv.kill(); } // many subscriptions allow one stream at a time
@@ -52,10 +67,19 @@ function play(json) {
     `--user-agent=${UA}`, "--network-timeout=20", "--cache=yes", "--demuxer-max-bytes=150MiB", "--sub-auto=no", "--sub-font-size=38", "--sub-border-size=3",
     "--title=${media-title}", "--idle=yes", "--image-display-duration=inf", `--keep-open=${req.live ? "always" : "no"}`,
     ...(process.env.HANAGAN_MPV_ARGS || "").split(" ").filter(Boolean)], { cwd: dir, stdio: "ignore" });
+  // The player writes the number of the episode it opened into "want"; the answer goes to intro-<number>.json.
+  const asked = new Set(), ask = setInterval(() => {
+    let n;
+    try { n = parseInt(fs.readFileSync(path.join(dir, "want"), "utf8"), 10); } catch { return; }
+    if (!req.items[n] || asked.has(n)) return;
+    asked.add(n);
+    findIntro(req.items[n]).then(s => { if (s) fs.writeFileSync(path.join(dir, `intro-${n}.json`), JSON.stringify(s)); }).catch(() => {});
+  }, 500);
   let over = false;
   const end = err => {
     if (over) return;
     over = true;
+    clearInterval(ask);
     if (mpv === p) mpv = null;
     try {
       const r = fs.readFileSync(path.join(dir, "result.json"), "utf8");
