@@ -1,10 +1,10 @@
 {
- "version": 184,
- "notes": "כ-940 סרטים וסדרות שלא זוהו מחפשים עכשיו לפי השם המקורי שלהם, כדי לקבל דירוג IMDb",
+ "version": 185,
+ "notes": "ליד כל קטגוריה של סרטים וסדרות כתוב כמה יש בה",
  "android": {
   "code": {
-   "file": "r/184/index.html",
-   "sha256": "d0faec61848a3598dd3a05f5b3ae1d0026e62e987800e7b4898da78dfa591eda"
+   "file": "r/185/index.html",
+   "sha256": "01289c599970c4d683f1ceb64828780bbbae0f79c598292804ecb934e3ef8831"
   },
   "app": {
    "version": 37,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/184/pc.json",
-   "sha256": "259ade2d3a830f4b0617e7b7b0b00dcd700110b97d6e6e6d0168db24a71ef2cd"
+   "file": "r/185/pc.json",
+   "sha256": "a26c760ccbc9ea032bc419fce7f2d140dc49e936779d952a7b425a57d460ae49"
   }
  }
 }
