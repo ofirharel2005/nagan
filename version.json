@@ -1,10 +1,10 @@
 {
- "version": 139,
- "notes": "כפתור הפרקים עובד גם כשמתחילים פרק מהדף הראשי: הרשימה של הסדרה נטענת לפני הניגון (app 26)",
+ "version": 140,
+ "notes": "במחשב: שורת 'המשך צפייה' עוברת לשורה הבאה כשהשורה הראשונה מלאה",
  "android": {
   "code": {
-   "file": "r/139/index.html",
-   "sha256": "6ab2962106160454d14fe69ed8d6607a907bfa7f2115237dbbff6ddf55963327"
+   "file": "r/140/index.html",
+   "sha256": "b43512b4578f204870a149326e210c9e3e3c7386dfc37a56783457b74301b120"
   },
   "app": {
    "version": 26,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/139/pc.json",
-   "sha256": "4bd81c3fe2da51ffe76c694dc2227791e2f2a208c06575aca3580a58e1c9cb68"
+   "file": "r/140/pc.json",
+   "sha256": "b7b7439dc16e7279d4f3a4691bba7915676be917df242c4b7b5b0fcd60926cc4"
   }
  }
 }
