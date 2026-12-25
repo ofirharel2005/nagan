@@ -1,10 +1,10 @@
 {
- "version": 170,
- "notes": "במחשב: הכפתור 'לצפייה ב-SeriesHub' פותח את האפליקציה במסך מלא (F11 ליציאה)",
+ "version": 171,
+ "notes": "סנכרון עם הרבה פחות בקשות ל-GitHub, כדי שמכשירים לא יפסיקו להסתנכרן",
  "android": {
   "code": {
-   "file": "r/170/index.html",
-   "sha256": "6fd00c8eb77d7c9e700820e49c28537a716273d519f0b01d03b1b40f19f622a6"
+   "file": "r/171/index.html",
+   "sha256": "430b51c4821c244d32552504fc6c76fde183da3ceb552f3c0a1209e9b4ca4d04"
   },
   "app": {
    "version": 37,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/170/pc.json",
-   "sha256": "6014c7137f2873bdf36cd9063d9894fd01f0984bd8ab35f869bd086173c8e64b"
+   "file": "r/171/pc.json",
+   "sha256": "81e0e0b7dd41dddf03bdd66d8355e9eb4161c0dbc6ffc4e39e33067b7ec54a93"
   }
  }
 }
