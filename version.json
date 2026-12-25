@@ -1,10 +1,10 @@
 {
- "version": 151,
- "notes": "מסך הבית: קו חיפוש למעלה, בדיוק כמו מסך החיפוש",
+ "version": 152,
+ "notes": "מסך הבית: קו החיפוש קטן יותר",
  "android": {
   "code": {
-   "file": "r/151/index.html",
-   "sha256": "b51bbae4dbd8a39bca0b849fcd3fbcd8d3ca20b5738720f6e4ac29b504f64604"
+   "file": "r/152/index.html",
+   "sha256": "907bd6a16f55e841f1884026a0e3a9e4216378893b63baf11b812cf1d83a4e0b"
   },
   "app": {
    "version": 36,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/151/pc.json",
-   "sha256": "7233a231010eb77f5f4c39c571020651b0ab667908af7c41f0daeb016fb776e5"
+   "file": "r/152/pc.json",
+   "sha256": "c5553a73f9b97168c1e6b2df329a8745e20d8856e86e81fefce41ad21a43ab14"
   }
  }
 }
