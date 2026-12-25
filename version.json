@@ -1,10 +1,10 @@
 {
- "version": 129,
- "notes": "הנגן: הכפתור של ההעתקה למטה פותח את דף הסדרה עם הפרקים הבאים (בטלוויזיה, בטלפון ובמחשב)",
+ "version": 130,
+ "notes": "טלפון: המשך צפייה מוצג אחד מעל השני, ברוחב המסך, בלי גלילה לצד",
  "android": {
   "code": {
-   "file": "r/129/index.html",
-   "sha256": "d5d59dd25a0d97b39aa2d1baf140d8dcf2edf45388318c55614f1818a195a6d7"
+   "file": "r/130/index.html",
+   "sha256": "f8ccf4b3efb7d94e8bf46cf1a4640d025825f413d78a75a524e5ada64487f99c"
   },
   "app": {
    "version": 19,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/129/pc.json",
-   "sha256": "f2451d12f5ac36c65bc8f4c5e116c5e1e89b3fc667ec20da0479c9e06fc8ea11"
+   "file": "r/130/pc.json",
+   "sha256": "0b4e8cf1c7d854d0af636fca2b64fcf1add0b4c7b336f37cb7e42f9c66f309ed"
   }
  }
 }
