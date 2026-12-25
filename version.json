@@ -1,10 +1,10 @@
 {
- "version": 175,
- "notes": "הסרה מהמשך צפייה כאן מורידה גם ב-Watchlist",
+ "version": 176,
+ "notes": "הלשונית 'שלי' נקראת עכשיו 'ספרייה'",
  "android": {
   "code": {
-   "file": "r/175/index.html",
-   "sha256": "5cd233459fb5892e12358664b603a762ceddfe969bcc404f67ac3f15e2fc9d0f"
+   "file": "r/176/index.html",
+   "sha256": "a61f9c19aa1b719b953aa3938221b421fa955d7e9da3901aac5770ff317e5c84"
   },
   "app": {
    "version": 37,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/175/pc.json",
-   "sha256": "0f2e34108dfbbf7cbb9934a6b9f46a6138d0f4207e3ff07728e9303f1ddb19c5"
+   "file": "r/176/pc.json",
+   "sha256": "60f15ec990280f3d3a79a2699bd8693065a9186063fa7b6ca7b9cd9cda48a86d"
   }
  }
 }
