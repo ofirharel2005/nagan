@@ -63,6 +63,7 @@ local function drawing(path, color, alpha)
     return string.format("{\\an7\\pos(0,0)\\bord0\\shad0\\1c&H%s&\\1a&H%s&\\p1}%s{\\p0}", color, alpha, path)
 end
 
+local menuScroll = 0
 local function colored(str, x, y, size, anchor, color)
     return string.format("{\\an%d\\pos(%d,%d)\\fs%d\\bord0\\shad0\\1c&H%s&}%s", anchor, x, y, size, color, str)
 end
@@ -237,7 +238,7 @@ local function draw()
     out[#out + 1] = text("שפות", rx, row + math.floor(s / 2), math.floor(H * 0.032), 5)
     boxes[#boxes + 1] = { x1 = rx - s * 0.9, y1 = row - s * 0.3, x2 = rx + s * 0.9, y2 = row + s * 1.3, action = function() menuOpen = not menuOpen; draw() end }
 
-    -- the subtitle and audio tracks of the film: a panel above the buttons, the chosen track highlighted in the app's gold
+    -- the subtitle and audio tracks of the film: a compact panel above the buttons, the chosen track in the app's gold
     if menuOpen then
         local tracks = mp.get_property_native("track-list") or {}
         local subs, auds = {}, {}
@@ -265,26 +266,41 @@ local function draw()
             lines[#lines + 1] = { text = label(t, "שמע"), on = t.selected, action = function() mp.set_property("aid", id) end }
         end
         local GOLD, PANEL = "44B5F2", "19170E"                -- the app's gold and dark panel colour, in ASS order
-        local rowH = math.floor(H * 0.052)
-        local pad = math.floor(H * 0.02)
-        local pw = math.floor(H * 0.56)
+        local rowH = math.floor(H * 0.04)
+        local fs = math.floor(H * 0.024)
+        local pad = math.floor(H * 0.012)
+        local pw = math.floor(H * 0.36)
+        local maxRows = math.floor(H * 0.5 / rowH)            -- never more than about half the screen high
         local px1, px2 = x2 - pw, x2
-        local ptop = row - pad * 2 - rowH * #lines - math.floor(H * 0.01)
-        out[#out + 1] = drawing(rect(px1, ptop, pw, row - ptop - math.floor(H * 0.02)), PANEL, "28")
-        for i, ln in ipairs(lines) do
+        local shown = lines
+        if #lines > maxRows then
+            local body = maxRows - 2
+            if menuScroll > #lines - body then menuScroll = #lines - body end
+            if menuScroll < 0 then menuScroll = 0 end
+            shown = { { text = "▲", arrow = true, action = function() menuScroll = menuScroll - 3 end } }
+            for i = menuScroll + 1, menuScroll + body do shown[#shown + 1] = lines[i] end
+            shown[#shown + 1] = { text = "▼", arrow = true, action = function() menuScroll = menuScroll + 3 end }
+        end
+        local contentH = rowH * #shown + pad * 2
+        local pbot = row - math.floor(H * 0.02)
+        local ptop = pbot - contentH
+        out[#out + 1] = drawing(rect(px1, ptop, pw, contentH), PANEL, "28")
+        for i, ln in ipairs(shown) do
             local y0 = ptop + pad + rowH * (i - 1)
             local yc = math.floor(y0 + rowH / 2)
-            if ln.header then
-                out[#out + 1] = colored(ln.text, px2 - pad, yc, math.floor(H * 0.027), 6, GOLD)
+            if ln.arrow then
+                out[#out + 1] = colored(ln.text, math.floor((px1 + px2) / 2), yc, fs, 5, "FFFFFF")
+                local act = ln.action
+                boxes[#boxes + 1] = { x1 = px1, y1 = y0, x2 = px2, y2 = y0 + rowH, action = function() act(); draw() end }
+            elseif ln.header then
+                out[#out + 1] = colored(ln.text, px2 - pad, yc, math.floor(fs * 0.9), 6, GOLD)
                 out[#out + 1] = drawing(rect(px1 + pad, y0 + rowH - 2, pw - pad * 2, 1), GOLD, "80")
             else
                 if ln.on then
-                    out[#out + 1] = drawing(rect(px1 + pad / 2, y0 + math.floor(rowH * 0.12), pw - pad, math.floor(rowH * 0.76)), GOLD, "66")
+                    out[#out + 1] = drawing(rect(px1 + math.floor(pad / 2), y0 + math.floor(rowH * 0.12), pw - pad, math.floor(rowH * 0.76)), GOLD, "66")
+                    out[#out + 1] = drawing(rect(px1 + pad, yc - math.floor(H * 0.005), math.floor(H * 0.01), math.floor(H * 0.01)), GOLD, "00")
                 end
-                out[#out + 1] = colored(ln.text, px2 - pad, yc, math.floor(H * 0.03), 6, "FFFFFF")
-                if ln.on then
-                    out[#out + 1] = drawing(rect(px1 + pad, yc - math.floor(H * 0.006), math.floor(H * 0.012), math.floor(H * 0.012)), GOLD, "00")
-                end
+                out[#out + 1] = colored(ln.text, px2 - pad * 2, yc, fs, 6, "FFFFFF")
                 local act = ln.action
                 boxes[#boxes + 1] = { x1 = px1, y1 = y0, x2 = px2, y2 = y0 + rowH, action = function() act(); menuOpen = false; draw() end }
             end
