@@ -12,7 +12,7 @@ let win, mpv;
 if (!app.requestSingleInstanceLock()) { global.hanaganReady(); app.exit(); }
 // Links from Watchlist: serieshub://open?... Windows starts the app with the link as an argument.
 const linkIn = argv => { const a = argv.find(x => /^serieshub:/i.test(x)); try { return a ? new URL(a).search.slice(1, 2000) : null; } catch { return null; } };
-const openLink = q => { if (win && q) win.webContents.executeJavaScript(`window.openLink&&openLink(${JSON.stringify(q)})`).catch(() => {}); };
+const openLink = q => { if (win && q) win.setFullScreen(true); if (win && q) win.webContents.executeJavaScript(`window.openLink&&openLink(${JSON.stringify(q)})`).catch(() => {}); };
 let firstLink = linkIn(process.argv);
 if (app.isPackaged) app.setAsDefaultProtocolClient("serieshub");
 app.on("second-instance", (e, argv) => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); openLink(linkIn(argv)); } });
@@ -106,7 +106,8 @@ app.whenReady().then(() => {
   win.removeMenu();
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: "deny" }; });
   win.webContents.on("will-navigate", e => e.preventDefault());
-  const back = () => win.webContents.executeJavaScript("goBack()").catch(() => {});
+  // Back with nowhere left to go (the home screen) leaves the full screen a link opened.
+  const back = () => win.webContents.executeJavaScript("goBack()").then(went => { if (went === false && win && win.isFullScreen()) win.setFullScreen(false); }).catch(() => {});
   win.webContents.on("before-input-event", (e, i) => {
     if (i.type !== "keyDown") return;
     if (i.key === "Escape") { e.preventDefault(); back(); }
