@@ -8,6 +8,8 @@
         android:id="@+id/view"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        app:play_icon="@drawable/ic_play"
+        app:pause_icon="@drawable/ic_pause"
         app:show_buffering="when_playing"
         app:show_subtitle_button="true" />
     <TextView

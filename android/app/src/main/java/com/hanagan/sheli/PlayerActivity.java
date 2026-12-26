@@ -12,7 +12,6 @@ import android.graphics.Bitmap;
 import android.widget.ImageView;
 import androidx.media3.ui.DefaultTimeBar;
 import androidx.media3.ui.TimeBar;
-import android.content.res.ColorStateList;
 import java.util.Collections;
 import androidx.media3.common.ColorInfo;
 import androidx.media3.exoplayer.DecoderReuseEvaluation;
@@ -260,8 +259,9 @@ public class PlayerActivity extends Activity {
     }
 
     private void paintEnhance() {
-        ((ImageView) findViewById(R.id.custom_enhance)).setImageTintList(
-                ColorStateList.valueOf(enhance && !enhanceBlocked ? 0xFFF5B301 : 0xFFFFFFFF));
+        // full stars while it works, outlines while it is off; the colour says only where the remote is
+        ((ImageView) findViewById(R.id.custom_enhance)).setImageResource(
+                enhance && !enhanceBlocked ? R.drawable.ic_enhance : R.drawable.ic_enhance_off);
     }
 
     private void reopen() {

@@ -1,21 +1,21 @@
 {
- "version": 195,
- "notes": "המעבר לפרק הבא מחכה 10 שניות",
+ "version": 196,
+ "notes": "כפתורי הנגן לבנים, וזהב רק על הכפתור שעומדים עליו",
  "android": {
   "code": {
-   "file": "r/195/index.html",
-   "sha256": "cfebef6bbf4b67d88cd22f3e528d9478bd690d24a5a683163520eed6f8fbed97"
+   "file": "r/196/index.html",
+   "sha256": "8daf883a7c6bc7553ee16da546d3576b402ec1c9c9509b01db9208a5e12d8246"
   },
   "app": {
-   "version": 43,
-   "file": "r/195/HanaganSheli.apk",
-   "sha256": "b11eb54c558f202136c27aa5cf25372da4d033bbede498fc66abdc04c30b626d"
+   "version": 44,
+   "file": "r/196/HanaganSheli.apk",
+   "sha256": "f7c4c561185c523b091c3415e4bfa1b0ce6e03aed1234a6f3a8bde6edab2818f"
   }
  },
  "windows": {
   "code": {
-   "file": "r/195/pc.json",
-   "sha256": "f6d0a8a83761c86e8b95fc6f02a4aaeb1f78f060bddb53b6f7f38e7fd59e7f24"
+   "file": "r/196/pc.json",
+   "sha256": "e6832225cfec03add6754461c88df7665225f541357aeb9dfd87c5d944683c6e"
   }
  }
 }

@@ -107,14 +107,20 @@ local function icon(kind, cx, cy, sz)
         return rect(cx - sz * 0.5, cy - sz * 0.14, sz * 0.2, sz * 0.28)
             .. poly({ cx - sz * 0.3, cy - sz * 0.14, cx - sz * 0.02, cy - sz * 0.42, cx - sz * 0.02, cy + sz * 0.42, cx - sz * 0.3, cy + sz * 0.14 })
             .. arcRing(cx + sz * 0.12, cy, sz * 0.3, t, -math.pi / 3, math.pi / 3)
-    elseif kind == "enhance" then
-        local function star(x, y, r)
+    elseif kind == "enhance" or kind == "enhance-off" then
+        -- off: a smaller star drawn the other way round leaves only the outline
+        local function points(x, y, r, from, to, step)
             local p = {}
-            for i = 0, 7 do
+            for i = from, to, step do
                 local a, q = math.pi / 4 * i - math.pi / 2, i % 2 == 0 and r or r * 0.36
                 p[#p + 1] = x + q * math.cos(a); p[#p + 1] = y + q * math.sin(a)
             end
             return poly(p)
+        end
+        local function star(x, y, r)
+            local out = points(x, y, r, 0, 7, 1)
+            if kind == "enhance-off" then out = out .. points(x, y, r - sz * 0.12, 7, 0, -1) end
+            return out
         end
         return star(cx - sz * 0.1, cy + sz * 0.08, sz * 0.46) .. star(cx + sz * 0.36, cy - sz * 0.32, sz * 0.22)
     elseif kind == "copy" then
@@ -727,19 +733,24 @@ local function draw()
         out[#out + 1] = text(fmt(t), p.x, ty - 12 * s, 17 * s, 2, false)
     end
 
-    -- the buttons under the bar: a gold play button, then the icons
+    -- the buttons under the bar: the play button, then the icons
     local cy = B(1020)
     local r = 24 * s
     local pcx = L(47)
     local paused = mp.get_property_bool("pause")
-    out[#out + 1] = drawing(circle(pcx, cy, r), GOLD, "00")
-    out[#out + 1] = drawing(icon(paused and "play" or "pause", pcx, cy, r * 1.0), "000000", "00")
+    -- white like the others; a button turns gold only under the mouse
+    local mouse = mp.get_property_native("mouse-pos")
+    local function tint(x, y, half)
+        local on = mouse and mouse.hover ~= false and math.abs(mouse.x - x) <= half and math.abs(mouse.y - y) <= half
+        return on and GOLD or WHITE
+    end
+    out[#out + 1] = drawing(icon(paused and "play" or "pause", pcx, cy, r * 1.0), tint(pcx, cy, r), "00")
     boxes[#boxes + 1] = { x1 = pcx - r, y1 = cy - r, x2 = pcx + r, y2 = cy + r, action = function() mp.commandv("cycle", "pause") end }
 
     local isz = 24 * s
-    local function button(kind, xr, action, on)
+    local function button(kind, xr, action)
         local cx = L(xr)
-        out[#out + 1] = drawing(icon(kind, cx, cy, isz), on and GOLD or WHITE, "00")
+        out[#out + 1] = drawing(icon(kind, cx, cy, isz), tint(cx, cy, isz * 0.8), "00")
         boxes[#boxes + 1] = { x1 = cx - isz * 0.8, y1 = cy - isz * 0.8, x2 = cx + isz * 0.8, y2 = cy + isz * 0.8, action = action }
     end
     local function toast() mp.osd_message("לא זמין במחשב", 2) end
@@ -760,7 +771,7 @@ local function draw()
     button("speed", 163, function() toggleMenu("speed") end)
     button("cc", 221, function() toggleMenu("subs") end)
     button("audio", 279, function() toggleMenu("audio") end)
-    button("enhance", 337, toggleEnhance, enhance)
+    button(enhance and "enhance" or "enhance-off", 337, toggleEnhance)
     button("copy", 395, function()
         if #episodes > 1 then toggleMenu("episodes") else mp.osd_message("אין פרקים נוספים בניגון הזה", 2) end
     end)
@@ -790,7 +801,7 @@ local function draw()
     local tsz = 24 * s
     local function topButton(kind, xr, action)
         local cx = R(xr)
-        out[#out + 1] = drawing(icon(kind, cx, ty0, tsz), WHITE, "00")
+        out[#out + 1] = drawing(icon(kind, cx, ty0, tsz), tint(cx, ty0, tsz * 0.8), "00")
         boxes[#boxes + 1] = { x1 = cx - tsz * 0.8, y1 = ty0 - tsz * 0.8, x2 = cx + tsz * 0.8, y2 = ty0 + tsz * 0.8, action = action }
     end
     topButton("group", 1702, toast)

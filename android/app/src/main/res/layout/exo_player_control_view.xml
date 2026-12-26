@@ -26,7 +26,7 @@
             android:padding="11dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_group"
-            android:tint="#FFFFFFFF" />
+            android:tint="@color/btn_icon" />
         <ImageButton
             android:id="@+id/custom_pip"
             android:nextFocusDown="@id/exo_progress"
@@ -37,7 +37,7 @@
             android:padding="11dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_pip"
-            android:tint="#FFFFFFFF" />
+            android:tint="@color/btn_icon" />
         <ImageButton
             android:id="@+id/custom_compress"
             android:nextFocusDown="@id/exo_progress"
@@ -48,7 +48,7 @@
             android:padding="11dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_compress"
-            android:tint="#FFFFFFFF" />
+            android:tint="@color/btn_icon" />
         <ImageButton
             android:id="@+id/custom_close"
             android:nextFocusDown="@id/exo_progress"
@@ -59,7 +59,7 @@
             android:padding="11dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_close"
-            android:tint="#FFFFFFFF" />
+            android:tint="@color/btn_icon" />
     </LinearLayout>
 
     <LinearLayout
@@ -119,13 +119,13 @@
             <ImageButton
                 android:id="@id/exo_play_pause"
                 android:nextFocusUp="@id/exo_progress"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="@drawable/bg_play_focus"
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:background="@drawable/bg_btn_focus"
                 android:focusable="true"
-                android:padding="13dp"
+                android:padding="11dp"
                 android:scaleType="fitCenter"
-                android:tint="#FF000000" />
+                android:tint="@color/btn_icon" />
 
         <ImageButton
             android:id="@+id/custom_pip2"
@@ -137,7 +137,7 @@
             android:padding="11dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_pip"
-            android:tint="#FFFFFFFF" />
+            android:tint="@color/btn_icon" />
         <ImageButton
             android:id="@+id/custom_speed"
                 android:nextFocusUp="@id/exo_progress"
@@ -148,7 +148,7 @@
             android:padding="11dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_speed"
-            android:tint="#FFFFFFFF" />
+            android:tint="@color/btn_icon" />
         <ImageButton
             android:id="@+id/exo_subtitle"
                 android:nextFocusUp="@id/exo_progress"
@@ -159,7 +159,7 @@
             android:padding="11dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_cc"
-            android:tint="#FFFFFFFF" />
+            android:tint="@color/btn_icon" />
         <ImageButton
             android:id="@+id/exo_settings"
                 android:nextFocusUp="@id/exo_progress"
@@ -170,7 +170,7 @@
             android:padding="11dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_audio"
-            android:tint="#FFFFFFFF" />
+            android:tint="@color/btn_icon" />
         <ImageButton
             android:id="@+id/custom_enhance"
             android:contentDescription="שיפור תמונה"
@@ -182,7 +182,7 @@
             android:padding="11dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_enhance"
-            android:tint="#FFFFFFFF" />
+            android:tint="@color/btn_icon" />
         <ImageButton
             android:id="@+id/custom_copy"
                 android:nextFocusUp="@id/exo_progress"
@@ -193,7 +193,7 @@
             android:padding="11dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_copy"
-            android:tint="#FFFFFFFF" />
+            android:tint="@color/btn_icon" />
         <ImageButton
             android:id="@+id/custom_info"
                 android:nextFocusUp="@id/exo_progress"
@@ -204,7 +204,7 @@
             android:padding="11dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_info"
-            android:tint="#FFFFFFFF" />
+            android:tint="@color/btn_icon" />
 
             <View
                 android:layout_width="0dp"
