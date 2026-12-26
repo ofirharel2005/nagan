@@ -1,10 +1,10 @@
 {
- "version": 222,
- "notes": "הפרופיל שלך בסרגל ליד הלוגו, לחיצה עליו מחליפה פרופיל",
+ "version": 223,
+ "notes": "תיקון החיפוש של דמויות בבחירת תמונה לפרופיל",
  "android": {
   "code": {
-   "file": "r/222/index.html",
-   "sha256": "761844d37e9e37e81e2ec6f3c9ea68f2373962ee4eadf814b3f19daae86086e8"
+   "file": "r/223/index.html",
+   "sha256": "55235a76968b17c93b9d342ab470a9c9910c693f5f4edad7dad4bde501409592"
   },
   "app": {
    "version": 49,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/222/pc.json",
-   "sha256": "fd7f35bc5a3c0b6a24cec2d5821a0c5184680489205d4ac8888e5ba346993a87"
+   "file": "r/223/pc.json",
+   "sha256": "a8565a694b3f01a3feb3940920708db4d17ad456b779230453d40710dce06877"
   }
  }
 }
