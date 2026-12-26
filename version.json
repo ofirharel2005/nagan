@@ -1,10 +1,10 @@
 {
- "version": 207,
+ "version": 208,
  "notes": "תיאור אחד בלבד בדף של סרט או סדרה",
  "android": {
   "code": {
-   "file": "r/207/index.html",
-   "sha256": "c7948431dc39391291b20d6d756900eaf355244344a3ab7a6fb3806b1f23dd42"
+   "file": "r/208/index.html",
+   "sha256": "e8db0ac51b2bfe835b8419c23eaca95e7a754031598471e6fa9b55b9dd2df006"
   },
   "app": {
    "version": 48,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/207/pc.json",
-   "sha256": "7ab99a5a2243a641178014664802219a056d72e23f5e836f90ec0353c49f58ff"
+   "file": "r/208/pc.json",
+   "sha256": "5a51d9b8590c10e0c6f31cc29e85f208d7b5a2ee402d1b91fb06278e7e9275ec"
   }
  }
 }
