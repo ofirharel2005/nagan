@@ -1,10 +1,10 @@
 {
- "version": 232,
- "notes": "תיקון: אפשר להיכנס לפרופיל חדש במחשב",
+ "version": 233,
+ "notes": "בטלוויזיה: לוגו, תיאור ושחקנים קטנים יותר, והכול נכנס במסך",
  "android": {
   "code": {
-   "file": "r/232/index.html",
-   "sha256": "cb9a73f5fb781d5d77c3492839650150434119f2a0275c874202fa8ccf286e89"
+   "file": "r/233/index.html",
+   "sha256": "e54acbbe911385e3de0f9d558e0e328cd8b12cd381b8d76aaff92a57184e8b38"
   },
   "app": {
    "version": 49,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/232/pc.json",
-   "sha256": "7aa58e822f666549984610206eaaebb88968a1b053bced0a09f16612a16b2837"
+   "file": "r/233/pc.json",
+   "sha256": "95a0f55cb1ab332ff16bf9f22dcf4a48d57594898f223be6ffa65b674f11d61f"
   }
  }
 }
