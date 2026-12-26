@@ -1,10 +1,10 @@
 {
- "version": 211,
- "notes": "שחקנים ובמאים בתמונות עגולות גדולות, עם השם ושם הדמות מתחת",
+ "version": 212,
+ "notes": "שם הדמות מופיע מתחת לשם השחקן גם כשהספק לא מזהה את הסרט או הסדרה",
  "android": {
   "code": {
-   "file": "r/211/index.html",
-   "sha256": "670ba94263f6ab842ac65c82efb3bf116ed82313474ddef445322b96adc63d71"
+   "file": "r/212/index.html",
+   "sha256": "03d51146274f469264661919588a411592c22c9f3ff8d336e4fc1b79cbea8767"
   },
   "app": {
    "version": 48,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/211/pc.json",
-   "sha256": "b38541f3a947b59c3b16e567e9620a3c25437ed4c376576aeedb3c88dc2f0a0d"
+   "file": "r/212/pc.json",
+   "sha256": "77726791638ebd1d3b0b2f35362d8c86d6f2724716bd4ac9a2d8d6223886dda7"
   }
  }
 }
