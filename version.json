@@ -1,10 +1,10 @@
 {
- "version": 220,
- "notes": "מסך פרופילים חדש: רקע לכל פרופיל ותמונות מאנימה, סדרות וסרטים",
+ "version": 221,
+ "notes": "רקעים יפים, הרבה תמונות לכל דמות שמחפשים, וחצים לגלילה לצד במחשב",
  "android": {
   "code": {
-   "file": "r/220/index.html",
-   "sha256": "694690ff40b997c7cd695e16a59a153b229a76364446ea2c97f7e7ca89cdc9f6"
+   "file": "r/221/index.html",
+   "sha256": "5dc3e18ea62646962aa53464b3d2ef75d3ece307c6a55efea5d6c66a9108bb2f"
   },
   "app": {
    "version": 49,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/220/pc.json",
-   "sha256": "cd0d06e740bc6212b0fa912c303e68239d012e0ca5e6a12b197f8ec0e847a366"
+   "file": "r/221/pc.json",
+   "sha256": "eee4ba01b62d44024be60a612126f3e9734400a8ff90565a39814bf315a08627"
   }
  }
 }
