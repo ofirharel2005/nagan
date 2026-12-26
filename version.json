@@ -1,10 +1,10 @@
 {
- "version": 225,
- "notes": "עשרות תמונות לכל דמות שמחפשים",
+ "version": 226,
+ "notes": "תיקון חיפוש הדמויות: הרבה תמונות לכל דמות, וחיפוש שמות יפניים בעברית",
  "android": {
   "code": {
-   "file": "r/225/index.html",
-   "sha256": "07103084737288dd7953672bd7cbd566dccd6e29006281c9908ee5f7c78789f3"
+   "file": "r/226/index.html",
+   "sha256": "eb20bbfc60548c60ba5fd36f7a08fb97da3c38b3232547fe44c6d783be80a85f"
   },
   "app": {
    "version": 49,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/225/pc.json",
-   "sha256": "bfb6f07cbdac220b39441cfd671a6a73c98b1d29ed82ed8b1847f5b659f95e6d"
+   "file": "r/226/pc.json",
+   "sha256": "46f219fff677651eaa6e9ffbe8267bd989c94198467d120e6a4b6deeba134a91"
   }
  }
 }
