@@ -1,10 +1,10 @@
 {
- "version": 223,
- "notes": "תיקון החיפוש של דמויות בבחירת תמונה לפרופיל",
+ "version": 224,
+ "notes": "חיפוש דמות מביא רק אותה, עם כל התמונות שלה",
  "android": {
   "code": {
-   "file": "r/223/index.html",
-   "sha256": "55235a76968b17c93b9d342ab470a9c9910c693f5f4edad7dad4bde501409592"
+   "file": "r/224/index.html",
+   "sha256": "f4099623a050a2a7f8d0bf23ed7cb1ba1651ed65d16b918d44c767489b892958"
   },
   "app": {
    "version": 49,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/223/pc.json",
-   "sha256": "a8565a694b3f01a3feb3940920708db4d17ad456b779230453d40710dce06877"
+   "file": "r/224/pc.json",
+   "sha256": "87a6348122ea5e5dbb0931806aa281ed4ba8928979e57cb861f90ab5b08f0a83"
   }
  }
 }
