@@ -1,10 +1,10 @@
 {
- "version": 208,
- "notes": "תיאור אחד בלבד בדף של סרט או סדרה",
+ "version": 209,
+ "notes": "שמות השחקנים והבמאים בדפי הסרטים והסדרות מופיעים בעברית",
  "android": {
   "code": {
-   "file": "r/208/index.html",
-   "sha256": "e8db0ac51b2bfe835b8419c23eaca95e7a754031598471e6fa9b55b9dd2df006"
+   "file": "r/209/index.html",
+   "sha256": "8235ec8ef3b78c353bbefd06108da7d33cd1b08bc3fb29231a5f63ce92e538a9"
   },
   "app": {
    "version": 48,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/208/pc.json",
-   "sha256": "5a51d9b8590c10e0c6f31cc29e85f208d7b5a2ee402d1b91fb06278e7e9275ec"
+   "file": "r/209/pc.json",
+   "sha256": "a785241bc8d23914fff1583649810a27fb96bd7ffcfce9ceef69fae334ddf725"
   }
  }
 }
