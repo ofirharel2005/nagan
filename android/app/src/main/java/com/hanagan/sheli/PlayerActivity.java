@@ -778,6 +778,7 @@ public class PlayerActivity extends Activity {
             subline.setText(item.optString("line2"));
             error.setVisibility(View.GONE);
             currentUrl = urls.getString(source % urls.length());
+            Downloads.hold(!currentUrl.startsWith("file:")); // a download waits while the film comes from the server
             MediaItem media = MediaItem.fromUri(currentUrl);
             if (live) player.setMediaItem(media);
             else player.setMediaItem(media, Math.max(0, start));
@@ -1236,6 +1237,7 @@ public class PlayerActivity extends Activity {
     @Override
     protected void onStop() {
         super.onStop();
+        Downloads.hold(false);
         if (player == null) return;
         handler.removeCallbacksAndMessages(null);
         closeEar();

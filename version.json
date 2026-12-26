@@ -1,21 +1,21 @@
 {
- "version": 216,
- "notes": "לחיצה על שחקן מראה את כל מה שלו אצלך, כל סרטי ההמשך יחד, ופרופילים לכל אחד בבית",
+ "version": 217,
+ "notes": "הורדת סרטים ופרקים לטלפון וצפייה בלי אינטרנט",
  "android": {
   "code": {
-   "file": "r/216/index.html",
-   "sha256": "6e43bbc97d1803838d9cbc86acd6ce13b5b9caa6aa6683d7a5274507614b726d"
+   "file": "r/217/index.html",
+   "sha256": "52de7fb0a35c8b2eb3ecdf8b15b3c4790c7168417f7ff835442821d7fade5331"
   },
   "app": {
-   "version": 48,
-   "file": "r/202/HanaganSheli.apk",
-   "sha256": "b28b533f15ca1d58af550e3e729e4850bb0f7aa0da23819969aa59edc77c42d6"
+   "version": 49,
+   "file": "r/217/HanaganSheli.apk",
+   "sha256": "a403c0fe06dec3cb73b83c974dbec3640e04c8b25d8d75f5edb81dbb34cd91e8"
   }
  },
  "windows": {
   "code": {
-   "file": "r/216/pc.json",
-   "sha256": "050f2bd498e92c214f5d53de3782952596e9639524d388f2e2d20bf3ddc3045f"
+   "file": "r/217/pc.json",
+   "sha256": "aa896d294878de35b2718b1b6d6ce3172c000c6404c044afa163e599cb36fa99"
   }
  }
 }

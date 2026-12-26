@@ -2,7 +2,9 @@ package com.hanagan.sheli;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
@@ -195,6 +197,27 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** Keeps a film or an episode on the phone: {key,url,ext,title,meta}. */
+        @JavascriptInterface
+        public void download(String json) {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED)
+                    requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1);
+                try { Downloads.add(MainActivity.this, json); } catch (Exception e) { /* a broken request: nothing is kept */ }
+            });
+        }
+
+        @JavascriptInterface
+        public String downloads() {
+            return Downloads.list(MainActivity.this);
+        }
+
+        /** what: pause, resume or delete */
+        @JavascriptInterface
+        public void downloadDo(String key, String what) {
+            runOnUiThread(() -> Downloads.act(MainActivity.this, key, what));
+        }
+
         /** What is installed, so that the interface can tell whether the server has something newer. */
         @JavascriptInterface
         public String about() {
@@ -239,6 +262,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         web.onResume();
+        Downloads.wake(this);
         String result = PlayerActivity.result;
         if (result != null) {
             PlayerActivity.result = null;
