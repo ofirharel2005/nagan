@@ -54,7 +54,7 @@ function chooseTime(all, by, near) {
 }
 
 // Where the opening and the closing credits of an episode are, in seconds: {intro: {start, end}, credits: {start, end, scene}, from}.
-// Four free sites, filled in by viewers, are asked at once; tell() is called again after every answer (see choose). dur: the length
+// Five free sites, filled in by viewers, are asked at once; tell() is called again after every answer (see choose). dur: the length
 // of this copy of the episode. scene: something more is shown after the credits, or the times are for a copy of another length.
 function findTimes(i, dur, tell) {
   if (!i || !(i.season > 0) || !(i.episode > 0)) return;
@@ -85,15 +85,44 @@ function findTimes(i, dur, tell) {
     ask(`https://api.skipdb.tv/api/segments?imdb_id=${i.imdb}${at}&duration=${Math.round(dur)}`, read(3, "SkipDB"));
   }
   if (+i.tmdb > 0) ask(`https://api.theintrodb.org/v4/media?tmdb_id=${+i.tmdb}${at}&duration_ms=${Math.round(dur * 1000)}`, read(4, "TheIntroDB"));
-  if (Array.isArray(i.mal)) for (const type of ["op", "ed"]) ask(`https://api.aniskip.com/v2/skip-times/${+i.mal[0]}/${+i.mal[1]}?types=${type}&episodeLength=0`, d => {
+  const anime = site => d => { for (const type of ["op", "ed"]) {
     const s = list(d.results).filter(s => s.skipType === type && s.interval?.endTime > s.interval.startTime)
       .sort((a, b) => Math.abs(a.episodeLength - dur) - Math.abs(b.episodeLength - dur))[0];
-    if (!s) return;
+    if (!s) continue;
     // The same length is the same copy. In a longer copy the credits are taken later, so that nothing of the story is cut.
     const more = dur - s.episodeLength, r = Math.abs(more) <= 2 ? 0 : 5, { startTime: start, endTime: end } = s.interval;
-    if (type === "op") offer("intro", r, "AniSkip", { start, end });
-    else offer("credits", r, "AniSkip", { start, late: Math.max(0, r && more), end: 0, scene: Math.abs(more) > 30 });
-  });
+    if (type === "op") offer("intro", r, site, { start, end });
+    else offer("credits", r, site, { start, late: Math.max(0, r && more), end: 0, scene: Math.abs(more) > 30 || !!s.more });
+  } };
+  if (!Array.isArray(i.mal)) return;
+  for (const type of ["op", "ed"]) ask(`https://api.aniskip.com/v2/skip-times/${+i.mal[0]}/${+i.mal[1]}?types=${type}&episodeLength=0`, anime("AniSkip"));
+  if (+i.mal[2] > 0 && i.askip) animeSkip(String(i.askip), +i.mal[2], +i.mal[1]).then(results => anime("Anime Skip")({ results })).catch(() => {});
+}
+
+// Anime Skip gives marks and not parts: a part goes on to the next mark. The answer is made like AniSkip's.
+async function animeSkip(id, show, number) {
+  const ask = async query => {
+    const r = await net.fetch("https://api.anime-skip.com/graphql", { method: "POST", body: JSON.stringify({ query }),
+      headers: { "User-Agent": UA, "Content-Type": "application/json", "X-Client-ID": id }, signal: AbortSignal.timeout(10000) });
+    return (r.ok && (await r.json()).data) || {};
+  };
+  const shows = (await ask(`{findShowsByExternalId(service:ANILIST,serviceId:"${show}"){id externalLinks{serviceId}}}`)).findShowsByExternalId || [];
+  // the search also returns longer numbers that begin the same
+  for (const s of shows.filter(s => (s.externalLinks || []).some(l => l.serviceId === String(show))).slice(0, 3)) {
+    const all = (await ask(`{findEpisodesByShowId(showId:"${s.id}"){number absoluteNumber baseDuration timestamps{at type{name}}}}`)).findEpisodesByShowId || [], out = [];
+    for (const e of all) {
+      if (String(e.number ?? e.absoluteNumber ?? "").trim() !== String(number) || !(e.baseDuration > 0)) continue;
+      const marks = [...(e.timestamps || [])].sort((a, b) => a.at - b.at);
+      marks.forEach((m, k) => {
+        const op = /^(New )?Intro$/.test(m.type?.name), ed = /^(New )?Credits$/.test(m.type?.name), next = marks[k + 1];
+        if (op ? !next : !ed) return;
+        out.push({ skipType: op ? "op" : "ed", episodeLength: e.baseDuration, more: ed && /^(Canon|Must Watch)$/.test(next?.type?.name),
+          interval: { startTime: m.at, endTime: next ? next.at : e.baseDuration } });
+      });
+    }
+    if (out.length) return out;
+  }
+  return [];
 }
 
 function play(json) {

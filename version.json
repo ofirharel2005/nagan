@@ -1,21 +1,21 @@
 {
- "version": 197,
- "notes": "זמנים מדויקים יותר לדילוג הפתיח ולפרק הבא: השוואה בין כל המאגרים",
+ "version": 198,
+ "notes": "הנגן לומד לבד את שיר הפתיחה והסיום של כל סדרה (טלוויזיה וטלפון), ומאגר נוסף לאנימה",
  "android": {
   "code": {
-   "file": "r/197/index.html",
-   "sha256": "88529cc5800befc9c13cbd498dd4d95f394c3e5a9d5202b5d8ee4ad1339bbd80"
+   "file": "r/198/index.html",
+   "sha256": "0a937c6413d9effcf75789988bcab4159236d9f19eb4c2d4735f1a9b8a7fbf35"
   },
   "app": {
-   "version": 45,
-   "file": "r/197/HanaganSheli.apk",
-   "sha256": "62e074482d392c54e631cdc9f9308ced7e4cf2a3731656da358d69f0167e7f86"
+   "version": 46,
+   "file": "r/198/HanaganSheli.apk",
+   "sha256": "2064471f00137d450e337ff0901ff92aafad496e7400d38b85194df5981f38d8"
   }
  },
  "windows": {
   "code": {
-   "file": "r/197/pc.json",
-   "sha256": "21d0ba30be387e177e552034e0c391a2de593d7fbdb634dc83cd79ecd5b748fb"
+   "file": "r/198/pc.json",
+   "sha256": "5ab388b216c7f29db7872fdf136cefd8802eb2d74ee500951df1b0117dc90d61"
   }
  }
 }

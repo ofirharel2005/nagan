@@ -89,6 +89,12 @@ public class PlayerActivity extends Activity {
     private int skipMode = NONE;
     private long nextLeft, nextSeen;
     private String introKey = "", introFrom = "", creditsFrom = "";
+    // the series' own songs, learned from the sound (SongEar); they are surer than the sites
+    private SongEar.Factory sound;
+    private SongEar ear;
+    private Songs.Hit introSong, creditsSong;
+    private boolean knowsEnding;
+    private int creditsVotes, earOff;
     private final List<Found> introsFound = new ArrayList<>(), creditsFound = new ArrayList<>(); // every site's answer
     private boolean timesAsked = true;
     private long sideKeyAt = -10_000; // when left or right was last pressed
@@ -212,7 +218,8 @@ public class PlayerActivity extends Activity {
                 .setConnectTimeoutMs(15000)
                 .setReadTimeoutMs(20000)
                 .setAllowCrossProtocolRedirects(true);
-        player = new ExoPlayer.Builder(this)
+        sound = new SongEar.Factory(this);
+        player = new ExoPlayer.Builder(this, sound)
                 .setMediaSourceFactory(new DefaultMediaSourceFactory(new DefaultDataSource.Factory(this, http)))
                 .setAudioAttributes(new AudioAttributes.Builder().setUsage(C.USAGE_MEDIA)
                         .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
@@ -655,6 +662,7 @@ public class PlayerActivity extends Activity {
 
     private void load() {
         handler.removeCallbacksAndMessages(null);
+        closeEar();
         try {
             JSONObject item = items.getJSONObject(index);
             JSONArray urls = item.getJSONArray("urls");
@@ -680,6 +688,9 @@ public class PlayerActivity extends Activity {
         creditsStart = -1;
         introsFound.clear();
         creditsFound.clear();
+        introSong = creditsSong = null;
+        knowsEnding = false;
+        creditsVotes = 0;
         introFrom = creditsFrom = "";
         skipMode = NONE;
         skipIntro.setVisibility(View.GONE);
@@ -691,6 +702,7 @@ public class PlayerActivity extends Activity {
     /** Four free sites, filled in by viewers, are asked at once; after every answer the best is chosen again. */
     private void askTimes(JSONObject item, long dur) {
         timesAsked = true;
+        listen(item, dur);
         String at = "&season=" + item.optInt("season") + "&episode=" + item.optInt("episode");
         String imdb = item.optString("imdb");
         if (imdb.matches("tt\\d+")) {
@@ -703,19 +715,83 @@ public class PlayerActivity extends Activity {
         JSONArray mal = item.optJSONArray("mal"); // the anime's number and the episode's place in it
         if (mal != null) for (String type : new String[]{"op", "ed"})
             ask("https://api.aniskip.com/v2/skip-times/" + mal.optInt(0) + "/" + mal.optInt(1) + "?types=" + type + "&episodeLength=0", 5, "AniSkip", dur);
+        if (mal != null && mal.optInt(2) > 0) {
+            int show = mal.optInt(2), number = mal.optInt(1);
+            String id = item.optString("askip");
+            if (!id.isEmpty()) ask(() -> animeSkip(id, show, number), 5, "Anime Skip", dur);
+        }
+    }
+
+    private interface Fetch {
+        JSONObject get() throws Exception;
     }
 
     private void ask(String address, int rank, String site, long dur) {
+        ask(() -> fetchTimes(address, null, null), rank, site, dur);
+    }
+
+    /** Anime Skip gives marks and not parts: a part goes on to the next mark. The answer is made like AniSkip's. */
+    private static JSONObject animeSkip(String id, int show, int number) throws JSONException {
+        JSONObject d = askAnimeSkip(id, "{findShowsByExternalId(service:ANILIST,serviceId:\"" + show + "\"){id externalLinks{serviceId}}}");
+        JSONArray shows = d == null ? null : d.optJSONArray("findShowsByExternalId");
+        JSONArray results = new JSONArray();
+        for (int i = 0, tried = 0; shows != null && i < shows.length() && tried < 3 && results.length() == 0; i++) {
+            JSONObject s = shows.getJSONObject(i);
+            JSONArray links = s.optJSONArray("externalLinks"); // the search also returns longer numbers that begin the same
+            boolean exact = false;
+            for (int k = 0; links != null && k < links.length(); k++) exact |= String.valueOf(show).equals(links.getJSONObject(k).optString("serviceId"));
+            if (!exact) continue;
+            tried++;
+            d = askAnimeSkip(id, "{findEpisodesByShowId(showId:\"" + s.getString("id") + "\"){number absoluteNumber baseDuration timestamps{at type{name}}}}");
+            JSONArray all = d == null ? null : d.optJSONArray("findEpisodesByShowId");
+            for (int k = 0; all != null && k < all.length(); k++) {
+                JSONObject e = all.getJSONObject(k);
+                String n = e.isNull("number") ? e.optString("absoluteNumber") : e.optString("number");
+                if (!n.trim().equals(String.valueOf(number)) || e.optDouble("baseDuration", 0) <= 0) continue;
+                List<JSONObject> marks = new ArrayList<>();
+                JSONArray t = parts(e, "timestamps");
+                for (int m = 0; m < t.length(); m++) marks.add(t.getJSONObject(m));
+                Collections.sort(marks, (x, y) -> Double.compare(x.optDouble("at", 0), y.optDouble("at", 0)));
+                for (int m = 0; m < marks.size(); m++) {
+                    String name = markName(marks, m), next = markName(marks, m + 1);
+                    boolean op = name.equals("Intro") || name.equals("New Intro"), ed = name.equals("Credits") || name.equals("New Credits");
+                    if (!op && !ed || op && m + 1 >= marks.size()) continue;
+                    double end = m + 1 < marks.size() ? marks.get(m + 1).optDouble("at") : e.optDouble("baseDuration");
+                    results.put(new JSONObject().put("skipType", op ? "op" : "ed").put("episodeLength", e.optDouble("baseDuration"))
+                            .put("more", ed && (next.equals("Canon") || next.equals("Must Watch")))
+                            .put("interval", new JSONObject().put("startTime", marks.get(m).optDouble("at")).put("endTime", end)));
+                }
+            }
+        }
+        return results.length() == 0 ? null : new JSONObject().put("results", results);
+    }
+
+    private static String markName(List<JSONObject> marks, int i) {
+        JSONObject type = i < marks.size() ? marks.get(i).optJSONObject("type") : null;
+        return type == null ? "" : type.optString("name");
+    }
+
+    private static JSONObject askAnimeSkip(String id, String query) throws JSONException {
+        JSONObject d = fetchTimes("https://api.anime-skip.com/graphql", id, new JSONObject().put("query", query).toString());
+        return d == null ? null : d.optJSONObject("data");
+    }
+
+    private void ask(Fetch from, int rank, String site, long dur) {
         String key = introKey;
         new Thread(() -> {
-            JSONObject d = fetchTimes(address);
+            JSONObject d;
+            try {
+                d = from.get();
+            } catch (Exception e) {
+                return;
+            }
             if (d == null) return;
             // the opening's start and end, the credits' start and end, and whether a scene follows them
             // and by how much later to take them when no other site agrees
             long[] f = {-1, -1, -1, 0, 0, 0};
             int r = rank;
             try {
-                if (d.has("results")) r = readAnime(d, f, dur);
+                if (d.has("results")) r = Math.min(readAnime(d, f, dur, "op"), readAnime(d, f, dur, "ed"));
                 else readTimes(d.optJSONObject("segments") != null ? d.getJSONObject("segments") : d, f);
             } catch (JSONException e) {
                 return;
@@ -726,13 +802,14 @@ public class PlayerActivity extends Activity {
                 if (f[1] > 0) introsFound.add(new Found(f[0], f[1], 0, false, good, site));
                 if (f[2] > 0) creditsFound.add(new Found(f[2], f[3], f[5], f[4] > 0, good, site));
                 Found a = choose(introsFound, false), c = choose(creditsFound, true);
-                if (a != null) {
+                if (a != null && introSong == null) {
                     introStart = a.start;
                     introEnd = a.end;
                     introFrom = votes(introsFound, a, false) > 1 ? votes(introsFound, a, false) + " מאגרים" : a.site;
                 }
-                if (c != null) {
+                if (c != null && creditsSong == null) {
                     int votes = votes(creditsFound, c, true);
+                    creditsVotes = votes;
                     creditsStart = c.start + (votes > 1 ? 0 : c.late);
                     creditsEnd = c.end;
                     creditsScene = c.scene;
@@ -740,6 +817,45 @@ public class PlayerActivity extends Activity {
                 }
             });
         }).start();
+    }
+
+    private void listen(JSONObject item, long dur) {
+        closeEar();
+        String key = item.optString("key");
+        int cut = key.lastIndexOf(':');
+        if (live || cut <= 0) return;
+        ear = new SongEar(this, key.substring(0, cut), key, dur, new SongEar.Listener() {
+            @Override
+            public void ready(boolean ending) {
+                if (key.equals(introKey)) knowsEnding = ending;
+            }
+
+            @Override
+            public void heard(Songs.Hit hit) {
+                if (!key.equals(introKey) || player == null) return;
+                if (hit.tail) {
+                    if (hit.start < dur / 2) return;
+                    creditsSong = hit;
+                    creditsStart = hit.start;
+                    creditsEnd = hit.end;
+                    creditsScene = dur - hit.start > 240_000; // the same music in the middle of the story
+                    creditsFrom = "לפי השיר";
+                } else {
+                    introSong = hit;
+                    introStart = hit.start;
+                    introEnd = hit.end;
+                    introFrom = "לפי השיר";
+                }
+            }
+        });
+        sound.to = ear;
+    }
+
+    private void closeEar() {
+        if (ear == null) return;
+        if (sound != null) sound.to = null;
+        ear.close(introEnd > 0 ? introStart : -1, introEnd, creditsStart);
+        ear = null;
     }
 
     private static final class Found {
@@ -788,19 +904,25 @@ public class PlayerActivity extends Activity {
         return best;
     }
 
-    private static JSONObject fetchTimes(String address) {
+    private static JSONObject fetchTimes(String address, String client, String body) {
         HttpURLConnection c = null;
         try {
             c = (HttpURLConnection) new URL(address).openConnection();
             c.setRequestProperty("User-Agent", MainActivity.USER_AGENT);
             c.setConnectTimeout(8000);
             c.setReadTimeout(8000);
-            if (c.getResponseCode() != 200) return null;
-            StringBuilder body = new StringBuilder();
-            try (BufferedReader r = new BufferedReader(new InputStreamReader(c.getInputStream(), StandardCharsets.UTF_8))) {
-                for (String line; (line = r.readLine()) != null; ) body.append(line);
+            if (body != null) {
+                c.setRequestProperty("X-Client-ID", client);
+                c.setRequestProperty("Content-Type", "application/json");
+                c.setDoOutput(true);
+                c.getOutputStream().write(body.getBytes(StandardCharsets.UTF_8));
             }
-            return new JSONObject(body.toString());
+            if (c.getResponseCode() != 200) return null;
+            StringBuilder text = new StringBuilder();
+            try (BufferedReader r = new BufferedReader(new InputStreamReader(c.getInputStream(), StandardCharsets.UTF_8))) {
+                for (String line; (line = r.readLine()) != null; ) text.append(line);
+            }
+            return new JSONObject(text.toString());
         } catch (Exception e) {
             return null; // no times from this site
         } finally {
@@ -832,13 +954,13 @@ public class PlayerActivity extends Activity {
     }
 
     /** The anime site: the answer for the copy whose length is nearest to this one. Returns how good it is. */
-    private static int readAnime(JSONObject d, long[] found, long dur) {
+    private static int readAnime(JSONObject d, long[] found, long dur, String type) {
         JSONArray all = parts(d, "results");
         JSONObject best = null;
         double off = 0;
         for (int i = 0; i < all.length(); i++) {
             JSONObject s = all.optJSONObject(i), t = s == null ? null : s.optJSONObject("interval");
-            if (t == null || t.optDouble("endTime", 0) <= t.optDouble("startTime", 0)) continue;
+            if (t == null || !type.equals(s.optString("skipType")) || t.optDouble("endTime", 0) <= t.optDouble("startTime", 0)) continue;
             double o = dur - s.optDouble("episodeLength", 0) * 1000;
             if (best != null && Math.abs(o) >= Math.abs(off)) continue;
             best = s;
@@ -855,7 +977,7 @@ public class PlayerActivity extends Activity {
             // in a longer copy the credits are taken later, so that nothing of the story is cut
             found[2] = start;
             found[5] = same ? 0 : Math.max(0, Math.round(off));
-            found[4] = Math.abs(off) > 30_000 ? 1 : 0;
+            found[4] = Math.abs(off) > 30_000 || best.optBoolean("more") ? 1 : 0;
         }
         return same ? 0 : 5;
     }
@@ -888,6 +1010,8 @@ public class PlayerActivity extends Activity {
         // times that do not fit this copy of the episode are not used
         if (creditsStart > dur / 2 && creditsStart < dur - 3000) {
             if (now < creditsStart) return NONE;
+            // one site alone is not enough when the closing song is known and was not heard yet
+            if (creditsSong == null && creditsVotes < 2 && knowsEnding) return NEXT;
             return creditsScene || creditsEnd > 0 && dur - creditsEnd > 40_000 ? NEXT : NEXT_AUTO;
         }
         return dur > 300_000 && dur - now < NEXT_LAST ? NEXT : NONE;
@@ -898,6 +1022,13 @@ public class PlayerActivity extends Activity {
         if (player == null) return;
         handler.postDelayed(tick, 500);
         if (!timesAsked && player.getDuration() > 0) askTimes(items.optJSONObject(index), player.getDuration());
+        // the sound comes a little before it is heard; a far place means that the times are counted differently here
+        if (ear != null && ear.place >= 0 && player.isPlaying() && SystemClock.elapsedRealtime() - sideKeyAt > 5000
+                && Math.abs(ear.place - player.getCurrentPosition()) > 8000 && ++earOff > 6) {
+            sound.to = null;
+            ear = null;
+            introSong = creditsSong = null;
+        } else if (ear != null && Math.abs(ear.place - player.getCurrentPosition()) <= 8000) earOff = 0;
         int use = skipUse();
         if (use != skipMode) {
             skipMode = use;
@@ -999,6 +1130,7 @@ public class PlayerActivity extends Activity {
         super.onStop();
         if (player == null) return;
         handler.removeCallbacksAndMessages(null);
+        closeEar();
         view.setPlayer(null);
         player.release();
         player = null;
