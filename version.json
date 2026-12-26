@@ -1,10 +1,10 @@
 {
- "version": 231,
- "notes": "שורת 'התמונות שלי' ושורת 'הרקעים שלי' עם התמונות ששלחת",
+ "version": 232,
+ "notes": "תיקון: אפשר להיכנס לפרופיל חדש במחשב",
  "android": {
   "code": {
-   "file": "r/231/index.html",
-   "sha256": "23f8b1038225df65bf348d7010c8b0a7bc020abca065fd47e853c9a8fae7dd2d"
+   "file": "r/232/index.html",
+   "sha256": "cb9a73f5fb781d5d77c3492839650150434119f2a0275c874202fa8ccf286e89"
   },
   "app": {
    "version": 49,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/231/pc.json",
-   "sha256": "60ff02efaa6b00f4bff2ee0a3099066ca90db9fbddd494cc5411f735057fd092"
+   "file": "r/232/pc.json",
+   "sha256": "7aa58e822f666549984610206eaaebb88968a1b053bced0a09f16612a16b2837"
   }
  }
 }

@@ -263,7 +263,8 @@ app.whenReady().then(() => {
   win.webContents.setUserAgent(UA);
   win.removeMenu();
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: "deny" }; });
-  win.webContents.on("will-navigate", e => e.preventDefault());
+  // Only the app itself: it loads again when a profile is chosen. Any other address stays closed.
+  win.webContents.on("will-navigate", (e, url) => { if (!/^app:\/\/ui\/?(?:[?#]|$)/.test(url || e.url || "")) e.preventDefault(); });
   // Back with nowhere left to go (the home screen) leaves the full screen a link opened.
   const back = () => win.webContents.executeJavaScript("goBack()").then(went => { if (went === false && win && win.isFullScreen()) win.setFullScreen(false); }).catch(() => {});
   win.webContents.on("before-input-event", (e, i) => {
