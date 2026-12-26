@@ -1,10 +1,10 @@
 {
- "version": 224,
- "notes": "חיפוש דמות מביא רק אותה, עם כל התמונות שלה",
+ "version": 225,
+ "notes": "עשרות תמונות לכל דמות שמחפשים",
  "android": {
   "code": {
-   "file": "r/224/index.html",
-   "sha256": "f4099623a050a2a7f8d0bf23ed7cb1ba1651ed65d16b918d44c767489b892958"
+   "file": "r/225/index.html",
+   "sha256": "07103084737288dd7953672bd7cbd566dccd6e29006281c9908ee5f7c78789f3"
   },
   "app": {
    "version": 49,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/224/pc.json",
-   "sha256": "87a6348122ea5e5dbb0931806aa281ed4ba8928979e57cb861f90ab5b08f0a83"
+   "file": "r/225/pc.json",
+   "sha256": "bfb6f07cbdac220b39441cfd671a6a73c98b1d29ed82ed8b1847f5b659f95e6d"
   }
  }
 }
