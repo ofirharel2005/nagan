@@ -1,10 +1,10 @@
 {
- "version": 213,
- "notes": "תמונות חדות יותר בכל האפליקציה: פוסטרים, תמונות גדולות, לוגואים ופרקים",
+ "version": 214,
+ "notes": "שמות הדמויות תמיד בעברית",
  "android": {
   "code": {
-   "file": "r/213/index.html",
-   "sha256": "4334205d580cf8a0ddbf2d20073e7896539e69dd4bb434c72292d060f661c8f3"
+   "file": "r/214/index.html",
+   "sha256": "d9d5f2ce24bbb112f02e0915519b358a38d10d35a0bee23169d7d1e352661902"
   },
   "app": {
    "version": 48,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/213/pc.json",
-   "sha256": "c4209d1aac920a313feac7336e469ef6ccea7c4799b74f48800fd753f39e16c0"
+   "file": "r/214/pc.json",
+   "sha256": "7e5fbec11322b2b39657314302621ade61ded4265b54ecc550f907c7e82c7f5f"
   }
  }
 }
