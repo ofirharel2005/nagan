@@ -1,10 +1,10 @@
 {
- "version": 228,
+ "version": 229,
  "notes": "תמונות של דמויות מתוך הסרטים, הסדרות והאנימות עצמם",
  "android": {
   "code": {
-   "file": "r/228/index.html",
-   "sha256": "ddbec74d2ace34b176663a3566866e586fdafdffbdd639a2baa0e8b16b3b5255"
+   "file": "r/229/index.html",
+   "sha256": "0ab98e764f048e0256dd8610e7369b517cdddaeb6afcf0eb6430464187bd524c"
   },
   "app": {
    "version": 49,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/228/pc.json",
-   "sha256": "4f8bf61eb3b3d6004452861bd31ea28ff09013b47a679606fa4c91ea843b596d"
+   "file": "r/229/pc.json",
+   "sha256": "31a435e59bb174efaab0c9e52a9525422753cb457b111e81cfa49b8b81cc7460"
   }
  }
 }
