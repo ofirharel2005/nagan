@@ -25,6 +25,7 @@ local sweepPos = 0
 local episodes = {}
 -- the bundled mpv runs for the pictures: its path comes from the player's request file
 local exe = "mpv"
+local logoDue = false   -- a drawn name is on its way: for the first seconds the name in letters is not shown
 local enhance = false   -- the AI picture: on or off, kept for the next time
 local level, anime = 1, false -- 1: the biggest model, 2: a small one, 3: only sharpening. Anime has models of its own
 do
@@ -36,6 +37,7 @@ do
         episodes = req.items or {}
         level = tonumber(req.enhance) or 0
         enhance = level > 0
+        logoDue = req.logo == true
         if level < 1 or level > 3 then level = 1 end
         anime = req.anime == true
     end
@@ -315,10 +317,11 @@ local function syncThumbs(spec)
 end
 
 -- the drawn name of the title (core.js makes it), on overlay number 8, in place of the name in letters
-local logo, logoTry, logoShown = nil, 0, ""
+local logo, logoTry, logoFrom, logoShown = nil, 0, 0, ""
 local function findLogo()
-    if logo or mp.get_time() < logoTry or mp.get_time() > 60 + logoTry and logoTry > 0 then return end
-    logoTry = mp.get_time() + 0.5
+    if logo or now() < logoTry then return end
+    if logoFrom == 0 then logoFrom = now() end
+    logoTry = now() + 0.2
     local f = io.open("logo.json", "rb")
     if not f then return end
     local got = utils.parse_json(f:read("*a") or "")
@@ -742,7 +745,7 @@ local function draw()
     local line2 = mp.get_property_native("user-data/hanagan/line2") or ""
     local title = show ~= "" and show or (mp.get_property("media-title") or "")
     findLogo()
-    if not showLogo(math.floor(L(20)), math.floor(B(910)), 420 * s, 120 * s) and title ~= "" then
+    if not showLogo(math.floor(L(20)), math.floor(B(910)), 420 * s, 120 * s) and title ~= "" and not (logoDue and now() - logoFrom < 3) then
         out[#out + 1] = text(title, L(24), B(895), 30 * s, 4, true)
     end
     if line2 ~= "" then out[#out + 1] = text(line2, L(24), B(926), 19 * s, 4, false) end

@@ -33,6 +33,7 @@ import android.graphics.BlurMaskFilter;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.view.Gravity;
+import android.util.Base64;
 import android.widget.LinearLayout;
 import android.widget.Toast;
 
@@ -644,43 +645,67 @@ public class PlayerActivity extends Activity {
 
     /** The drawn name of the title, as on its poster, in place of the name in letters. The first address that has a picture is used. */
     private void loadLogo() {
-        String asked;
+        JSONArray urls;
         try {
-            asked = request;
-            JSONArray urls = new JSONObject(asked).optJSONArray("logos");
-            if (urls == null || urls.length() == 0) return;
-            ImageView into = findViewById(R.id.logo);
-            new Thread(() -> {
-                for (int i = 0; i < urls.length(); i++) {
-                    HttpURLConnection c = null;
-                    try {
-                        c = (HttpURLConnection) new URL(urls.optString(i)).openConnection();
-                        c.setRequestProperty("User-Agent", MainActivity.USER_AGENT);
-                        c.setConnectTimeout(8000);
-                        c.setReadTimeout(8000);
-                        if (c.getResponseCode() != 200) continue;
-                        Bitmap b;
-                        try (InputStream in = c.getInputStream()) {
-                            b = BitmapFactory.decodeStream(in);
-                        }
-                        Bitmap logo = b == null ? null : drawLogo(b);
-                        if (logo == null) continue;
-                        into.post(() -> {
-                            into.setImageBitmap(logo);
-                            into.setVisibility(View.VISIBLE);
-                            title.setVisibility(View.GONE);
-                        });
-                        return;
-                    } catch (Exception | OutOfMemoryError ignored) {
-                        // the next address, or the name in letters
-                    } finally {
-                        if (c != null) c.disconnect();
-                    }
-                }
-            }).start();
-        } catch (Exception ignored) {
-            // the name stays in letters
+            urls = new JSONObject(request).optJSONArray("logos");
+        } catch (JSONException | NullPointerException e) {
+            return;
         }
+        if (urls == null || urls.length() == 0) return;
+        ImageView into = findViewById(R.id.logo);
+        String first = urls.optString(0);
+        if (first.startsWith("data:")) { // the page already has the picture: it is there from the first moment
+            try {
+                byte[] bytes = Base64.decode(first.substring(first.indexOf(',') + 1), Base64.DEFAULT);
+                if (showLogo(into, BitmapFactory.decodeByteArray(bytes, 0, bytes.length))) return;
+            } catch (RuntimeException | OutOfMemoryError ignored) {
+                // from the net, then
+            }
+        }
+        // the name in letters waits, so that it is not seen changing into the logo
+        title.setVisibility(View.INVISIBLE);
+        Runnable letters = () -> {
+            if (into.getVisibility() != View.VISIBLE) title.setVisibility(View.VISIBLE);
+        };
+        into.postDelayed(letters, 3000);
+        new Thread(() -> {
+            for (int i = 0; i < urls.length(); i++) {
+                if (urls.optString(i).startsWith("data:")) continue;
+                HttpURLConnection c = null;
+                try {
+                    c = (HttpURLConnection) new URL(urls.optString(i)).openConnection();
+                    c.setRequestProperty("User-Agent", MainActivity.USER_AGENT);
+                    c.setConnectTimeout(8000);
+                    c.setReadTimeout(8000);
+                    if (c.getResponseCode() != 200) continue;
+                    Bitmap b;
+                    try (InputStream in = c.getInputStream()) {
+                        b = BitmapFactory.decodeStream(in);
+                    }
+                    Bitmap logo = b == null ? null : drawLogo(b);
+                    if (logo == null) continue;
+                    into.post(() -> putLogo(into, logo));
+                    return;
+                } catch (Exception | OutOfMemoryError ignored) {
+                    // the next address, or the name in letters
+                } finally {
+                    if (c != null) c.disconnect();
+                }
+            }
+            into.post(letters);
+        }).start();
+    }
+
+    private boolean showLogo(ImageView into, Bitmap from) {
+        Bitmap logo = from == null ? null : drawLogo(from);
+        if (logo != null) putLogo(into, logo);
+        return logo != null;
+    }
+
+    private void putLogo(ImageView into, Bitmap logo) {
+        into.setImageBitmap(logo);
+        into.setVisibility(View.VISIBLE);
+        title.setVisibility(View.GONE);
     }
 
     /**

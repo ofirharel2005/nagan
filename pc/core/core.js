@@ -128,9 +128,14 @@ async function animeSkip(id, show, number) {
 // The drawn name of the title, for the player's bar: made into raw pixels for mpv (logo.bgra, its size in logo.json).
 async function makeLogo(urls, dir) {
   for (const u of urls || []) try {
-    const r = await net.fetch(u, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(10000) });
-    if (!r.ok) continue;
-    let im = nativeImage.createFromBuffer(Buffer.from(await r.arrayBuffer()));
+    let bytes;
+    if (u.startsWith("data:")) bytes = Buffer.from(u.slice(u.indexOf(",") + 1), "base64"); // the page already has it
+    else {
+      const r = await net.fetch(u, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(10000) });
+      if (!r.ok) continue;
+      bytes = Buffer.from(await r.arrayBuffer());
+    }
+    let im = nativeImage.createFromBuffer(bytes);
     if (im.isEmpty()) continue;
     if (im.getSize().width > 700) im = im.resize({ width: 700, quality: "best" });
     const { width, height } = im.getSize(), logo = drawLogo(im.toBitmap(), width, height);
@@ -186,7 +191,7 @@ function play(json) {
   // mpv runs inside this folder with relative names, so a Hebrew Windows user name cannot break a path.
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "hanagan-"));
   const line = s => String(s).replace(/[\r\n]+/g, " ");
-  fs.writeFileSync(path.join(dir, "items.json"), JSON.stringify({ ...req, exe: engine(), enhance: enhanced() }));
+  fs.writeFileSync(path.join(dir, "items.json"), JSON.stringify({ ...req, logos: undefined, logo: !!req.logos?.length, exe: engine(), enhance: enhanced() }));
   fs.writeFileSync(path.join(dir, "list.m3u"), "#EXTM3U\n" + req.items.map(i => `#EXTINF:-1,${line(i.title)}\n${line(i.urls[0])}\n`).join(""));
   for (const f of ["hanagan.lua", "controls.lua", "input.conf", "black.png", "ai.glsl", "ai-big.glsl", "anime.glsl", "anime-big.glsl", "clear.glsl"]) fs.copyFileSync(path.join(scripts, f), path.join(dir, f));
   const p = mpv = spawn(engine(), ["--no-config", "--ytdl=no", "--script=hanagan.lua", "--script=controls.lua", "--osc=no", "--osd-bar=no", "--input-conf=input.conf",

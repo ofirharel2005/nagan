@@ -1,21 +1,21 @@
 {
- "version": 201,
- "notes": "הלוגו הרשמי גם בדף של כל סדרה וסרט, ושמות קריאים גם על תמונה בהירה",
+ "version": 202,
+ "notes": "הלוגו מופיע מיד בלי החלפת שמות, וכל התמונה הגדולה נראית מרגע שפותחים סדרה או סרט",
  "android": {
   "code": {
-   "file": "r/201/index.html",
-   "sha256": "e8a7cb1ddc838f96c185d5e53db49d611a9a6d55dce8aa607736efa9f5d71ba0"
+   "file": "r/202/index.html",
+   "sha256": "a85bcd727e5453f202cff1d7390aeedde95f21cae553af0be4420f011ef702b6"
   },
   "app": {
-   "version": 47,
-   "file": "r/200/HanaganSheli.apk",
-   "sha256": "c4ec0c70de8ea45e58dcdd3c73e9473cd16b16b9a15cac1e652ec977d7b503c0"
+   "version": 48,
+   "file": "r/202/HanaganSheli.apk",
+   "sha256": "b28b533f15ca1d58af550e3e729e4850bb0f7aa0da23819969aa59edc77c42d6"
   }
  },
  "windows": {
   "code": {
-   "file": "r/201/pc.json",
-   "sha256": "fea2e3998319588770ae32055a561bf7476f9b789c8b271af331a0794d58ec47"
+   "file": "r/202/pc.json",
+   "sha256": "63c6aefa450ae928c2487109313928ee58bc2f5b1bd2bece182469a5618e90aa"
   }
  }
 }
