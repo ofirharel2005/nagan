@@ -814,7 +814,7 @@ redraw = draw
 -- One button with two uses. While the opening plays it jumps over it. When the closing credits begin it goes to the next
 -- episode, and does so by itself after a few seconds; Esc keeps the credits. core.js finds the times. When the credits'
 -- place is not known, or a scene comes after them, the button only waits for a click.
-local NEXT_WAIT = 3   -- seconds from the credits' start to the next episode
+local NEXT_WAIT = 10   -- seconds from the credits' start to the next episode
 local NEXT_LAST = 45  -- with no known credits: the button shows in the last seconds of the episode
 local skipOverlay = mp.create_osd_overlay("ass-events")
 skipOverlay.z = 10

@@ -84,7 +84,7 @@ public class PlayerActivity extends Activity {
     private long introStart = -1, introEnd = -1;
     // the same button at the closing credits: it goes to the next episode, by itself after a few seconds
     private static final int NONE = 0, INTRO = 1, NEXT = 2, NEXT_AUTO = 3;
-    private static final long NEXT_WAIT = 3000, NEXT_LAST = 45_000; // the wait; the last seconds, when no credits are known
+    private static final long NEXT_WAIT = 10_000, NEXT_LAST = 45_000; // the wait; the last seconds, when no credits are known
     private long creditsStart = -1, creditsEnd;
     private boolean creditsScene, creditsStay, watched; // stay: Back was pressed, the credits go on
     private int skipMode = NONE;

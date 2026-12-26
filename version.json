@@ -1,21 +1,21 @@
 {
- "version": 194,
- "notes": "עוד שני מאגרי זמנים, ואחד מהם מיוחד לאנימה: דילוג פתיח ומעבר לפרק הבא ביותר פרקים",
+ "version": 195,
+ "notes": "המעבר לפרק הבא מחכה 10 שניות",
  "android": {
   "code": {
-   "file": "r/194/index.html",
-   "sha256": "739d6451ed02767255f8d6b0e7c333ffd9c5ba1c55e49787976cbf03dade8a20"
+   "file": "r/195/index.html",
+   "sha256": "cfebef6bbf4b67d88cd22f3e528d9478bd690d24a5a683163520eed6f8fbed97"
   },
   "app": {
-   "version": 42,
-   "file": "r/194/HanaganSheli.apk",
-   "sha256": "2a2a4cb853d62e11a8f22feb45fa6f14ab146208ab94cf6c03151a03c7276c81"
+   "version": 43,
+   "file": "r/195/HanaganSheli.apk",
+   "sha256": "b11eb54c558f202136c27aa5cf25372da4d033bbede498fc66abdc04c30b626d"
   }
  },
  "windows": {
   "code": {
-   "file": "r/194/pc.json",
-   "sha256": "8f5d2c7e7c0e48d88a2690778a8ac73c00c93b10cf25f012c5872819fc972852"
+   "file": "r/195/pc.json",
+   "sha256": "f6d0a8a83761c86e8b95fc6f02a4aaeb1f78f060bddb53b6f7f38e7fd59e7f24"
   }
  }
 }
