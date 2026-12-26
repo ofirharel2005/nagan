@@ -89,7 +89,9 @@ public class PlayerActivity extends Activity {
     private boolean creditsScene, creditsStay, watched; // stay: Back was pressed, the credits go on
     private int skipMode = NONE;
     private long nextLeft, nextSeen;
-    private String introKey = "";
+    private String introKey = "", introFrom = "", creditsFrom = "";
+    private int introRank = 9, creditsRank = 9; // the lower, the surer
+    private boolean timesAsked = true;
     private long sideKeyAt = -10_000; // when left or right was last pressed
     private View error;
     private JSONArray items;
@@ -160,7 +162,7 @@ public class PlayerActivity extends Activity {
         episodesPanel.setLayoutParams(panelSize);
         findViewById(R.id.episodes_close).setOnClickListener(v -> hideEpisodes());
         episodesList.setOnItemClickListener((parent, row, position, id) -> playEpisode(position));
-        findViewById(R.id.custom_info).setOnClickListener(v -> note(title.getText().toString()));
+        findViewById(R.id.custom_info).setOnClickListener(v -> Toast.makeText(this, live ? title.getText() : timesText(), Toast.LENGTH_LONG).show());
         // the subtitles (CC) and the dubbing (the speaker) open their lists, and the speed opens its own list
         findViewById(R.id.exo_subtitle).setOnClickListener(v -> showSide("subs"));
         findViewById(R.id.exo_settings).setOnClickListener(v -> showSide("audio"));
@@ -671,83 +673,150 @@ public class PlayerActivity extends Activity {
         }
     }
 
-    /** Looks up where this episode's opening is, in the background; the button then appears only inside it. */
+    /** The times of the last episode are forgotten; the new ones are asked for once the length of the episode is known. */
     private void findIntro(JSONObject item) {
         introStart = -1;
         introEnd = -1;
         creditsStart = -1;
+        introRank = creditsRank = 9;
+        introFrom = creditsFrom = "";
         skipMode = NONE;
         skipIntro.setVisibility(View.GONE);
+        introKey = item.optString("key");
+        timesAsked = item.optInt("season") <= 0 || item.optInt("episode") <= 0;
         handler.post(tick);
-        int tmdb = item.optInt("tmdb"), season = item.optInt("season"), episode = item.optInt("episode");
+    }
+
+    /** Four free sites, filled in by viewers, are asked at once; the best answer that has come so far is used. */
+    private void askTimes(JSONObject item, long dur) {
+        timesAsked = true;
+        String at = "&season=" + item.optInt("season") + "&episode=" + item.optInt("episode");
         String imdb = item.optString("imdb");
-        String key = item.optString("key");
-        introKey = key;
-        if (season <= 0 || episode <= 0) return;
-        String at = "&season=" + season + "&episode=" + episode;
-        List<String> places = new ArrayList<>();
         if (imdb.matches("tt\\d+")) {
-            places.add("https://api.theintrodb.org/v4/media?imdb_id=" + imdb + at);
-            places.add("https://api.introdb.app/segments?imdb_id=" + imdb + at);
+            ask("https://api.theintrodb.org/v4/media?imdb_id=" + imdb + at + "&duration_ms=" + dur, 1, "TheIntroDB", dur);
+            ask("https://api.introdb.app/segments?imdb_id=" + imdb + at, 2, "IntroDB", dur);
+            ask("https://api.skipdb.tv/api/segments?imdb_id=" + imdb + at + "&duration=" + dur / 1000, 3, "SkipDB", dur);
         }
-        if (tmdb > 0) places.add("https://api.theintrodb.org/v4/media?tmdb_id=" + tmdb + at);
-        if (places.isEmpty()) return;
+        if (item.optInt("tmdb") > 0)
+            ask("https://api.theintrodb.org/v4/media?tmdb_id=" + item.optInt("tmdb") + at + "&duration_ms=" + dur, 4, "TheIntroDB", dur);
+        JSONArray mal = item.optJSONArray("mal"); // the anime's number and the episode's place in it
+        if (mal != null) for (String type : new String[]{"op", "ed"})
+            ask("https://api.aniskip.com/v2/skip-times/" + mal.optInt(0) + "/" + mal.optInt(1) + "?types=" + type + "&episodeLength=0", 5, "AniSkip", dur);
+    }
+
+    private void ask(String address, int rank, String site, long dur) {
+        String key = introKey;
         new Thread(() -> {
+            JSONObject d = fetchTimes(address);
+            if (d == null) return;
             // the opening's start and end, the credits' start and end, and whether a scene follows them
-            long[] found = {-1, -1, -1, 0, 0};
-            for (String place : places) {
-                lookupIntro(place, found);
-                if (found[1] > 0 && found[2] > 0) break;
+            long[] f = {-1, -1, -1, 0, 0};
+            int r = rank;
+            try {
+                if (d.has("results")) r = readAnime(d, f, dur);
+                else readTimes(d.optJSONObject("segments") != null ? d.getJSONObject("segments") : d, f);
+            } catch (JSONException e) {
+                return;
             }
+            int good = r;
             handler.post(() -> {
                 if (!key.equals(introKey)) return;
-                introStart = found[0];
-                introEnd = found[1];
-                creditsStart = found[2];
-                creditsEnd = found[3];
-                creditsScene = found[4] > 0;
+                if (f[1] > 0 && good < introRank) {
+                    introStart = f[0];
+                    introEnd = f[1];
+                    introRank = good;
+                    introFrom = site;
+                }
+                if (f[2] > 0 && good < creditsRank) {
+                    creditsStart = f[2];
+                    creditsEnd = f[3];
+                    creditsScene = f[4] > 0;
+                    creditsRank = good;
+                    creditsFrom = site;
+                }
             });
         }).start();
     }
 
-    /** The parts this address reports with enough confidence, in milliseconds, into the places that are still empty. */
-    private static void lookupIntro(String address, long[] found) {
+    private static JSONObject fetchTimes(String address) {
         HttpURLConnection c = null;
         try {
             c = (HttpURLConnection) new URL(address).openConnection();
             c.setRequestProperty("User-Agent", MainActivity.USER_AGENT);
             c.setConnectTimeout(8000);
             c.setReadTimeout(8000);
-            if (c.getResponseCode() != 200) return;
+            if (c.getResponseCode() != 200) return null;
             StringBuilder body = new StringBuilder();
             try (BufferedReader r = new BufferedReader(new InputStreamReader(c.getInputStream(), StandardCharsets.UTF_8))) {
                 for (String line; (line = r.readLine()) != null; ) body.append(line);
             }
-            JSONObject d = new JSONObject(body.toString());
-            JSONArray intro = parts(d, "intro");
-            for (int i = 0; i < intro.length() && found[1] < 0; i++) {
-                JSONObject seg = intro.optJSONObject(i);
-                if (seg == null || seg.isNull("end_ms") || seg.optDouble("confidence", 1) < 0.7) continue;
-                long start = seg.isNull("start_ms") ? 0 : seg.getLong("start_ms");
-                long end = seg.getLong("end_ms");
-                if (end <= start) continue;
-                found[0] = start;
-                found[1] = end;
-            }
-            JSONArray credits = parts(d, d.isNull("credits") ? "outro" : "credits");
-            for (int i = credits.length() - 1; i >= 0 && found[2] < 0; i--) {
-                JSONObject seg = credits.optJSONObject(i);
-                if (seg == null || seg.optLong("start_ms") <= 0 || seg.optDouble("confidence", 1) < 0.7) continue;
-                found[2] = seg.getLong("start_ms");
-                // what follows is only a look at the next episode: as if the credits went on to the end
-                found[3] = seg.isNull("end_ms") || parts(d, "preview").length() > 0 ? 0 : seg.getLong("end_ms");
-                found[4] = parts(d, "post_credits").length();
-            }
+            return new JSONObject(body.toString());
         } catch (Exception e) {
-            // no timestamps: the player works as before
+            return null; // no times from this site
         } finally {
             if (c != null) c.disconnect();
         }
+    }
+
+    /** The parts a site reports with enough confidence, in milliseconds. */
+    private static void readTimes(JSONObject d, long[] found) throws JSONException {
+        JSONArray intro = parts(d, "intro");
+        for (int i = 0; i < intro.length() && found[1] < 0; i++) {
+            JSONObject seg = intro.optJSONObject(i);
+            if (seg == null || seg.isNull("end_ms") || seg.optDouble("confidence", 1) < 0.7) continue;
+            long start = seg.isNull("start_ms") ? 0 : seg.getLong("start_ms");
+            long end = seg.getLong("end_ms");
+            if (end <= start) continue;
+            found[0] = start;
+            found[1] = end;
+        }
+        JSONArray credits = parts(d, d.isNull("credits") ? "outro" : "credits");
+        for (int i = credits.length() - 1; i >= 0 && found[2] < 0; i--) {
+            JSONObject seg = credits.optJSONObject(i);
+            if (seg == null || seg.optLong("start_ms") <= 0 || seg.optDouble("confidence", 1) < 0.7) continue;
+            found[2] = seg.getLong("start_ms");
+            // what follows is only a look at the next episode: as if the credits went on to the end
+            found[3] = seg.isNull("end_ms") || parts(d, "preview").length() > 0 ? 0 : seg.getLong("end_ms");
+            found[4] = parts(d, "post_credits").length();
+        }
+    }
+
+    /** The anime site: the answer for the copy whose length is nearest to this one. Returns how good it is. */
+    private static int readAnime(JSONObject d, long[] found, long dur) {
+        JSONArray all = parts(d, "results");
+        JSONObject best = null;
+        double off = 0;
+        for (int i = 0; i < all.length(); i++) {
+            JSONObject s = all.optJSONObject(i), t = s == null ? null : s.optJSONObject("interval");
+            if (t == null || t.optDouble("endTime", 0) <= t.optDouble("startTime", 0)) continue;
+            double o = dur - s.optDouble("episodeLength", 0) * 1000;
+            if (best != null && Math.abs(o) >= Math.abs(off)) continue;
+            best = s;
+            off = o;
+        }
+        if (best == null) return 9;
+        boolean same = Math.abs(off) <= 2000;
+        long start = Math.round(best.optJSONObject("interval").optDouble("startTime") * 1000);
+        long end = Math.round(best.optJSONObject("interval").optDouble("endTime") * 1000);
+        if ("op".equals(best.optString("skipType"))) {
+            found[0] = start;
+            found[1] = end;
+        } else {
+            // in a longer copy the credits are taken later, so that nothing of the story is cut
+            found[2] = start + (same ? 0 : Math.max(0, Math.round(off)));
+            found[4] = Math.abs(off) > 30_000 ? 1 : 0;
+        }
+        return same ? 0 : 5;
+    }
+
+    private String timesText() {
+        return title.getText() + "\n"
+                + (introEnd > 0 ? "פתיח: " + clock(introStart) + " עד " + clock(introEnd) + " (" + introFrom + ")" : "פתיח: לא נמצא זמן") + "\n"
+                + (creditsStart > 0 ? "סוף התוכן: " + clock(creditsStart) + " (" + creditsFrom + ")" : "סוף התוכן: לא נמצא זמן");
+    }
+
+    private static String clock(long ms) {
+        return String.format("%d:%02d", ms / 60_000, ms / 1000 % 60);
     }
 
     /** One site sends a list of parts, the other a single one. */
@@ -777,6 +846,7 @@ public class PlayerActivity extends Activity {
     private void checkIntro() {
         if (player == null) return;
         handler.postDelayed(tick, 500);
+        if (!timesAsked && player.getDuration() > 0) askTimes(items.optJSONObject(index), player.getDuration());
         int use = skipUse();
         if (use != skipMode) {
             skipMode = use;

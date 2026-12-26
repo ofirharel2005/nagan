@@ -42,24 +42,45 @@ const scripts = path.join(__dirname, "player").replace("app.asar" + path.sep, "a
 const enhanceFile = () => path.join(app.getPath("userData"), "enhance");
 const enhanced = () => { try { return parseInt(fs.readFileSync(enhanceFile(), "utf8"), 10) || 0; } catch { return 0; } };
 
-// Where the opening and the closing credits of an episode are, in seconds: {intro: {start, end}, credits: {start, end, scene}},
-// each only when known. The two sites are filled in by viewers. scene: something more is shown after the credits.
-async function findIntro(i) {
-  if (!i || !(i.season > 0) || !(i.episode > 0)) return null;
-  const at = `&season=${+i.season}&episode=${+i.episode}`, places = [], out = {};
-  if (/^tt\d+$/.test(i.imdb || "")) places.push(`https://api.theintrodb.org/v4/media?imdb_id=${i.imdb}${at}`, `https://api.introdb.app/segments?imdb_id=${i.imdb}${at}`);
-  if (+i.tmdb > 0) places.push(`https://api.theintrodb.org/v4/media?tmdb_id=${+i.tmdb}${at}`);
-  for (const u of places) try {
-    if (out.intro && out.credits) break;
-    const r = await net.fetch(u, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(8000) });
-    if (!r.ok) continue;
-    const d = await r.json(), sure = s => s && (s.confidence ?? 1) >= 0.7;
-    const a = [].concat(d.intro || []).find(s => sure(s) && s.end_ms > (s.start_ms || 0));
-    if (a && !out.intro) out.intro = { start: (a.start_ms || 0) / 1000, end: a.end_ms / 1000 };
-    const c = [].concat(d.credits || d.outro || []).filter(s => sure(s) && s.start_ms > 0).pop();
-    if (c && !out.credits) out.credits = { start: c.start_ms / 1000, end: [].concat(d.preview || []).length ? 0 : (c.end_ms || 0) / 1000, scene: [].concat(d.post_credits || []).length > 0 };
-  } catch { /* the next site */ }
-  return out.intro || out.credits ? out : null;
+// Where the opening and the closing credits of an episode are, in seconds: {intro: {start, end}, credits: {start, end, scene}, from}.
+// Four free sites, filled in by viewers, are asked at once; tell() is called again whenever a better answer comes. dur: the length
+// of this copy of the episode. scene: something more is shown after the credits, or the times are for a copy of another length.
+function findTimes(i, dur, tell) {
+  if (!i || !(i.season > 0) || !(i.episode > 0)) return;
+  const at = `&season=${+i.season}&episode=${+i.episode}`, best = {}, rank = { intro: 9, credits: 9 }, from = {};
+  const offer = (kind, r, site, value) => {
+    if (!value || r >= rank[kind]) return;
+    rank[kind] = r; best[kind] = value; from[kind] = site;
+    tell({ ...best, from });
+  };
+  const ask = async (u, use) => {
+    try {
+      const r = await net.fetch(u, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(10000) });
+      if (r.ok) use(await r.json());
+    } catch { /* this site has no answer */ }
+  };
+  const list = v => [].concat(v || []), sure = s => s && (s.confidence ?? 1) >= 0.7;
+  const read = (r, site) => d => {
+    const p = d.segments || d, a = list(p.intro).find(s => sure(s) && s.end_ms > (s.start_ms || 0));
+    const c = list(p.credits || p.outro).filter(s => sure(s) && s.start_ms > 0).pop();
+    offer("intro", r, site, a && { start: (a.start_ms || 0) / 1000, end: a.end_ms / 1000 });
+    offer("credits", r, site, c && { start: c.start_ms / 1000, end: list(p.preview).length ? 0 : (c.end_ms || 0) / 1000, scene: list(p.post_credits).length > 0 });
+  };
+  if (/^tt\d+$/.test(i.imdb || "")) {
+    ask(`https://api.theintrodb.org/v4/media?imdb_id=${i.imdb}${at}&duration_ms=${Math.round(dur * 1000)}`, read(1, "TheIntroDB"));
+    ask(`https://api.introdb.app/segments?imdb_id=${i.imdb}${at}`, read(2, "IntroDB"));
+    ask(`https://api.skipdb.tv/api/segments?imdb_id=${i.imdb}${at}&duration=${Math.round(dur)}`, read(3, "SkipDB"));
+  }
+  if (+i.tmdb > 0) ask(`https://api.theintrodb.org/v4/media?tmdb_id=${+i.tmdb}${at}&duration_ms=${Math.round(dur * 1000)}`, read(4, "TheIntroDB"));
+  if (Array.isArray(i.mal)) for (const type of ["op", "ed"]) ask(`https://api.aniskip.com/v2/skip-times/${+i.mal[0]}/${+i.mal[1]}?types=${type}&episodeLength=0`, d => {
+    const s = list(d.results).filter(s => s.skipType === type && s.interval?.endTime > s.interval.startTime)
+      .sort((a, b) => Math.abs(a.episodeLength - dur) - Math.abs(b.episodeLength - dur))[0];
+    if (!s) return;
+    // The same length is the same copy. In a longer copy the credits are taken later, so that nothing of the story is cut.
+    const more = dur - s.episodeLength, r = Math.abs(more) <= 2 ? 0 : 5, { startTime: start, endTime: end } = s.interval;
+    if (type === "op") offer("intro", r, "AniSkip", { start, end });
+    else offer("credits", r, "AniSkip", { start: start + Math.max(0, r && more), end: 0, scene: Math.abs(more) > 30 });
+  });
 }
 
 function play(json) {
@@ -76,13 +97,13 @@ function play(json) {
     `--user-agent=${UA}`, "--network-timeout=20", "--cache=yes", "--demuxer-max-bytes=150MiB", "--sub-auto=no", "--sub-font-size=38", "--sub-border-size=3",
     "--title=${media-title}", "--idle=yes", "--image-display-duration=inf", `--keep-open=${req.live ? "always" : "no"}`,
     ...(process.env.HANAGAN_MPV_ARGS || "").split(" ").filter(Boolean)], { cwd: dir, stdio: "ignore" });
-  // The player writes the number of the episode it opened into "want"; the answer goes to intro-<number>.json.
+  // The player writes the number of the episode it opened and its length into "want"; the answer goes to intro-<number>.json.
   const asked = new Set(), ask = setInterval(() => {
-    let n;
-    try { n = parseInt(fs.readFileSync(path.join(dir, "want"), "utf8"), 10); } catch { return; }
-    if (!req.items[n] || asked.has(n)) return;
+    let n, dur;
+    try { [n, dur] = fs.readFileSync(path.join(dir, "want"), "utf8").split(" ").map(Number); } catch { return; }
+    if (!req.items[n] || !(dur > 0) || asked.has(n)) return;
     asked.add(n);
-    findIntro(req.items[n]).then(s => { if (s) fs.writeFileSync(path.join(dir, `intro-${n}.json`), JSON.stringify(s)); }).catch(() => {});
+    findTimes(req.items[n], dur, t => { try { fs.writeFileSync(path.join(dir, `intro-${n}.json`), JSON.stringify(t)); } catch { /* the player was closed */ } });
   }, 500);
   let over = false;
   const end = err => {

@@ -663,6 +663,14 @@ local function watchEnhance()
     elseif now() - enhanceFrom > 8 then enhanceFrom, enhanceDrops = now(), drops end
 end
 
+-- the times known for this episode (see drawSkip), and what the information button says about them
+local intro, credits, introFile, timesFrom = nil, nil, nil, {}
+local function timesText()
+    local a = intro and ("פתיח: " .. fmt(intro.start) .. " עד " .. fmt(intro["end"]) .. " (" .. (timesFrom.intro or "") .. ")") or "פתיח: לא נמצא זמן"
+    local b = credits and ("סוף התוכן: " .. fmt(credits.start) .. " (" .. (timesFrom.credits or "") .. ")") or "סוף התוכן: לא נמצא זמן"
+    return (mp.get_property("media-title") or "") .. "\n" .. a .. "\n" .. b
+end
+
 local function draw()
     local W, H = mp.get_osd_size()
     if not W or W <= 0 or not H or H <= 0 then return end
@@ -756,7 +764,7 @@ local function draw()
     button("copy", 395, function()
         if #episodes > 1 then toggleMenu("episodes") else mp.osd_message("אין פרקים נוספים בניגון הזה", 2) end
     end)
-    button("info", 453, function() mp.osd_message(mp.get_property("filename") or "", 3) end)
+    button("info", 453, function() mp.osd_message(timesText(), 5) end)
 
     -- the time, and the volume with its knob, bottom right
     out[#out + 1] = text(fmt(pos) .. " / " .. fmt(dur), R(1887), cy, 19 * s, 6, false)
@@ -810,7 +818,7 @@ local NEXT_WAIT = 3   -- seconds from the credits' start to the next episode
 local NEXT_LAST = 45  -- with no known credits: the button shows in the last seconds of the episode
 local skipOverlay = mp.create_osd_overlay("ass-events")
 skipOverlay.z = 10
-local intro, credits, introFile, introTry, skipBox = nil, nil, nil, 0, nil
+local introTry, introAsk, introEnd, skipBox = 0, nil, 0, nil -- introAsk: the episode to ask for; introEnd: until when answers may come
 local skipMode, nextLeft, nextSeen, nextStay = nil, nil, 0, false -- nextStay: Esc was pressed, the credits stay
 local function skipIntro()
     if skipMode == "next" then
@@ -840,6 +848,15 @@ local function skipUse(pos)
     if dur > 300 and dur - pos < NEXT_LAST then return "next", false end
 end
 local function drawSkip()
+    if introAsk then
+        local d = mp.get_property_number("duration") or 0
+        local f = d > 0 and io.open("want", "wb")
+        if f then
+            f:write(introAsk .. " " .. string.format("%.3f", d)); f:close()
+            introFile, introAsk, introEnd = "intro-" .. introAsk .. ".json", nil, now() + 25
+        end
+    end
+    if introFile and now() > introEnd then introFile = nil end
     if introFile and now() - introTry > 0.5 then
         introTry = now()
         local f = io.open(introFile, "rb")
@@ -850,7 +867,7 @@ local function drawSkip()
                 local a, c = got.intro, got.credits
                 if a and tonumber(a.start) and tonumber(a["end"]) then intro = a end
                 if c and tonumber(c.start) and tonumber(c["end"]) then credits = c end
-                introFile = nil
+                timesFrom = got.from or {}
             end
         end
     end
@@ -982,13 +999,11 @@ mp.register_event("file-loaded", function()
     hoverQueue = {}
     hideSkip()
     if enhance then if mp.get_property("current-vo") == "gpu-next" or not mp.get_property("current-vo") then setEnhance(true) else enhance = false end end
-    intro, credits, introFile, nextStay = nil, nil, nil, false
+    intro, credits, introFile, introAsk, nextStay, timesFrom = nil, nil, nil, nil, false, {}
     local n = mp.get_property_number("playlist-pos")
     local ep = n and episodes[n + 1]
     if ep and (tonumber(ep.episode) or 0) > 0 then
-        introFile = "intro-" .. math.floor(n) .. ".json"
-        local f = io.open("want", "wb")
-        if f then f:write(tostring(math.floor(n))); f:close() end
+        introAsk = tostring(math.floor(n))
     end
     show()
 end)

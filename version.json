@@ -1,21 +1,21 @@
 {
- "version": 193,
- "notes": "מעבר לפרק הבא כשהתוכן נגמר, הסרגל בטלוויזיה נעלם אחרי 10 שניות, וקו הנגן בלי תמונות",
+ "version": 194,
+ "notes": "עוד שני מאגרי זמנים, ואחד מהם מיוחד לאנימה: דילוג פתיח ומעבר לפרק הבא ביותר פרקים",
  "android": {
   "code": {
-   "file": "r/193/index.html",
-   "sha256": "657341bbe6ea9cc9814feac3ff873a27392e2b34d1395361a301a19a7223b6cf"
+   "file": "r/194/index.html",
+   "sha256": "739d6451ed02767255f8d6b0e7c333ffd9c5ba1c55e49787976cbf03dade8a20"
   },
   "app": {
-   "version": 41,
-   "file": "r/193/HanaganSheli.apk",
-   "sha256": "3f90f5b5e6cc74f2b934c2b02447dfab1fac1ecf3700f338c350e6d15aba2bc8"
+   "version": 42,
+   "file": "r/194/HanaganSheli.apk",
+   "sha256": "2a2a4cb853d62e11a8f22feb45fa6f14ab146208ab94cf6c03151a03c7276c81"
   }
  },
  "windows": {
   "code": {
-   "file": "r/193/pc.json",
-   "sha256": "71b66dbc4da48a3bf7153b6227ce8a2bb683ec0a0ef873369a7f449121636859"
+   "file": "r/194/pc.json",
+   "sha256": "8f5d2c7e7c0e48d88a2690778a8ac73c00c93b10cf25f012c5872819fc972852"
   }
  }
 }
