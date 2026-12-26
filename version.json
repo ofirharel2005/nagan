@@ -1,10 +1,10 @@
 {
- "version": 227,
- "notes": "תיקון חיפוש דמויות מסרטים וסדרות: הרבה תמונות לכל אחד",
+ "version": 228,
+ "notes": "תמונות של דמויות מתוך הסרטים, הסדרות והאנימות עצמם",
  "android": {
   "code": {
-   "file": "r/227/index.html",
-   "sha256": "84e1a4344423916d6631d8d94ad8da3b8057ffdc3520cae967c3ecfc2016cb24"
+   "file": "r/228/index.html",
+   "sha256": "ddbec74d2ace34b176663a3566866e586fdafdffbdd639a2baa0e8b16b3b5255"
   },
   "app": {
    "version": 49,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/227/pc.json",
-   "sha256": "40b7347fa7652fbfb28b8a1903f20cd8e601277479aae96e7999dbedc80a1e65"
+   "file": "r/228/pc.json",
+   "sha256": "4f8bf61eb3b3d6004452861bd31ea28ff09013b47a679606fa4c91ea843b596d"
   }
  }
 }
