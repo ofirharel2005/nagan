@@ -1,10 +1,10 @@
 {
- "version": 229,
- "notes": "תמונות של דמויות מתוך הסרטים, הסדרות והאנימות עצמם",
+ "version": 230,
+ "notes": "חיפוש דמות מביא את הדמות עצמה מתוך הסדרה או הסרט, ולא תמונות של השחקן",
  "android": {
   "code": {
-   "file": "r/229/index.html",
-   "sha256": "0ab98e764f048e0256dd8610e7369b517cdddaeb6afcf0eb6430464187bd524c"
+   "file": "r/230/index.html",
+   "sha256": "7086894cd16075b37178c06d0b85902130d1549ec0246a0b272a6d96386fa17c"
   },
   "app": {
    "version": 49,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/229/pc.json",
-   "sha256": "31a435e59bb174efaab0c9e52a9525422753cb457b111e81cfa49b8b81cc7460"
+   "file": "r/230/pc.json",
+   "sha256": "448dfc252ef9567c167a76414fe816585c47b964343649cdefa7bd9bd6a0eeeb"
   }
  }
 }
