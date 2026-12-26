@@ -1,21 +1,21 @@
 {
- "version": 199,
- "notes": "השם המקורי של הסדרה או הסרט בנגן, והתמונה בדף חוזרת במלואה כשעולים למעלה",
+ "version": 200,
+ "notes": "הלוגו הרשמי של הסדרה או הסרט בנגן, עם הצבעים, במקום השם בטקסט",
  "android": {
   "code": {
-   "file": "r/199/index.html",
-   "sha256": "fbf797a0b3b8f334dfb22202de39a87e183ffbd2af526d0bd81f9a263f1acccf"
+   "file": "r/200/index.html",
+   "sha256": "f4afc0b40a997170c77ff568f1d4ec2615521eaeb94dde98d06b3c661b87e1f3"
   },
   "app": {
-   "version": 46,
-   "file": "r/198/HanaganSheli.apk",
-   "sha256": "2064471f00137d450e337ff0901ff92aafad496e7400d38b85194df5981f38d8"
+   "version": 47,
+   "file": "r/200/HanaganSheli.apk",
+   "sha256": "c4ec0c70de8ea45e58dcdd3c73e9473cd16b16b9a15cac1e652ec977d7b503c0"
   }
  },
  "windows": {
   "code": {
-   "file": "r/199/pc.json",
-   "sha256": "a55503ef3455c5f0b07b927976842e8fc7d121ff22a73b39914a4102d2f3572c"
+   "file": "r/200/pc.json",
+   "sha256": "f84ab23701a27a75ba97fe7d30226f58c16f7094f6e810067a35ce51b63b0fbe"
   }
  }
 }

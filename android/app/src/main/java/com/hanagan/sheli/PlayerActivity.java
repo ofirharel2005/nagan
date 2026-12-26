@@ -29,6 +29,9 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.io.InputStream;
 import android.graphics.BitmapFactory;
+import android.graphics.BlurMaskFilter;
+import android.graphics.Canvas;
+import android.graphics.Paint;
 import android.view.Gravity;
 import android.widget.LinearLayout;
 import android.widget.Toast;
@@ -128,6 +131,7 @@ public class PlayerActivity extends Activity {
         view = findViewById(R.id.view);
         title = findViewById(R.id.title);
         subline = findViewById(R.id.subline);
+        loadLogo();
         error = findViewById(R.id.error);
         errorText = findViewById(R.id.error_text);
         skipIntro = findViewById(R.id.skip_intro);
@@ -636,6 +640,85 @@ public class PlayerActivity extends Activity {
                 // no picture: the row shows the episode alone
             }
         }).start();
+    }
+
+    /** The drawn name of the title, as on its poster, in place of the name in letters. The first address that has a picture is used. */
+    private void loadLogo() {
+        String asked;
+        try {
+            asked = request;
+            JSONArray urls = new JSONObject(asked).optJSONArray("logos");
+            if (urls == null || urls.length() == 0) return;
+            ImageView into = findViewById(R.id.logo);
+            new Thread(() -> {
+                for (int i = 0; i < urls.length(); i++) {
+                    HttpURLConnection c = null;
+                    try {
+                        c = (HttpURLConnection) new URL(urls.optString(i)).openConnection();
+                        c.setRequestProperty("User-Agent", MainActivity.USER_AGENT);
+                        c.setConnectTimeout(8000);
+                        c.setReadTimeout(8000);
+                        if (c.getResponseCode() != 200) continue;
+                        Bitmap b;
+                        try (InputStream in = c.getInputStream()) {
+                            b = BitmapFactory.decodeStream(in);
+                        }
+                        Bitmap logo = b == null ? null : drawLogo(b);
+                        if (logo == null) continue;
+                        into.post(() -> {
+                            into.setImageBitmap(logo);
+                            into.setVisibility(View.VISIBLE);
+                            title.setVisibility(View.GONE);
+                        });
+                        return;
+                    } catch (Exception | OutOfMemoryError ignored) {
+                        // the next address, or the name in letters
+                    } finally {
+                        if (c != null) c.disconnect();
+                    }
+                }
+            }).start();
+        } catch (Exception ignored) {
+            // the name stays in letters
+        }
+    }
+
+    /**
+     * Cuts the empty edges away and, when a part of the letters is dark, puts a soft light behind them so that they show on the
+     * film. The colours stay as they are.
+     */
+    private static Bitmap drawLogo(Bitmap from) {
+        Bitmap b = from.getWidth() > 900 ? Bitmap.createScaledBitmap(from, 900, Math.max(1, from.getHeight() * 900 / from.getWidth()), true) : from;
+        int w = b.getWidth(), h = b.getHeight(), x0 = w, x1 = -1, y0 = h, y1 = -1, solid = 0, dark = 0;
+        int[] px = new int[w * h];
+        b.getPixels(px, 0, w, 0, 0, w, h);
+        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+            int p = px[y * w + x], a = p >>> 24;
+            if (a < 24) continue;
+            x0 = Math.min(x0, x);
+            x1 = Math.max(x1, x);
+            y0 = Math.min(y0, y);
+            y1 = y;
+            if (a < 128) continue;
+            solid++;
+            if ((p >> 16 & 255) * 0.21 + (p >> 8 & 255) * 0.72 + (p & 255) * 0.07 < 60) dark++;
+        }
+        if (x1 - x0 < 20 || y1 - y0 < 8) return null;
+        Bitmap cut = Bitmap.createBitmap(b, x0, y0, x1 - x0 + 1, y1 - y0 + 1);
+        int pad = Math.max(6, Math.round(cut.getHeight() * 0.09f));
+        Bitmap out = Bitmap.createBitmap(cut.getWidth() + 2 * pad, cut.getHeight() + 2 * pad, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(out);
+        if (dark > solid * 0.1) {
+            Paint blur = new Paint(Paint.ANTI_ALIAS_FLAG);
+            blur.setMaskFilter(new BlurMaskFilter(pad * 0.7f, BlurMaskFilter.Blur.NORMAL));
+            int[] at = new int[2];
+            Bitmap glow = cut.extractAlpha(blur, at);
+            Paint light = new Paint();
+            light.setColor(0xE6FFFFFF);
+            for (int i = 0; i < 2; i++) canvas.drawBitmap(glow, pad + at[0], pad + at[1], light);
+        }
+        canvas.drawBitmap(cut, pad, pad, null);
+        return out;
     }
 
     private void hideEpisodes() {

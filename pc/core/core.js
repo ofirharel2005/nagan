@@ -1,6 +1,6 @@
 // Shows the interface (ui/index.html), fetches the lists from the user's server for it, and plays with mpv.
 // Everything in this folder can be replaced by the update button; ../main.js starts the newest copy.
-const { app, BrowserWindow, ipcMain, net, protocol, shell, dialog } = require("electron");
+const { app, BrowserWindow, ipcMain, net, protocol, shell, dialog, nativeImage } = require("electron");
 const { spawn } = require("child_process");
 const crypto = require("crypto"), fs = require("fs"), os = require("os"), path = require("path");
 
@@ -125,6 +125,61 @@ async function animeSkip(id, show, number) {
   return [];
 }
 
+// The drawn name of the title, for the player's bar: made into raw pixels for mpv (logo.bgra, its size in logo.json).
+async function makeLogo(urls, dir) {
+  for (const u of urls || []) try {
+    const r = await net.fetch(u, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(10000) });
+    if (!r.ok) continue;
+    let im = nativeImage.createFromBuffer(Buffer.from(await r.arrayBuffer()));
+    if (im.isEmpty()) continue;
+    if (im.getSize().width > 700) im = im.resize({ width: 700, quality: "best" });
+    const { width, height } = im.getSize(), logo = drawLogo(im.toBitmap(), width, height);
+    if (!logo) continue;
+    fs.writeFileSync(path.join(dir, "logo.bgra"), logo.data);
+    fs.writeFileSync(path.join(dir, "logo.json"), JSON.stringify({ w: logo.w, h: logo.h }));
+    return;
+  } catch { /* the next address, or the name in letters */ }
+}
+
+// Cuts the empty edges away and, when a part of the letters is dark, puts a soft light behind them so that they show on the film.
+// The pixels are blue, green, red, alpha, with the colours already multiplied by the alpha.
+function drawLogo(px, W, H) {
+  let x0 = W, x1 = -1, y0 = H, y1 = -1, solid = 0, dark = 0;
+  for (let y = 0, p = 0; y < H; y++) for (let x = 0; x < W; x++, p += 4) {
+    if (px[p + 3] < 24) continue;
+    x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = y;
+    if (px[p + 3] < 128) continue;
+    solid++;
+    if (px[p] * 0.07 + px[p + 1] * 0.72 + px[p + 2] * 0.21 < 60) dark++;
+  }
+  if (x1 - x0 < 20 || y1 - y0 < 8) return null;
+  const pad = Math.max(6, Math.round((y1 - y0) * 0.09)), w = x1 - x0 + 1 + 2 * pad, h = y1 - y0 + 1 + 2 * pad, out = Buffer.alloc(w * h * 4);
+  let glow = null;
+  if (dark > solid * 0.1) {
+    glow = new Float32Array(w * h);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) glow[(y - y0 + pad) * w + x - x0 + pad] = px[(y * W + x) * 4 + 3] / 255;
+    const r = Math.max(2, Math.round(pad / 2.5)), blur = (step, line, n, lines) => { // a sliding mean, along rows or columns
+      const t = new Float32Array(n);
+      for (let l = 0; l < lines; l++) {
+        let sum = 0;
+        for (let i = 0; i < n; i++) t[i] = glow[l * line + i * step];
+        for (let i = -r; i < n; i++) {
+          if (i + r < n) sum += t[i + r];
+          if (i - r - 1 >= 0) sum -= t[i - r - 1];
+          if (i >= 0) glow[l * line + i * step] = sum / (2 * r + 1);
+        }
+      }
+    };
+    for (let k = 0; k < 2; k++) { blur(1, w, w, h); blur(w, 1, h, w); }
+  }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const o = (y * w + x) * 4, sx = x - pad + x0, sy = y - pad + y0, inside = sx >= x0 && sx <= x1 && sy >= y0 && sy <= y1, p = (sy * W + sx) * 4;
+    const a = inside ? px[p + 3] / 255 : 0, g = glow ? Math.min(1, glow[y * w + x] * 2.2) * 0.9 * (1 - a) : 0;
+    for (let c = 0; c < 4; c++) out[o + c] = Math.min(255, Math.round((inside ? px[p + c] : 0) + g * 255));
+  }
+  return { data: out, w, h };
+}
+
 function play(json) {
   const req = JSON.parse(json);
   if (mpv) { mpv.replaced = true; mpv.kill(); } // many subscriptions allow one stream at a time
@@ -147,6 +202,7 @@ function play(json) {
     asked.add(n);
     findTimes(req.items[n], dur, t => { try { fs.writeFileSync(path.join(dir, `intro-${n}.json`), JSON.stringify(t)); } catch { /* the player was closed */ } });
   }, 500);
+  if (!req.live) makeLogo(req.logos, dir);
   let over = false;
   const end = err => {
     if (over) return;

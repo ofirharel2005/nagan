@@ -314,6 +314,39 @@ local function syncThumbs(spec)
     end
 end
 
+-- the drawn name of the title (core.js makes it), on overlay number 8, in place of the name in letters
+local logo, logoTry, logoShown = nil, 0, ""
+local function findLogo()
+    if logo or mp.get_time() < logoTry or mp.get_time() > 60 + logoTry and logoTry > 0 then return end
+    logoTry = mp.get_time() + 0.5
+    local f = io.open("logo.json", "rb")
+    if not f then return end
+    local got = utils.parse_json(f:read("*a") or "")
+    f:close()
+    if type(got) == "table" and tonumber(got.w) and tonumber(got.h) then logo = got end
+end
+local function showLogo(x, bottom, maxW, maxH)
+    if not logo then return false end
+    local k = math.min(maxW / logo.w, maxH / logo.h)
+    local w, h = math.floor(logo.w * k), math.floor(logo.h * k)
+    local at = string.format("%d:%d:%d:%d", x, bottom - h, w, h)
+    if at ~= logoShown then
+        logoShown = at
+        local args = { "overlay-add", "8", string.format("%d", x), string.format("%d", bottom - h), "logo.bgra", "0", "bgra",
+            string.format("%d", logo.w), string.format("%d", logo.h), string.format("%d", logo.w * 4) }
+        args[11], args[12] = string.format("%d", w), string.format("%d", h)
+        if not mp.commandv(unpack(args)) then -- a player that cannot resize a picture
+            args[11], args[12] = nil, nil
+            args[4] = string.format("%d", bottom - logo.h)
+            mp.commandv(unpack(args))
+        end
+    end
+    return true
+end
+local function hideLogo()
+    if logoShown ~= "" then mp.commandv("overlay-remove", "8"); logoShown = "" end
+end
+
 -- the episodes of the list being played, in a panel on the right: a picture and the episode, the one that plays is in gold,
 -- and a click on another plays it. The panel's background leaves a gap for each picture, so the picture is not dimmed.
 -- the number of characters in a text (UTF-8 continuation bytes do not count)
@@ -708,7 +741,10 @@ local function draw()
     local show = mp.get_property_native("user-data/hanagan/show") or ""
     local line2 = mp.get_property_native("user-data/hanagan/line2") or ""
     local title = show ~= "" and show or (mp.get_property("media-title") or "")
-    if title ~= "" then out[#out + 1] = text(title, L(24), B(895), 30 * s, 4, true) end
+    findLogo()
+    if not showLogo(math.floor(L(20)), math.floor(B(910)), 420 * s, 120 * s) and title ~= "" then
+        out[#out + 1] = text(title, L(24), B(895), 30 * s, 4, true)
+    end
     if line2 ~= "" then out[#out + 1] = text(line2, L(24), B(926), 19 * s, 4, false) end
 
     -- the seek bar: grey, the part buffered in light grey, and the played part in gold
@@ -934,6 +970,7 @@ local function hide()
         overlay:remove()
         clearPicture()
         syncThumbs({})
+        hideLogo()
     end
 end
 
