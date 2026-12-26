@@ -1,10 +1,10 @@
 {
- "version": 219,
- "notes": "מסך מי צופה בכל פתיחה, עם דמות לכל פרופיל",
+ "version": 220,
+ "notes": "מסך פרופילים חדש: רקע לכל פרופיל ותמונות מאנימה, סדרות וסרטים",
  "android": {
   "code": {
-   "file": "r/219/index.html",
-   "sha256": "e28e95362b57af702efc73a97738224edfeecaf985d50ffce8847f2897ef9d57"
+   "file": "r/220/index.html",
+   "sha256": "694690ff40b997c7cd695e16a59a153b229a76364446ea2c97f7e7ca89cdc9f6"
   },
   "app": {
    "version": 49,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/219/pc.json",
-   "sha256": "f75087b641c763e53c6f24d75fabcc793887ec987fc7e3a50e8166cf604e91f9"
+   "file": "r/220/pc.json",
+   "sha256": "cd0d06e740bc6212b0fa912c303e68239d012e0ca5e6a12b197f8ec0e847a366"
   }
  }
 }
