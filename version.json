@@ -1,10 +1,10 @@
 {
- "version": 221,
- "notes": "רקעים יפים, הרבה תמונות לכל דמות שמחפשים, וחצים לגלילה לצד במחשב",
+ "version": 222,
+ "notes": "הפרופיל שלך בסרגל ליד הלוגו, לחיצה עליו מחליפה פרופיל",
  "android": {
   "code": {
-   "file": "r/221/index.html",
-   "sha256": "5dc3e18ea62646962aa53464b3d2ef75d3ece307c6a55efea5d6c66a9108bb2f"
+   "file": "r/222/index.html",
+   "sha256": "761844d37e9e37e81e2ec6f3c9ea68f2373962ee4eadf814b3f19daae86086e8"
   },
   "app": {
    "version": 49,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/221/pc.json",
-   "sha256": "eee4ba01b62d44024be60a612126f3e9734400a8ff90565a39814bf315a08627"
+   "file": "r/222/pc.json",
+   "sha256": "fd7f35bc5a3c0b6a24cec2d5821a0c5184680489205d4ac8888e5ba346993a87"
   }
  }
 }
