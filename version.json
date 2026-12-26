@@ -1,10 +1,10 @@
 {
- "version": 212,
- "notes": "שם הדמות מופיע מתחת לשם השחקן גם כשהספק לא מזהה את הסרט או הסדרה",
+ "version": 213,
+ "notes": "תמונות חדות יותר בכל האפליקציה: פוסטרים, תמונות גדולות, לוגואים ופרקים",
  "android": {
   "code": {
-   "file": "r/212/index.html",
-   "sha256": "03d51146274f469264661919588a411592c22c9f3ff8d336e4fc1b79cbea8767"
+   "file": "r/213/index.html",
+   "sha256": "4334205d580cf8a0ddbf2d20073e7896539e69dd4bb434c72292d060f661c8f3"
   },
   "app": {
    "version": 48,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/212/pc.json",
-   "sha256": "77726791638ebd1d3b0b2f35362d8c86d6f2724716bd4ac9a2d8d6223886dda7"
+   "file": "r/213/pc.json",
+   "sha256": "c4209d1aac920a313feac7336e469ef6ccea7c4799b74f48800fd753f39e16c0"
   }
  }
 }
