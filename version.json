@@ -1,10 +1,10 @@
 {
- "version": 203,
- "notes": "התיאור והפרטים חזרו לדף של הסרטים, ושם קטן בעברית מתחת ללוגו",
+ "version": 204,
+ "notes": "הלוגו מופיע ראשון כשפותחים סדרה או סרט, בלי השם הגדול בעברית לפניו",
  "android": {
   "code": {
-   "file": "r/203/index.html",
-   "sha256": "2641c9eb34b5bd7eb8a63779e4391b649e8e50c7352afc9a88abdec7e3e9e0ea"
+   "file": "r/204/index.html",
+   "sha256": "64cdc59b640b2bb001fe2861bd631a8d59e4ad8f3384b3fdc603e0d071ad7e84"
   },
   "app": {
    "version": 48,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/203/pc.json",
-   "sha256": "6b922403969086b97054c3ffe27395eeee2eec1cad1b4ade8445adb021092f84"
+   "file": "r/204/pc.json",
+   "sha256": "5926d140536cb3773f961d3464725b6f2ec92a4cb31a4f3488dd13e370dc3789"
   }
  }
 }
