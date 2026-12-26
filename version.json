@@ -1,10 +1,10 @@
 {
- "version": 217,
- "notes": "הורדת סרטים ופרקים לטלפון וצפייה בלי אינטרנט",
+ "version": 218,
+ "notes": "כפתור כל הסדרות, ולחיצה נוספת על הכפתור סוגרת את השורה",
  "android": {
   "code": {
-   "file": "r/217/index.html",
-   "sha256": "52de7fb0a35c8b2eb3ecdf8b15b3c4790c7168417f7ff835442821d7fade5331"
+   "file": "r/218/index.html",
+   "sha256": "0bcb495bf1b928a6727742a3fa8d3bf83695232c390d4ec5f46b8f65d8a150ba"
   },
   "app": {
    "version": 49,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/217/pc.json",
-   "sha256": "aa896d294878de35b2718b1b6d6ce3172c000c6404c044afa163e599cb36fa99"
+   "file": "r/218/pc.json",
+   "sha256": "92ffb3f4d6d1ffe4ca61710c121a6e95fed07c6b4cfb6c2d6b725ae8a4ca9f55"
   }
  }
 }
