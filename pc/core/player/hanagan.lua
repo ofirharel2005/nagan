@@ -54,8 +54,16 @@ mp.register_event("file-loaded", function()
     end
 end)
 
+-- the next episode was chosen at the closing credits: this one counts as watched to its end
+local done
+mp.register_script_message("hanagan-done", function()
+    local p = current and positions[current.key]
+    if p then p.pos = p.dur; done = current.key end
+end)
+mp.register_event("start-file", function() done = nil end)
+
 mp.observe_property("time-pos", "number", function(_, t)
-    if req.live or broken or not current or not t then return end
+    if req.live or broken or not current or not t or done == current.key then return end
     local d = mp.get_property_number("duration")
     if d and d > 0 then positions[current.key] = { pos = math.floor(t * 1000), dur = math.floor(d * 1000) } end
 end)

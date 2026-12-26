@@ -9,7 +9,6 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.graphics.Bitmap;
-import android.media.MediaMetadataRetriever;
 import android.widget.ImageView;
 import androidx.media3.ui.DefaultTimeBar;
 import androidx.media3.ui.TimeBar;
@@ -83,7 +82,15 @@ public class PlayerActivity extends Activity {
     private TextView title, subline, errorText, skipIntro;
     private final Runnable tick = this::checkIntro;
     private long introStart = -1, introEnd = -1;
+    // the same button at the closing credits: it goes to the next episode, by itself after a few seconds
+    private static final int NONE = 0, INTRO = 1, NEXT = 2, NEXT_AUTO = 3;
+    private static final long NEXT_WAIT = 3000, NEXT_LAST = 45_000; // the wait; the last seconds, when no credits are known
+    private long creditsStart = -1, creditsEnd;
+    private boolean creditsScene, creditsStay, watched; // stay: Back was pressed, the credits go on
+    private int skipMode = NONE;
+    private long nextLeft, nextSeen;
     private String introKey = "";
+    private long sideKeyAt = -10_000; // when left or right was last pressed
     private View error;
     private JSONArray items;
     private int index, source, failures;
@@ -91,15 +98,8 @@ public class PlayerActivity extends Activity {
     private long start;
     // the picture above the seek bar while the remote moves along it
     private View previewBox;
-    private ImageView previewImg;
     private TextView previewTime;
     private volatile String currentUrl = "";
-    private Thread previewThread;
-    private final Object previewLock = new Object();
-    private long previewWanted = -1;
-    private volatile boolean previewAlive = true;
-    private MediaMetadataRetriever retriever;
-    private String retrieverUrl = "";
 
     @Override
     protected void onCreate(Bundle state) {
@@ -132,7 +132,6 @@ public class PlayerActivity extends Activity {
         });
         // the seek bar and the fast forward / rewind move 10 seconds at a time, with a picture of the place on the bar
         previewBox = view.findViewById(R.id.preview);
-        previewImg = view.findViewById(R.id.preview_img);
         previewTime = view.findViewById(R.id.preview_time);
         TimeBar bar = view.findViewById(androidx.media3.ui.R.id.exo_progress);
         if (bar instanceof DefaultTimeBar) ((DefaultTimeBar) bar).setKeyTimeIncrement(10_000);
@@ -178,8 +177,8 @@ public class PlayerActivity extends Activity {
         findViewById(R.id.custom_compress).setOnClickListener(v -> finish());
         view.setShowRewindButton(!live);
         view.setShowFastForwardButton(!live);
-        /* on a TV the controls stay on screen until Back takes them away; on a phone they go by themselves after the page's time */
-        if (getPackageManager().hasSystemFeature("android.software.leanback")) view.setControllerShowTimeoutMs(0);
+        // the controls go by themselves: on a TV 10 seconds after the last key, on a phone after the page's time
+        if (getPackageManager().hasSystemFeature("android.software.leanback")) view.setControllerShowTimeoutMs(10_000);
         else if (hideMs > 0) view.setControllerShowTimeoutMs(hideMs);
         hideBars();
     }
@@ -497,9 +496,9 @@ public class PlayerActivity extends Activity {
         return extra.isEmpty() ? name : name + " (" + String.join(", ", extra) + ")";
     }
 
-    /** The picture of the place the remote is on, above the seek bar. */
+    /** The time of the place the viewer moves to, above the seek bar. */
     private void showPreview(TimeBar bar, long position) {
-        if (previewBox == null || previewImg == null || player == null) return;
+        if (previewBox == null || player == null) return;
         previewBox.setVisibility(View.VISIBLE);
         long s = position / 1000;
         previewTime.setText(String.format("%d:%02d", s / 60, s % 60));
@@ -512,51 +511,6 @@ public class PlayerActivity extends Activity {
         float x = (barAt[0] - rootAt[0]) + frac * ((View) bar).getWidth();
         float left = Math.max(0, Math.min(parent.getWidth() - previewBox.getWidth(), x - previewBox.getWidth() / 2f));
         previewBox.setTranslationX(left);
-        synchronized (previewLock) {
-            previewWanted = position;
-            previewLock.notifyAll();
-        }
-        if (previewThread == null) {
-            previewThread = new Thread(this::frameLoop);
-            previewThread.setDaemon(true);
-            previewThread.start();
-        }
-    }
-
-    /** One picture at a time, from the stream itself; the newest place wins. */
-    private void frameLoop() {
-        while (previewAlive) {
-            long position;
-            synchronized (previewLock) {
-                while (previewAlive && previewWanted < 0) {
-                    try { previewLock.wait(); } catch (InterruptedException e) { return; }
-                }
-                if (!previewAlive) break;
-                position = previewWanted;
-                previewWanted = -1;
-            }
-            Bitmap picture = null;
-            try {
-                if (retriever == null || !retrieverUrl.equals(currentUrl)) {
-                    if (retriever != null) retriever.release();
-                    retriever = new MediaMetadataRetriever();
-                    retriever.setDataSource(currentUrl, new HashMap<>());
-                    retrieverUrl = currentUrl;
-                }
-                picture = retriever.getFrameAtTime(position * 1000, MediaMetadataRetriever.OPTION_CLOSEST_SYNC);
-            } catch (Exception e) {
-                picture = null;
-            }
-            final Bitmap shown = picture;
-            runOnUiThread(() -> {
-                if (previewImg != null && shown != null) previewImg.setImageBitmap(shown);
-            });
-            try { Thread.sleep(300); } catch (InterruptedException e) { break; }
-        }
-        if (retriever != null) {
-            try { retriever.release(); } catch (Exception ignored) { }
-            retriever = null;
-        }
     }
 
     /** The episodes of the list this one came from, on the right: a picture, the episode, its name and a short description.
@@ -684,6 +638,7 @@ public class PlayerActivity extends Activity {
         hideEpisodes();
         if (to == index) return;
         remember();
+        creditsStay = false;
         index = to;
         source = 0;
         failures = 0;
@@ -720,6 +675,8 @@ public class PlayerActivity extends Activity {
     private void findIntro(JSONObject item) {
         introStart = -1;
         introEnd = -1;
+        creditsStart = -1;
+        skipMode = NONE;
         skipIntro.setVisibility(View.GONE);
         handler.post(tick);
         int tmdb = item.optInt("tmdb"), season = item.optInt("season"), episode = item.optInt("episode");
@@ -736,71 +693,129 @@ public class PlayerActivity extends Activity {
         if (tmdb > 0) places.add("https://api.theintrodb.org/v4/media?tmdb_id=" + tmdb + at);
         if (places.isEmpty()) return;
         new Thread(() -> {
-            long[] found = null;
-            for (String place : places) if ((found = lookupIntro(place)) != null) break;
-            long[] segment = found;
+            // the opening's start and end, the credits' start and end, and whether a scene follows them
+            long[] found = {-1, -1, -1, 0, 0};
+            for (String place : places) {
+                lookupIntro(place, found);
+                if (found[1] > 0 && found[2] > 0) break;
+            }
             handler.post(() -> {
-                if (!key.equals(introKey) || segment == null) return;
-                introStart = segment[0];
-                introEnd = segment[1];
+                if (!key.equals(introKey)) return;
+                introStart = found[0];
+                introEnd = found[1];
+                creditsStart = found[2];
+                creditsEnd = found[3];
+                creditsScene = found[4] > 0;
             });
         }).start();
     }
 
-    /** The first opening this address reports with enough confidence, as {start, end} in milliseconds, or null. */
-    private static long[] lookupIntro(String address) {
+    /** The parts this address reports with enough confidence, in milliseconds, into the places that are still empty. */
+    private static void lookupIntro(String address, long[] found) {
         HttpURLConnection c = null;
         try {
             c = (HttpURLConnection) new URL(address).openConnection();
             c.setRequestProperty("User-Agent", MainActivity.USER_AGENT);
             c.setConnectTimeout(8000);
             c.setReadTimeout(8000);
-            if (c.getResponseCode() != 200) return null;
+            if (c.getResponseCode() != 200) return;
             StringBuilder body = new StringBuilder();
             try (BufferedReader r = new BufferedReader(new InputStreamReader(c.getInputStream(), StandardCharsets.UTF_8))) {
                 for (String line; (line = r.readLine()) != null; ) body.append(line);
             }
-            // one site sends a list of openings, the other a single one
-            Object got = new JSONObject(body.toString()).opt("intro");
-            JSONArray intro = got instanceof JSONArray ? (JSONArray) got : new JSONArray().put(got);
-            for (int i = 0; i < intro.length(); i++) {
+            JSONObject d = new JSONObject(body.toString());
+            JSONArray intro = parts(d, "intro");
+            for (int i = 0; i < intro.length() && found[1] < 0; i++) {
                 JSONObject seg = intro.optJSONObject(i);
-                if (seg == null || seg.isNull("end_ms")) continue;
-                if (seg.optDouble("confidence", 1) < 0.7) continue;
+                if (seg == null || seg.isNull("end_ms") || seg.optDouble("confidence", 1) < 0.7) continue;
                 long start = seg.isNull("start_ms") ? 0 : seg.getLong("start_ms");
                 long end = seg.getLong("end_ms");
-                if (end > start) return new long[]{start, end};
+                if (end <= start) continue;
+                found[0] = start;
+                found[1] = end;
+            }
+            JSONArray credits = parts(d, d.isNull("credits") ? "outro" : "credits");
+            for (int i = credits.length() - 1; i >= 0 && found[2] < 0; i--) {
+                JSONObject seg = credits.optJSONObject(i);
+                if (seg == null || seg.optLong("start_ms") <= 0 || seg.optDouble("confidence", 1) < 0.7) continue;
+                found[2] = seg.getLong("start_ms");
+                // what follows is only a look at the next episode: as if the credits went on to the end
+                found[3] = seg.isNull("end_ms") || parts(d, "preview").length() > 0 ? 0 : seg.getLong("end_ms");
+                found[4] = parts(d, "post_credits").length();
             }
         } catch (Exception e) {
             // no timestamps: the player works as before
         } finally {
             if (c != null) c.disconnect();
         }
-        return null;
     }
 
-    /** Shows the skip button while the opening plays; checks twice a second. */
+    /** One site sends a list of parts, the other a single one. */
+    private static JSONArray parts(JSONObject d, String name) {
+        Object got = d.opt(name);
+        if (got instanceof JSONArray) return (JSONArray) got;
+        return got instanceof JSONObject ? new JSONArray().put(got) : new JSONArray();
+    }
+
+    /** What the button is for at this place of the episode. */
+    private int skipUse() {
+        if (sidePanel.getVisibility() == View.VISIBLE || episodesPanel.getVisibility() == View.VISIBLE
+                || error.getVisibility() == View.VISIBLE) return NONE;
+        long now = player.getCurrentPosition(), dur = player.getDuration();
+        if (introEnd > 0 && now >= introStart && now < introEnd - 1000) return INTRO;
+        JSONObject item = items.optJSONObject(index);
+        if (live || creditsStay || dur <= 0 || index + 1 >= items.length() || item == null || item.optInt("episode") <= 0) return NONE;
+        // times that do not fit this copy of the episode are not used
+        if (creditsStart > dur / 2 && creditsStart < dur - 3000) {
+            if (now < creditsStart) return NONE;
+            return creditsScene || creditsEnd > 0 && dur - creditsEnd > 40_000 ? NEXT : NEXT_AUTO;
+        }
+        return dur > 300_000 && dur - now < NEXT_LAST ? NEXT : NONE;
+    }
+
+    /** Shows the button while there is a use for it; checks twice a second. */
     private void checkIntro() {
         if (player == null) return;
-        long now = player.getCurrentPosition();
-        boolean inside = introEnd > 0 && now >= introStart && now < introEnd - 1000
-                && sidePanel.getVisibility() != View.VISIBLE && episodesPanel.getVisibility() != View.VISIBLE;
-        if (inside != (skipIntro.getVisibility() == View.VISIBLE)) showSkip(inside);
         handler.postDelayed(tick, 500);
+        int use = skipUse();
+        if (use != skipMode) {
+            skipMode = use;
+            nextLeft = NEXT_WAIT;
+            nextSeen = SystemClock.elapsedRealtime();
+            skipIntro.setText(use == INTRO ? "דלג על הפתיח" : "לפרק הבא");
+            showSkip(use != NONE);
+        }
+        if (use != NEXT_AUTO) return;
+        long at = SystemClock.elapsedRealtime();
+        if (at - sideKeyAt < 3000) nextLeft = NEXT_WAIT; // the viewer is still moving along the bar
+        else if (player.isPlaying()) nextLeft -= at - nextSeen; // the seconds pass only while the film does
+        nextSeen = at;
+        if (nextLeft <= 0) skip();
+        else skipIntro.setText("לפרק הבא (" + (nextLeft + 999) / 1000 + ")");
     }
 
     private void skip() {
-        if (player == null || introEnd <= 0) return;
-        player.seekTo(introEnd);
+        if (player == null) return;
+        if (skipMode == INTRO) player.seekTo(introEnd);
+        else if (skipMode != NONE) {
+            watched = true; // the credits were left out, so the episode counts as seen to its end
+            move(1);
+            watched = false;
+            view.hideController();
+            return;
+        }
+        skipMode = NONE;
         showSkip(false);
     }
 
     /** On the TV the button takes the focus when it appears, so OK skips even while the controls are on screen. */
     private void showSkip(boolean on) {
         boolean had = skipIntro.isFocused();
+        // not while the viewer is moving along the seek bar
+        boolean seeking = SystemClock.elapsedRealtime() - sideKeyAt < 3000;
         View bar = view.findViewById(androidx.media3.ui.R.id.exo_progress);
         skipIntro.setVisibility(on ? View.VISIBLE : View.GONE);
-        if (on && (bar == null || !bar.isFocused())) skipIntro.requestFocus();
+        if (on && !seeking && (skipMode == INTRO || creditsStart > 0)) skipIntro.requestFocus();
         if (!on && had && view.isControllerFullyVisible() && bar != null) bar.requestFocus();
     }
 
@@ -836,7 +851,7 @@ public class PlayerActivity extends Activity {
         start = player.getCurrentPosition();
         try {
             JSONObject p = new JSONObject();
-            p.put("pos", player.getPlaybackState() == Player.STATE_ENDED ? player.getDuration() : start);
+            p.put("pos", watched || player.getPlaybackState() == Player.STATE_ENDED ? player.getDuration() : start);
             p.put("dur", player.getDuration());
             positions.put(items.getJSONObject(index).getString("key"), p);
         } catch (JSONException ignored) {
@@ -853,6 +868,7 @@ public class PlayerActivity extends Activity {
         source = 0;
         failures = 0;
         start = 0;
+        creditsStay = false;
         load();
         view.showController();
     }
@@ -860,8 +876,6 @@ public class PlayerActivity extends Activity {
     @Override
     protected void onStop() {
         super.onStop();
-        previewAlive = false;
-        synchronized (previewLock) { previewLock.notifyAll(); }
         if (player == null) return;
         handler.removeCallbacksAndMessages(null);
         view.setPlayer(null);
@@ -915,6 +929,14 @@ public class PlayerActivity extends Activity {
         }
         // Back first takes the controls off the screen and stays on the film or episode; with nothing on screen it leaves
         if (k == KeyEvent.KEYCODE_BACK) {
+            if (skipMode == NEXT_AUTO) { // stay with the credits
+                if (e.getAction() == KeyEvent.ACTION_UP) {
+                    creditsStay = true;
+                    skipMode = NONE;
+                    showSkip(false);
+                }
+                return true;
+            }
             if (view.isControllerFullyVisible()) {
                 if (e.getAction() == KeyEvent.ACTION_UP) view.hideController();
             } else if (e.getAction() == KeyEvent.ACTION_UP) {
@@ -923,6 +945,12 @@ public class PlayerActivity extends Activity {
             return true;
         }
         boolean failedNow = error.getVisibility() == View.VISIBLE;
+        if (k == KeyEvent.KEYCODE_DPAD_LEFT || k == KeyEvent.KEYCODE_DPAD_RIGHT) sideKeyAt = SystemClock.elapsedRealtime();
+        // Up from the controls goes to the skip button
+        if (k == KeyEvent.KEYCODE_DPAD_UP && skipIntro.getVisibility() == View.VISIBLE && !skipIntro.isFocused()) {
+            skipIntro.requestFocus();
+            return true;
+        }
         // Left or right with nothing on screen: the controls come up with the seek bar in focus, and the key moves the film
         if ((k == KeyEvent.KEYCODE_DPAD_LEFT || k == KeyEvent.KEYCODE_DPAD_RIGHT) && !live && !failedNow
                 && !view.isControllerFullyVisible()) {
@@ -948,7 +976,7 @@ public class PlayerActivity extends Activity {
         }
         // On the TV remote, OK skips while the button is in focus, or on screen with the controls hidden.
         if ((k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER)
-                && skipIntro.getVisibility() == View.VISIBLE && (skipIntro.isFocused() || !view.isControllerFullyVisible())) {
+                && skipIntro.getVisibility() == View.VISIBLE && (skipIntro.isFocused() || !view.isControllerFullyVisible() && (skipMode == INTRO || creditsStart > 0))) {
             if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) skip();
             return true;
         }

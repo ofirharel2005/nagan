@@ -42,19 +42,24 @@ const scripts = path.join(__dirname, "player").replace("app.asar" + path.sep, "a
 const enhanceFile = () => path.join(app.getPath("userData"), "enhance");
 const enhanced = () => { try { return parseInt(fs.readFileSync(enhanceFile(), "utf8"), 10) || 0; } catch { return 0; } };
 
-// Where the opening of an episode is, {start, end} in seconds, or null. The two sites are filled in by viewers.
+// Where the opening and the closing credits of an episode are, in seconds: {intro: {start, end}, credits: {start, end, scene}},
+// each only when known. The two sites are filled in by viewers. scene: something more is shown after the credits.
 async function findIntro(i) {
   if (!i || !(i.season > 0) || !(i.episode > 0)) return null;
-  const at = `&season=${+i.season}&episode=${+i.episode}`, places = [];
+  const at = `&season=${+i.season}&episode=${+i.episode}`, places = [], out = {};
   if (/^tt\d+$/.test(i.imdb || "")) places.push(`https://api.theintrodb.org/v4/media?imdb_id=${i.imdb}${at}`, `https://api.introdb.app/segments?imdb_id=${i.imdb}${at}`);
   if (+i.tmdb > 0) places.push(`https://api.theintrodb.org/v4/media?tmdb_id=${+i.tmdb}${at}`);
   for (const u of places) try {
+    if (out.intro && out.credits) break;
     const r = await net.fetch(u, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(8000) });
     if (!r.ok) continue;
-    const s = [].concat((await r.json()).intro || []).find(s => s && s.end_ms > (s.start_ms || 0) && (s.confidence ?? 1) >= 0.7);
-    if (s) return { start: (s.start_ms || 0) / 1000, end: s.end_ms / 1000 };
+    const d = await r.json(), sure = s => s && (s.confidence ?? 1) >= 0.7;
+    const a = [].concat(d.intro || []).find(s => sure(s) && s.end_ms > (s.start_ms || 0));
+    if (a && !out.intro) out.intro = { start: (a.start_ms || 0) / 1000, end: a.end_ms / 1000 };
+    const c = [].concat(d.credits || d.outro || []).filter(s => sure(s) && s.start_ms > 0).pop();
+    if (c && !out.credits) out.credits = { start: c.start_ms / 1000, end: [].concat(d.preview || []).length ? 0 : (c.end_ms || 0) / 1000, scene: [].concat(d.post_credits || []).length > 0 };
   } catch { /* the next site */ }
-  return null;
+  return out.intro || out.credits ? out : null;
 }
 
 function play(json) {

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Older TV boxes do not know the newer public certificate authorities, so three of them come with the app. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/isrg_root_x1" />
+            <certificates src="@raw/gts_root_r1" />
+            <certificates src="@raw/gts_root_r4" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

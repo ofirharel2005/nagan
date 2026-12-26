@@ -803,44 +803,94 @@ local function draw()
 end
 redraw = draw
 
--- the button that jumps over the opening: core.js finds the times, and the button shows only while the opening plays
+-- One button with two uses. While the opening plays it jumps over it. When the closing credits begin it goes to the next
+-- episode, and does so by itself after a few seconds; Esc keeps the credits. core.js finds the times. When the credits'
+-- place is not known, or a scene comes after them, the button only waits for a click.
+local NEXT_WAIT = 3   -- seconds from the credits' start to the next episode
+local NEXT_LAST = 45  -- with no known credits: the button shows in the last seconds of the episode
 local skipOverlay = mp.create_osd_overlay("ass-events")
 skipOverlay.z = 10
-local intro, introFile, introTry, skipBox = nil, nil, 0, nil
+local intro, credits, introFile, introTry, skipBox = nil, nil, nil, 0, nil
+local skipMode, nextLeft, nextSeen, nextStay = nil, nil, 0, false -- nextStay: Esc was pressed, the credits stay
 local function skipIntro()
-    if not intro then return end
-    mp.commandv("seek", tostring(intro["end"]), "absolute+exact")
+    if skipMode == "next" then
+        mp.commandv("script-message", "hanagan-done")
+        mp.commandv("playlist-next")
+    elseif intro then mp.commandv("seek", tostring(intro["end"]), "absolute+exact") end
 end
 local function hideSkip()
     if not skipBox then return end
-    skipBox = nil
+    skipBox, skipMode, nextLeft = nil, nil, nil
     skipOverlay:remove()
     mp.remove_key_binding("hanagan-skip")
+    mp.remove_key_binding("hanagan-stay")
+end
+-- what the button is for at this place of the episode, and whether it may go on by itself
+local function skipUse(pos)
+    if intro and pos >= intro.start and pos < intro["end"] - 1 then return "intro" end
+    local n, dur = mp.get_property_number("playlist-pos") or 0, mp.get_property_number("duration") or 0
+    local ep = episodes[n + 1]
+    if nextStay or dur <= 0 or not episodes[n + 2] or not ep or (tonumber(ep.episode) or 0) <= 0 then return nil end
+    -- times that do not fit this copy of the episode are not used
+    if credits and credits.start > dur * 0.5 and credits.start < dur - 3 then
+        if pos < credits.start then return nil end
+        local more = credits.scene or (credits["end"] > 0 and dur - credits["end"] > 40)
+        return "next", not more
+    end
+    if dur > 300 and dur - pos < NEXT_LAST then return "next", false end
 end
 local function drawSkip()
-    if not intro and introFile and now() - introTry > 0.5 then
+    if introFile and now() - introTry > 0.5 then
         introTry = now()
         local f = io.open(introFile, "rb")
         if f then
             local got = utils.parse_json(f:read("*a") or "")
             f:close()
-            if type(got) == "table" and tonumber(got.start) and tonumber(got["end"]) then intro = got; introFile = nil end
+            if type(got) == "table" then
+                local a, c = got.intro, got.credits
+                if a and tonumber(a.start) and tonumber(a["end"]) then intro = a end
+                if c and tonumber(c.start) and tonumber(c["end"]) then credits = c end
+                introFile = nil
+            end
         end
     end
     local pos = mp.get_property_number("time-pos")
-    if not intro or not pos or menuOpen or pos < intro.start or pos >= intro["end"] - 1 then hideSkip(); return end
+    local use, auto
+    if pos and not menuOpen then use, auto = skipUse(pos) end
+    if not use then hideSkip(); return end
+    if use ~= skipMode then hideSkip() end
     local W, H = mp.get_osd_size()
     if not W or W <= 0 or not H or H <= 0 then return end
+    if not skipBox then
+        skipMode = use
+        -- Enter goes on only when the episode itself is over
+        if use == "intro" or credits then mp.add_forced_key_binding("ENTER", "hanagan-skip", skipIntro) end
+        if use == "next" and auto then
+            nextLeft, nextSeen = NEXT_WAIT, now()
+            mp.add_forced_key_binding("ESC", "hanagan-stay", function() nextStay = true; hideSkip() end)
+        end
+    end
+    local label = "דלג על הפתיח"
+    if use == "next" then
+        label = "לפרק הבא"
+        if nextLeft then
+            -- the seconds pass only while the film does
+            if not mp.get_property_bool("pause") and not mp.get_property_bool("core-idle") then nextLeft = nextLeft - (now() - nextSeen) end
+            nextSeen = now()
+            if nextLeft <= 0 then skipIntro(); hideSkip(); return end
+            label = label .. " (" .. math.ceil(nextLeft) .. ")"
+        end
+    end
     local s = H / REF_H
     local w, h = 230 * s, 62 * s
     local x, y = W - 40 * s - w, H - 235 * s
     local p = mp.get_property_native("mouse-pos")
     local over = p and p.x >= x and p.x <= x + w and p.y >= y and p.y <= y + h
-    if not skipBox then mp.add_forced_key_binding("ENTER", "hanagan-skip", skipIntro) end
     skipBox = { x1 = x, y1 = y, x2 = x + w, y2 = y + h }
     skipOverlay.res_x, skipOverlay.res_y = W, H
     skipOverlay.data = drawing(roundRect(x, y, w, h, 10 * s), over and GOLD or WHITE, over and "00" or "18") .. "\n"
-        .. styled("דלג על הפתיח", x + w / 2, y + h / 2, 27 * s, 5, "000000", true)
+        .. styled(label, x + w / 2, y + h / 2, 27 * s, 5, "000000", true)
+        .. (nextLeft and ("\n" .. text("Esc להישאר בכתוביות", x + w / 2, y + h + 30 * s, 19 * s, 2, false)) or "")
     skipOverlay:update()
 end
 
@@ -932,7 +982,7 @@ mp.register_event("file-loaded", function()
     hoverQueue = {}
     hideSkip()
     if enhance then if mp.get_property("current-vo") == "gpu-next" or not mp.get_property("current-vo") then setEnhance(true) else enhance = false end end
-    intro, introFile = nil, nil
+    intro, credits, introFile, nextStay = nil, nil, nil, false
     local n = mp.get_property_number("playlist-pos")
     local ep = n and episodes[n + 1]
     if ep and (tonumber(ep.episode) or 0) > 0 then

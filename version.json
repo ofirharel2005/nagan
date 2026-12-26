@@ -1,21 +1,21 @@
 {
- "version": 192,
- "notes": "שיפור תמונה במחשב: מודל AI גדול יותר, ומודל מיוחד לאנימה",
+ "version": 193,
+ "notes": "מעבר לפרק הבא כשהתוכן נגמר, הסרגל בטלוויזיה נעלם אחרי 10 שניות, וקו הנגן בלי תמונות",
  "android": {
   "code": {
-   "file": "r/192/index.html",
-   "sha256": "d4d02d4b98aed45a7d6ecc13960b7117f9e1b4c0eae8a24bfd46f6baa7565cc6"
+   "file": "r/193/index.html",
+   "sha256": "657341bbe6ea9cc9814feac3ff873a27392e2b34d1395361a301a19a7223b6cf"
   },
   "app": {
-   "version": 40,
-   "file": "r/191/HanaganSheli.apk",
-   "sha256": "10a8b3621986c58a6fffc405176b19c4ee97a7ab3092476943d5ba76f0b94678"
+   "version": 41,
+   "file": "r/193/HanaganSheli.apk",
+   "sha256": "3f90f5b5e6cc74f2b934c2b02447dfab1fac1ecf3700f338c350e6d15aba2bc8"
   }
  },
  "windows": {
   "code": {
-   "file": "r/192/pc.json",
-   "sha256": "cc2d7e43b62264a81b121a1cc1a4ea601ec1a3730968b1bcaea3f8236b92c46a"
+   "file": "r/193/pc.json",
+   "sha256": "71b66dbc4da48a3bf7153b6227ce8a2bb683ec0a0ef873369a7f449121636859"
   }
  }
 }
