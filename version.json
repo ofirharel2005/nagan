@@ -1,10 +1,10 @@
 {
- "version": 215,
- "notes": "עיצוב חדש לטלפון, והאפליקציה בטלפון קלה ומהירה יותר",
+ "version": 216,
+ "notes": "לחיצה על שחקן מראה את כל מה שלו אצלך, כל סרטי ההמשך יחד, ופרופילים לכל אחד בבית",
  "android": {
   "code": {
-   "file": "r/215/index.html",
-   "sha256": "460fc793890fa641536f7bc1d781cefa2ed7fe6d67ba11cc9c71f2455da0f361"
+   "file": "r/216/index.html",
+   "sha256": "6e43bbc97d1803838d9cbc86acd6ce13b5b9caa6aa6683d7a5274507614b726d"
   },
   "app": {
    "version": 48,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/215/pc.json",
-   "sha256": "eed6c00bc073a6d3a752e15b293753a5248d0fbd1e2dc33bcb1a44872f53d346"
+   "file": "r/216/pc.json",
+   "sha256": "050f2bd498e92c214f5d53de3782952596e9639524d388f2e2d20bf3ddc3045f"
   }
  }
 }
