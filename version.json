@@ -1,21 +1,21 @@
 {
- "version": 196,
- "notes": "כפתורי הנגן לבנים, וזהב רק על הכפתור שעומדים עליו",
+ "version": 197,
+ "notes": "זמנים מדויקים יותר לדילוג הפתיח ולפרק הבא: השוואה בין כל המאגרים",
  "android": {
   "code": {
-   "file": "r/196/index.html",
-   "sha256": "8daf883a7c6bc7553ee16da546d3576b402ec1c9c9509b01db9208a5e12d8246"
+   "file": "r/197/index.html",
+   "sha256": "88529cc5800befc9c13cbd498dd4d95f394c3e5a9d5202b5d8ee4ad1339bbd80"
   },
   "app": {
-   "version": 44,
-   "file": "r/196/HanaganSheli.apk",
-   "sha256": "f7c4c561185c523b091c3415e4bfa1b0ce6e03aed1234a6f3a8bde6edab2818f"
+   "version": 45,
+   "file": "r/197/HanaganSheli.apk",
+   "sha256": "62e074482d392c54e631cdc9f9308ced7e4cf2a3731656da358d69f0167e7f86"
   }
  },
  "windows": {
   "code": {
-   "file": "r/196/pc.json",
-   "sha256": "e6832225cfec03add6754461c88df7665225f541357aeb9dfd87c5d944683c6e"
+   "file": "r/197/pc.json",
+   "sha256": "21d0ba30be387e177e552034e0c391a2de593d7fbdb634dc83cd79ecd5b748fb"
   }
  }
 }

@@ -42,16 +42,29 @@ const scripts = path.join(__dirname, "player").replace("app.asar" + path.sep, "a
 const enhanceFile = () => path.join(app.getPath("userData"), "enhance");
 const enhanced = () => { try { return parseInt(fs.readFileSync(enhanceFile(), "utf8"), 10) || 0; } catch { return 0; } };
 
+// The sites do not always agree, and one of them can be a minute off. A time that more sites give wins (by: the edge that counts,
+// near: how many seconds still count as the same). Then the one for a copy of exactly this length (r = 0). Then, for the credits,
+// the latest, so that nothing of the story is cut, and for the opening the surest site. late: seconds to add when no other site agrees.
+function chooseTime(all, by, near) {
+  const votes = t => new Set(all.filter(o => Math.abs(o[by] - t[by]) <= near).map(o => o.site)).size;
+  const best = all.map(t => ({ ...t, votes: votes(t) })).sort((a, b) => b.votes - a.votes || (b.r === 0) - (a.r === 0)
+    || (by === "start" ? b.start + (b.late || 0) - a.start - (a.late || 0) : a.r - b.r))[0];
+  if (best && best.votes < 2) best.start += best.late || 0;
+  return best;
+}
+
 // Where the opening and the closing credits of an episode are, in seconds: {intro: {start, end}, credits: {start, end, scene}, from}.
-// Four free sites, filled in by viewers, are asked at once; tell() is called again whenever a better answer comes. dur: the length
+// Four free sites, filled in by viewers, are asked at once; tell() is called again after every answer (see choose). dur: the length
 // of this copy of the episode. scene: something more is shown after the credits, or the times are for a copy of another length.
 function findTimes(i, dur, tell) {
   if (!i || !(i.season > 0) || !(i.episode > 0)) return;
-  const at = `&season=${+i.season}&episode=${+i.episode}`, best = {}, rank = { intro: 9, credits: 9 }, from = {};
+  const at = `&season=${+i.season}&episode=${+i.episode}`, got = { intro: [], credits: [] };
   const offer = (kind, r, site, value) => {
-    if (!value || r >= rank[kind]) return;
-    rank[kind] = r; best[kind] = value; from[kind] = site;
-    tell({ ...best, from });
+    if (!value) return;
+    got[kind].push({ ...value, r, site });
+    const a = chooseTime(got.intro, "end", 5), c = chooseTime(got.credits, "start", 8);
+    const name = t => t && (t.votes > 1 ? t.votes + " מאגרים" : t.site);
+    tell({ intro: a, credits: c, from: { intro: name(a), credits: name(c) } });
   };
   const ask = async (u, use) => {
     try {
@@ -79,7 +92,7 @@ function findTimes(i, dur, tell) {
     // The same length is the same copy. In a longer copy the credits are taken later, so that nothing of the story is cut.
     const more = dur - s.episodeLength, r = Math.abs(more) <= 2 ? 0 : 5, { startTime: start, endTime: end } = s.interval;
     if (type === "op") offer("intro", r, "AniSkip", { start, end });
-    else offer("credits", r, "AniSkip", { start: start + Math.max(0, r && more), end: 0, scene: Math.abs(more) > 30 });
+    else offer("credits", r, "AniSkip", { start, late: Math.max(0, r && more), end: 0, scene: Math.abs(more) > 30 });
   });
 }
 

@@ -89,7 +89,7 @@ public class PlayerActivity extends Activity {
     private int skipMode = NONE;
     private long nextLeft, nextSeen;
     private String introKey = "", introFrom = "", creditsFrom = "";
-    private int introRank = 9, creditsRank = 9; // the lower, the surer
+    private final List<Found> introsFound = new ArrayList<>(), creditsFound = new ArrayList<>(); // every site's answer
     private boolean timesAsked = true;
     private long sideKeyAt = -10_000; // when left or right was last pressed
     private View error;
@@ -678,7 +678,8 @@ public class PlayerActivity extends Activity {
         introStart = -1;
         introEnd = -1;
         creditsStart = -1;
-        introRank = creditsRank = 9;
+        introsFound.clear();
+        creditsFound.clear();
         introFrom = creditsFrom = "";
         skipMode = NONE;
         skipIntro.setVisibility(View.GONE);
@@ -687,7 +688,7 @@ public class PlayerActivity extends Activity {
         handler.post(tick);
     }
 
-    /** Four free sites, filled in by viewers, are asked at once; the best answer that has come so far is used. */
+    /** Four free sites, filled in by viewers, are asked at once; after every answer the best is chosen again. */
     private void askTimes(JSONObject item, long dur) {
         timesAsked = true;
         String at = "&season=" + item.optInt("season") + "&episode=" + item.optInt("episode");
@@ -710,7 +711,8 @@ public class PlayerActivity extends Activity {
             JSONObject d = fetchTimes(address);
             if (d == null) return;
             // the opening's start and end, the credits' start and end, and whether a scene follows them
-            long[] f = {-1, -1, -1, 0, 0};
+            // and by how much later to take them when no other site agrees
+            long[] f = {-1, -1, -1, 0, 0, 0};
             int r = rank;
             try {
                 if (d.has("results")) r = readAnime(d, f, dur);
@@ -721,21 +723,69 @@ public class PlayerActivity extends Activity {
             int good = r;
             handler.post(() -> {
                 if (!key.equals(introKey)) return;
-                if (f[1] > 0 && good < introRank) {
-                    introStart = f[0];
-                    introEnd = f[1];
-                    introRank = good;
-                    introFrom = site;
+                if (f[1] > 0) introsFound.add(new Found(f[0], f[1], 0, false, good, site));
+                if (f[2] > 0) creditsFound.add(new Found(f[2], f[3], f[5], f[4] > 0, good, site));
+                Found a = choose(introsFound, false), c = choose(creditsFound, true);
+                if (a != null) {
+                    introStart = a.start;
+                    introEnd = a.end;
+                    introFrom = votes(introsFound, a, false) > 1 ? votes(introsFound, a, false) + " מאגרים" : a.site;
                 }
-                if (f[2] > 0 && good < creditsRank) {
-                    creditsStart = f[2];
-                    creditsEnd = f[3];
-                    creditsScene = f[4] > 0;
-                    creditsRank = good;
-                    creditsFrom = site;
+                if (c != null) {
+                    int votes = votes(creditsFound, c, true);
+                    creditsStart = c.start + (votes > 1 ? 0 : c.late);
+                    creditsEnd = c.end;
+                    creditsScene = c.scene;
+                    creditsFrom = votes > 1 ? votes + " מאגרים" : c.site;
                 }
             });
         }).start();
+    }
+
+    private static final class Found {
+        final long start, end, late;
+        final boolean scene;
+        final int rank; // 0: for a copy of exactly this length
+        final String site;
+
+        Found(long start, long end, long late, boolean scene, int rank, String site) {
+            this.start = start;
+            this.end = end;
+            this.late = late;
+            this.scene = scene;
+            this.rank = rank;
+            this.site = site;
+        }
+    }
+
+    /** How many sites give about the same time: of the credits' start, or of the opening's end. */
+    private static int votes(List<Found> all, Found t, boolean credits) {
+        List<String> sites = new ArrayList<>();
+        for (Found o : all) {
+            boolean near = credits ? Math.abs(o.start - t.start) <= 8000 : Math.abs(o.end - t.end) <= 5000;
+            if (near && !sites.contains(o.site)) sites.add(o.site);
+        }
+        return sites.size();
+    }
+
+    /**
+     * The sites do not always agree, and one of them can be a minute off. A time that more sites give wins. Then the one for
+     * a copy of exactly this length. Then, for the credits, the latest, so that nothing of the story is cut, and for the
+     * opening the surest site.
+     */
+    private static Found choose(List<Found> all, boolean credits) {
+        Found best = null;
+        for (Found t : all) {
+            if (best == null) {
+                best = t;
+                continue;
+            }
+            long by = votes(all, t, credits) - votes(all, best, credits);
+            if (by == 0) by = (t.rank == 0 ? 1 : 0) - (best.rank == 0 ? 1 : 0);
+            if (by == 0) by = credits ? t.start + t.late - best.start - best.late : best.rank - t.rank;
+            if (by > 0) best = t;
+        }
+        return best;
     }
 
     private static JSONObject fetchTimes(String address) {
@@ -803,7 +853,8 @@ public class PlayerActivity extends Activity {
             found[1] = end;
         } else {
             // in a longer copy the credits are taken later, so that nothing of the story is cut
-            found[2] = start + (same ? 0 : Math.max(0, Math.round(off)));
+            found[2] = start;
+            found[5] = same ? 0 : Math.max(0, Math.round(off));
             found[4] = Math.abs(off) > 30_000 ? 1 : 0;
         }
         return same ? 0 : 5;
