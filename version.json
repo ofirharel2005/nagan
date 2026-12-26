@@ -1,10 +1,10 @@
 {
- "version": 218,
- "notes": "כפתור כל הסדרות, ולחיצה נוספת על הכפתור סוגרת את השורה",
+ "version": 219,
+ "notes": "מסך מי צופה בכל פתיחה, עם דמות לכל פרופיל",
  "android": {
   "code": {
-   "file": "r/218/index.html",
-   "sha256": "0bcb495bf1b928a6727742a3fa8d3bf83695232c390d4ec5f46b8f65d8a150ba"
+   "file": "r/219/index.html",
+   "sha256": "e28e95362b57af702efc73a97738224edfeecaf985d50ffce8847f2897ef9d57"
   },
   "app": {
    "version": 49,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/218/pc.json",
-   "sha256": "92ffb3f4d6d1ffe4ca61710c121a6e95fed07c6b4cfb6c2d6b725ae8a4ca9f55"
+   "file": "r/219/pc.json",
+   "sha256": "f75087b641c763e53c6f24d75fabcc793887ec987fc7e3a50e8166cf604e91f9"
   }
  }
 }
