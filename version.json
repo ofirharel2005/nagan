@@ -1,10 +1,10 @@
 {
- "version": 214,
- "notes": "שמות הדמויות תמיד בעברית",
+ "version": 215,
+ "notes": "עיצוב חדש לטלפון, והאפליקציה בטלפון קלה ומהירה יותר",
  "android": {
   "code": {
-   "file": "r/214/index.html",
-   "sha256": "d9d5f2ce24bbb112f02e0915519b358a38d10d35a0bee23169d7d1e352661902"
+   "file": "r/215/index.html",
+   "sha256": "460fc793890fa641536f7bc1d781cefa2ed7fe6d67ba11cc9c71f2455da0f361"
   },
   "app": {
    "version": 48,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/214/pc.json",
-   "sha256": "7e5fbec11322b2b39657314302621ade61ded4265b54ecc550f907c7e82c7f5f"
+   "file": "r/215/pc.json",
+   "sha256": "eed6c00bc073a6d3a752e15b293753a5248d0fbd1e2dc33bcb1a44872f53d346"
   }
  }
 }
