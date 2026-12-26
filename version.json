@@ -1,10 +1,10 @@
 {
- "version": 200,
- "notes": "הלוגו הרשמי של הסדרה או הסרט בנגן, עם הצבעים, במקום השם בטקסט",
+ "version": 201,
+ "notes": "הלוגו הרשמי גם בדף של כל סדרה וסרט, ושמות קריאים גם על תמונה בהירה",
  "android": {
   "code": {
-   "file": "r/200/index.html",
-   "sha256": "f4afc0b40a997170c77ff568f1d4ec2615521eaeb94dde98d06b3c661b87e1f3"
+   "file": "r/201/index.html",
+   "sha256": "e8a7cb1ddc838f96c185d5e53db49d611a9a6d55dce8aa607736efa9f5d71ba0"
   },
   "app": {
    "version": 47,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/200/pc.json",
-   "sha256": "f84ab23701a27a75ba97fe7d30226f58c16f7094f6e810067a35ce51b63b0fbe"
+   "file": "r/201/pc.json",
+   "sha256": "fea2e3998319588770ae32055a561bf7476f9b789c8b271af331a0794d58ec47"
   }
  }
 }
