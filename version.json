@@ -1,10 +1,10 @@
 {
- "version": 202,
- "notes": "הלוגו מופיע מיד בלי החלפת שמות, וכל התמונה הגדולה נראית מרגע שפותחים סדרה או סרט",
+ "version": 203,
+ "notes": "התיאור והפרטים חזרו לדף של הסרטים, ושם קטן בעברית מתחת ללוגו",
  "android": {
   "code": {
-   "file": "r/202/index.html",
-   "sha256": "a85bcd727e5453f202cff1d7390aeedde95f21cae553af0be4420f011ef702b6"
+   "file": "r/203/index.html",
+   "sha256": "2641c9eb34b5bd7eb8a63779e4391b649e8e50c7352afc9a88abdec7e3e9e0ea"
   },
   "app": {
    "version": 48,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/202/pc.json",
-   "sha256": "63c6aefa450ae928c2487109313928ee58bc2f5b1bd2bece182469a5618e90aa"
+   "file": "r/203/pc.json",
+   "sha256": "6b922403969086b97054c3ffe27395eeee2eec1cad1b4ade8445adb021092f84"
   }
  }
 }

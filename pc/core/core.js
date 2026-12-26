@@ -160,7 +160,7 @@ function drawLogo(px, W, H) {
   if (x1 - x0 < 20 || y1 - y0 < 8) return null;
   const pad = Math.max(6, Math.round((y1 - y0) * 0.09)), w = x1 - x0 + 1 + 2 * pad, h = y1 - y0 + 1 + 2 * pad, out = Buffer.alloc(w * h * 4);
   let glow = null;
-  if (dark > solid * 0.1) {
+  if (dark > solid * 0.45) {
     glow = new Float32Array(w * h);
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) glow[(y - y0 + pad) * w + x - x0 + pad] = px[(y * W + x) * 4 + 3] / 255;
     const r = Math.max(2, Math.round(pad / 2.5)), blur = (step, line, n, lines) => { // a sliding mean, along rows or columns

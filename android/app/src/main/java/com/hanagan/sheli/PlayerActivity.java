@@ -733,7 +733,7 @@ public class PlayerActivity extends Activity {
         int pad = Math.max(6, Math.round(cut.getHeight() * 0.09f));
         Bitmap out = Bitmap.createBitmap(cut.getWidth() + 2 * pad, cut.getHeight() + 2 * pad, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(out);
-        if (dark > solid * 0.1) {
+        if (dark > solid * 0.45) {
             Paint blur = new Paint(Paint.ANTI_ALIAS_FLAG);
             blur.setMaskFilter(new BlurMaskFilter(pad * 0.7f, BlurMaskFilter.Blur.NORMAL));
             int[] at = new int[2];
