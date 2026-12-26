@@ -1,10 +1,10 @@
 {
- "version": 204,
- "notes": "הלוגו מופיע ראשון כשפותחים סדרה או סרט, בלי השם הגדול בעברית לפניו",
+ "version": 205,
+ "notes": "דף של סדרה או סרט נפתח מיד עם התמונה, הלוגו והפרטים",
  "android": {
   "code": {
-   "file": "r/204/index.html",
-   "sha256": "64cdc59b640b2bb001fe2861bd631a8d59e4ad8f3384b3fdc603e0d071ad7e84"
+   "file": "r/205/index.html",
+   "sha256": "3ac2e7ba7b8a747732f94c75f01776fa20d65f27f8d823544f4790f18ad7bec6"
   },
   "app": {
    "version": 48,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/204/pc.json",
-   "sha256": "5926d140536cb3773f961d3464725b6f2ec92a4cb31a4f3488dd13e370dc3789"
+   "file": "r/205/pc.json",
+   "sha256": "e5666fb56d507bc7b5146e73ee3ac7230768114e6784a65c249d49f8d95143a3"
   }
  }
 }
