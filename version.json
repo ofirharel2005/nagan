@@ -1,10 +1,10 @@
 {
- "version": 205,
- "notes": "דף של סדרה או סרט נפתח מיד עם התמונה, הלוגו והפרטים",
+ "version": 206,
+ "notes": "במסך רחב השם, התיאור והכפתורים צמודים לצד ימין ולא באמצע",
  "android": {
   "code": {
-   "file": "r/205/index.html",
-   "sha256": "3ac2e7ba7b8a747732f94c75f01776fa20d65f27f8d823544f4790f18ad7bec6"
+   "file": "r/206/index.html",
+   "sha256": "9fe646f399f1ecb7627e8d1f3358735533d8cc608eb47d70bc72f18dbc90b750"
   },
   "app": {
    "version": 48,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/205/pc.json",
-   "sha256": "e5666fb56d507bc7b5146e73ee3ac7230768114e6784a65c249d49f8d95143a3"
+   "file": "r/206/pc.json",
+   "sha256": "2f0a4942f87f05ee96ed2f25bb9828152455b166ccbaddeb45058ab1429a40cc"
   }
  }
 }
