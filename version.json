@@ -1,10 +1,10 @@
 {
- "version": 230,
- "notes": "חיפוש דמות מביא את הדמות עצמה מתוך הסדרה או הסרט, ולא תמונות של השחקן",
+ "version": 231,
+ "notes": "שורת 'התמונות שלי' ושורת 'הרקעים שלי' עם התמונות ששלחת",
  "android": {
   "code": {
-   "file": "r/230/index.html",
-   "sha256": "7086894cd16075b37178c06d0b85902130d1549ec0246a0b272a6d96386fa17c"
+   "file": "r/231/index.html",
+   "sha256": "23f8b1038225df65bf348d7010c8b0a7bc020abca065fd47e853c9a8fae7dd2d"
   },
   "app": {
    "version": 49,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/230/pc.json",
-   "sha256": "448dfc252ef9567c167a76414fe816585c47b964343649cdefa7bd9bd6a0eeeb"
+   "file": "r/231/pc.json",
+   "sha256": "60ff02efaa6b00f4bff2ee0a3099066ca90db9fbddd494cc5411f735057fd092"
   }
  }
 }
