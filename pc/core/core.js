@@ -185,13 +185,19 @@ function drawLogo(px, W, H) {
   return { data: out, w, h };
 }
 
+// The night mode: until when it is on (seconds) and after how many minutes to ask whether someone is still watching.
+const nightFile = () => path.join(app.getPath("userData"), "night");
+function nightKept() {
+  try { const [till, check] = fs.readFileSync(nightFile(), "utf8").split(" ").map(Number); return { till: till || 0, check: check >= 0 ? check : 60 }; } catch { return { till: 0, check: 60 }; }
+}
+
 function play(json) {
   const req = JSON.parse(json);
   if (mpv) { mpv.replaced = true; mpv.kill(); } // many subscriptions allow one stream at a time
   // mpv runs inside this folder with relative names, so a Hebrew Windows user name cannot break a path.
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "hanagan-"));
   const line = s => String(s).replace(/[\r\n]+/g, " ");
-  fs.writeFileSync(path.join(dir, "items.json"), JSON.stringify({ ...req, logos: undefined, logo: !!req.logos?.length, exe: engine(), enhance: enhanced() }));
+  fs.writeFileSync(path.join(dir, "items.json"), JSON.stringify({ ...req, logos: undefined, logo: !!req.logos?.length, exe: engine(), enhance: enhanced(), night: nightKept() }));
   fs.writeFileSync(path.join(dir, "list.m3u"), "#EXTM3U\n" + req.items.map(i => `#EXTINF:-1,${line(i.title)}\n${line(i.urls[0])}\n`).join(""));
   for (const f of ["hanagan.lua", "controls.lua", "input.conf", "black.png", "ai.glsl", "ai-big.glsl", "anime.glsl", "anime-big.glsl", "clear.glsl"]) fs.copyFileSync(path.join(scripts, f), path.join(dir, f));
   const p = mpv = spawn(engine(), ["--no-config", "--ytdl=no", "--script=hanagan.lua", "--script=controls.lua", "--osc=no", "--osd-bar=no", "--input-conf=input.conf",
@@ -214,6 +220,7 @@ function play(json) {
     over = true;
     clearInterval(ask);
     try { fs.writeFileSync(enhanceFile(), String(parseInt(fs.readFileSync(path.join(dir, "enhance"), "utf8"), 10) || 0)); } catch { /* not touched this time */ }
+    try { fs.copyFileSync(path.join(dir, "night"), nightFile()); } catch { /* not touched this time */ }
     if (mpv === p) mpv = null;
     try {
       const r = fs.readFileSync(path.join(dir, "result.json"), "utf8");

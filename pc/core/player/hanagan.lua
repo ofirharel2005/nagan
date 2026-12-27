@@ -6,13 +6,14 @@ local req = utils.parse_json(read("items.json"))
 local failed, blank
 local positions, last, current, tried, broken, visited = {}, nil, nil, 1, false, {}
 local ERROR_SCREEN = "black.png"
+local awake, alone, slept = nil, {}, nil -- the last place where someone was surely awake, and the episodes that began after it
 
 local function save()
     if not last then return end
     local f = io.open("result.json", "wb")
     if not f then return end
     -- an empty Lua table would be written as [], which the interface also accepts
-    local text = utils.format_json({ last = last, positions = positions }) -- also returns an error value
+    local text = utils.format_json({ last = last, positions = positions, slept = slept }) -- also returns an error value
     f:write(text); f:close()
 end
 
@@ -27,7 +28,9 @@ mp.add_hook("on_load", 50, function()
     tried, broken = 1, blank or false
     blank = nil
     if not current then return end
+    if slept then return end
     last = current.key
+    if awake and awake.key ~= current.key then alone[#alone + 1] = current.key end
     mp.set_property("file-local-options/force-media-title", current.title)
     mp.set_property("user-data/hanagan/show", current.show or current.title or "")
     mp.set_property("user-data/hanagan/line2", current.line2 or "")
@@ -62,8 +65,28 @@ mp.register_script_message("hanagan-done", function()
 end)
 mp.register_event("start-file", function() done = nil end)
 
+-- the night mode (controls.lua) tells when someone touched the mouse or a key, and when nobody answered its question
+mp.register_script_message("hanagan-awake", function()
+    local p = current and positions[current.key]
+    if slept or not current then return end
+    local t, d = mp.get_property_number("time-pos"), mp.get_property_number("duration")
+    if not p and (not t or not d) then return end
+    local pos, dur = p and p.pos or math.floor(t * 1000), p and p.dur or d and math.floor(d * 1000)
+    awake, alone = { key = current.key, pos = dur and pos, dur = dur }, {}
+end)
+mp.register_script_message("hanagan-slept", function()
+    if awake and not req.live then
+        for _, k in ipairs(alone) do positions[k] = nil end -- they went on alone and do not count as seen
+        if awake.pos then positions[awake.key] = { pos = awake.pos, dur = awake.dur } end
+        last = awake.key
+    end
+    slept = true
+    save()
+    mp.command("quit")
+end)
+
 mp.observe_property("time-pos", "number", function(_, t)
-    if req.live or broken or not current or not t or done == current.key then return end
+    if slept or req.live or broken or not current or not t or done == current.key then return end
     local d = mp.get_property_number("duration")
     if d and d > 0 then positions[current.key] = { pos = math.floor(t * 1000), dur = math.floor(d * 1000) } end
 end)
@@ -71,7 +94,7 @@ mp.add_periodic_timer(10, save)
 
 mp.register_event("end-file", function(e)
     local p = current and positions[current.key]
-    if e.reason == "eof" and p and not broken then p.pos = p.dur end
+    if e.reason == "eof" and p and not broken and not slept then p.pos = p.dur end
     if e.reason == "error" and not broken and current then
         for i, item in ipairs(req.items) do if item == current then failed = i - 1 end end
     end

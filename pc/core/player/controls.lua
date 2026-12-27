@@ -27,6 +27,7 @@ local episodes = {}
 local exe = "mpv"
 local logoDue = false   -- a drawn name is on its way: for the first seconds the name in letters is not shown
 local enhance = false   -- the AI picture: on or off, kept for the next time
+local night = { on = false, till = 0, check = 60, touched = 0, asked = nil } -- the night mode; check: minutes, 0 never asks
 local level, anime = 1, false -- 1: the biggest model, 2: a small one, 3: only sharpening. Anime has models of its own
 do
     local f = io.open("items.json", "rb")
@@ -40,6 +41,10 @@ do
         logoDue = req.logo == true
         if level < 1 or level > 3 then level = 1 end
         anime = req.anime == true
+        if type(req.night) == "table" then
+            night.till, night.check = tonumber(req.night.till) or 0, tonumber(req.night.check) or 60
+            night.on = night.till > os.time()
+        end
     end
 end
 
@@ -125,6 +130,30 @@ local function icon(kind, cx, cy, sz)
             return out
         end
         return star(cx - sz * 0.1, cy + sz * 0.08, sz * 0.46) .. star(cx + sz * 0.36, cy - sz * 0.32, sz * 0.22)
+    elseif kind == "night" or kind == "night-off" then
+        -- a crescent: the big circle's edge from tip to tip, and back along a smaller one
+        local function moon(k)
+            local p, R, q = {}, sz * 0.5 * k, sz * 0.4 * k
+            local ox, oy = cx - sz * 0.02, cy + sz * 0.02
+            local a0, a1 = math.rad(8), math.rad(262)
+            for i = 0, 24 do local a = a0 + (a1 - a0) * i / 24; p[#p + 1] = ox + R * math.cos(a); p[#p + 1] = oy + R * math.sin(a) end
+            local x0, y0, x9, y9 = p[1], p[2], p[#p - 1], p[#p]
+            for i = 1, 11 do -- the hollow side
+                local t = i / 12
+                local bx, by = ox - q * 0.12, oy + q * 0.12
+                p[#p + 1] = (1 - t) ^ 2 * x9 + 2 * t * (1 - t) * bx + t ^ 2 * x0
+                p[#p + 1] = (1 - t) ^ 2 * y9 + 2 * t * (1 - t) * by + t ^ 2 * y0
+            end
+            return p
+        end
+        local p = moon(1)
+        if kind == "night" then return poly(p) end
+        local out = ""
+        for i = 1, #p, 2 do
+            local j = i + 2 > #p and 1 or i + 2
+            out = out .. line(p[i], p[i + 1], p[j], p[j + 1], t * 0.8)
+        end
+        return out
     elseif kind == "copy" then
         return rectRing(cx - sz * 0.2, cy - sz * 0.42, sz * 0.62, sz * 0.62, t) .. rectRing(cx - sz * 0.42, cy - sz * 0.2, sz * 0.62, sz * 0.62, t)
     elseif kind == "info" then
@@ -525,7 +554,7 @@ local function sidePanel(kind, W, H, out)
 
     local tsize = math.floor(H * 0.052)
     local ty = pad + math.floor(tsize * 0.6)
-    local titles = { speed = "Playback speed", audio = "Audio Tracks", subs = "Subtitles" }
+    local titles = { speed = "Playback speed", audio = "Audio Tracks", subs = "Subtitles", night = "מצב לילה" }
     out[#out + 1] = styled(titles[kind], px1 + pad, ty, tsize, 4, WHITE, false)
     local top = ty + math.floor(tsize * 0.8) + pad
     local rowH = math.floor(H * 0.066)
@@ -560,6 +589,17 @@ local function sidePanel(kind, W, H, out)
         for i, v in ipairs({ 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2 }) do
             listRow(px1 + pad, px2 - pad, top + rowH * (i - 1), string.format("%gx", v), nil,
                 math.abs(cur - v) < 0.01, function() mp.set_property("speed", v) end)
+        end
+
+    elseif kind == "night" then
+        listRow(px1 + pad, px2 - pad, top, "פועל", nil, night.on, function() night.set(true) end, true)
+        listRow(px1 + pad, px2 - pad, top + rowH, "כבוי", nil, not night.on, function() night.set(false) end, true)
+        if night.on then
+            out[#out + 1] = styled("אם נרדמתי, לשאול אחרי:", px1 + pad, top + rowH * 2.6, small, 4, "A9A9A9", false)
+            for i, m in ipairs({ 30, 60, 90, 0 }) do
+                listRow(px1 + pad, px2 - pad, top + rowH * (2 + i), m == 0 and "לא לשאול" or (m .. " דקות בלי לגעת בכלום"), nil, night.check == m,
+                    function() night.check = m; night.keep() end, true)
+            end
         end
 
     elseif kind == "audio" then
@@ -811,10 +851,11 @@ local function draw()
     button("cc", 221, function() toggleMenu("subs") end)
     button("audio", 279, function() toggleMenu("audio") end)
     button(enhance and "enhance" or "enhance-off", 337, toggleEnhance)
-    button("copy", 395, function()
+    button(night.on and "night" or "night-off", 395, function() toggleMenu("night") end)
+    button("copy", 453, function()
         if #episodes > 1 then toggleMenu("episodes") else mp.osd_message("אין פרקים נוספים בניגון הזה", 2) end
     end)
-    button("info", 453, function() mp.osd_message(timesText(), 5) end)
+    button("info", 511, function() mp.osd_message(timesText(), 5) end)
 
     -- the time, and the volume with its knob, bottom right
     out[#out + 1] = text(fmt(pos) .. " / " .. fmt(dur), R(1887), cy, 19 * s, 6, false)
@@ -860,6 +901,74 @@ local function draw()
     overlay:update()
 end
 redraw = draw
+
+-- The night mode: a levelled sound, warmer and darker colours, and a question when nobody touched anything for long.
+-- With no answer the player closes, and hanagan.lua keeps the place where the viewer was last awake.
+local NIGHT_LASTS, ASK_FOR = 10 * 3600, 60
+local warm = mp.create_osd_overlay("ass-events")
+warm.z = -10
+local question = mp.create_osd_overlay("ass-events")
+question.z = 20
+local answerKeys = { "SPACE", "ENTER", "ESC", "BS", "LEFT", "RIGHT", "UP", "DOWN", "ANY_UNICODE", "MBTN_RIGHT" }
+function night.keep()
+    local f = io.open("night", "wb")
+    if f then f:write(night.till .. " " .. night.check); f:close() end
+end
+function night.paint()
+    mp.commandv("af", "remove", "@night")
+    if night.on then
+        if not mp.commandv("af", "add", "@night:lavfi=[acompressor=threshold=0.032:ratio=4:attack=6:release=350:knee=4:makeup=2.8,alimiter=limit=0.7:level=false]") then
+            mp.osd_message("הצבעים והעצירה פועלים, אבל את הקול לא הצלחתי לאזן", 4)
+        end
+        warm.res_x, warm.res_y = 1000, 1000
+        warm.data = drawing(rect(-10, -10, 1020, 1020), bgr("582400"), "C7")
+        warm:update()
+    else warm:remove() end
+end
+function night.set(on)
+    night.on, night.till = on, on and os.time() + NIGHT_LASTS or 0
+    night.keep()
+    night.paint()
+    night.awake()
+end
+function night.awake()
+    night.touched = now()
+    if night.asked then
+        night.asked = nil
+        question:remove()
+        for _, k in ipairs(answerKeys) do mp.remove_key_binding("hanagan-here-" .. k) end
+    end
+    mp.commandv("script-message", "hanagan-awake")
+end
+function night.watch()
+    if not night.on or night.check <= 0 then
+        if night.asked then night.awake() end
+        return
+    end
+    if not night.asked then
+        if mp.get_property_bool("pause") or mp.get_property_bool("core-idle") then return end
+        if now() - night.touched < night.check * 60 then return end
+        night.asked = now()
+        for _, k in ipairs(answerKeys) do mp.add_forced_key_binding(k, "hanagan-here-" .. k, night.awake) end
+    end
+    local left = ASK_FOR - (now() - night.asked)
+    if left <= 0 then mp.commandv("script-message", "hanagan-slept"); night.on = false; return end
+    local W, H = mp.get_osd_size()
+    if not W or W <= 0 or not H or H <= 0 then return end
+    local s = H / REF_H
+    question.res_x, question.res_y = W, H
+    question.data = drawing(roundRect(W / 2 - 330 * s, H / 2 - 95 * s, 660 * s, 190 * s, 22 * s), "181410", "18") .. "\n"
+        .. styled("עדיין צופה?", W / 2, H / 2 - 32 * s, 46 * s, 5, WHITE, true) .. "\n"
+        .. styled("הזז את העכבר או לחץ על מקש כדי להמשיך (" .. math.ceil(left) .. ")", W / 2, H / 2 + 34 * s, 27 * s, 5, "D0D0D0", false)
+    question:update()
+end
+-- a place chosen on the bar, the sound or a pause also say that someone is here. What the player does by itself when a file opens does not
+local opened = 0
+mp.register_event("start-file", function() opened = now() end)
+mp.register_event("seek", function() if now() - opened > 6 then night.awake() end end)
+for _, p in ipairs({ "pause", "volume", "mute" }) do mp.observe_property(p, "native", function() if now() - opened > 6 then night.awake() end end) end
+night.touched = now()
+if night.on then mp.add_timeout(0.3, night.paint) end
 
 -- One button with two uses. While the opening plays it jumps over it. When the closing credits begin it goes to the next
 -- episode, and does so by itself after a few seconds; Esc keeps the credits. core.js finds the times. When the credits'
@@ -982,6 +1091,7 @@ local function tick()
     pump()
     drawSkip()
     watchEnhance()
+    night.watch()
     local paused = mp.get_property_bool("pause")
     if visible and not paused and not menuOpen and now() - shownAt > HIDE_AFTER then hide(); return end
     if visible then draw() end
@@ -991,12 +1101,15 @@ mp.add_periodic_timer(0.2, tick)
 -- moving the mouse shows the controls
 mp.observe_property("mouse-pos", "native", function(_, p)
     if not p then return end
-    if lastMouse and (lastMouse.x ~= p.x or lastMouse.y ~= p.y) then show() end
+    if lastMouse and (lastMouse.x ~= p.x or lastMouse.y ~= p.y) then show(); night.awake() end
     lastMouse = p
 end)
 
 -- a click: a button, a place on the seek bar, or the picture itself, which stops or resumes the film
 mp.add_forced_key_binding("MBTN_LEFT", "hanagan-click", function()
+    local asked = night.asked
+    night.awake()
+    if asked then return end
     local at = mp.get_property_native("mouse-pos")
     if skipBox and at and at.x >= skipBox.x1 and at.x <= skipBox.x2 and at.y >= skipBox.y1 and at.y <= skipBox.y2 then
         skipIntro()
@@ -1057,5 +1170,6 @@ mp.register_event("file-loaded", function()
         introAsk = tostring(math.floor(n))
     end
     show()
+    if now() - night.touched < 8 then mp.add_timeout(1.5, night.awake) end -- the viewer chose this one; a moment later its place is known
 end)
 mp.observe_property("pause", "bool", function() if visible then draw() end end)

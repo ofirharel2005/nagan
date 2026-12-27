@@ -8,9 +8,11 @@ import android.os.Looper;
 import androidx.annotation.OptIn;
 import androidx.media3.common.C;
 import androidx.media3.common.Format;
+import androidx.media3.common.audio.AudioProcessor;
 import androidx.media3.common.util.UnstableApi;
 import androidx.media3.exoplayer.DefaultRenderersFactory;
 import androidx.media3.exoplayer.audio.AudioSink;
+import androidx.media3.exoplayer.audio.DefaultAudioSink;
 import androidx.media3.exoplayer.audio.ForwardingAudioSink;
 
 import java.io.File;
@@ -103,6 +105,7 @@ final class SongEar {
     /** The regular sound output, with a copy of the sound for the one who listens now. */
     static final class Factory extends DefaultRenderersFactory {
         volatile SongEar to;
+        volatile boolean packed; // the sound goes to the television still packed (Dolby), so nothing here can change it
 
         Factory(Context context) {
             super(context);
@@ -110,8 +113,10 @@ final class SongEar {
 
         @Override
         protected AudioSink buildAudioSink(Context context, boolean enableFloatOutput, boolean enableAudioTrackPlaybackParams) {
-            AudioSink sink = super.buildAudioSink(context, enableFloatOutput, enableAudioTrackPlaybackParams);
-            return sink == null ? null : new Tap(sink, this);
+            AudioSink sink = new DefaultAudioSink.Builder(context).setEnableFloatOutput(enableFloatOutput)
+                    .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
+                    .setAudioProcessors(new AudioProcessor[]{new NightSound()}).build();
+            return new Tap(sink, this);
         }
     }
 
@@ -133,6 +138,7 @@ final class SongEar {
             rate = format.sampleRate;
             channels = format.channelCount;
             encoding = C.ENCODING_INVALID;
+            factory.packed = !"audio/raw".equals(format.sampleMimeType);
             // sound that goes to the television still packed (Dolby) cannot be listened to
             if ("audio/raw".equals(format.sampleMimeType)) encoding = format.pcmEncoding;
         }

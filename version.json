@@ -1,21 +1,21 @@
 {
- "version": 235,
- "notes": "ז'אנרים בעברית (אנימה), ובסדרות רואים עד מתי שודרו",
+ "version": 236,
+ "notes": "איפה הייתי, מצב לילה בנגן, ותפתיע אותי",
  "android": {
   "code": {
-   "file": "r/235/index.html",
-   "sha256": "c419e00db8dbb092415ad6381c31eed3a145830f4e70080788c0838c8c0a2c7c"
+   "file": "r/236/index.html",
+   "sha256": "df4b9a4e42be55ef16ad2c6beaee06d1d365023b4c1ea6bd9cf9174e43a6e933"
   },
   "app": {
-   "version": 49,
-   "file": "r/217/HanaganSheli.apk",
-   "sha256": "a403c0fe06dec3cb73b83c974dbec3640e04c8b25d8d75f5edb81dbb34cd91e8"
+   "version": 50,
+   "file": "r/236/HanaganSheli.apk",
+   "sha256": "e0f1ec8a3102012fdad4419dff65a62c2898c0c5f9f1f449ee956ca79e23b481"
   }
  },
  "windows": {
   "code": {
-   "file": "r/235/pc.json",
-   "sha256": "640929fecf4b33e7c83cc981bf22012eedd6ec2e3d88f24cff5d02d25df4d4cb"
+   "file": "r/236/pc.json",
+   "sha256": "45dad198e1a74c8ce3fbd31808647b9a14a2a94e2f5575daa20028c4716e3023"
   }
  }
 }

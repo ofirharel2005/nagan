@@ -164,6 +164,8 @@ public class PlayerActivity extends Activity {
         enhance = getSharedPreferences("player", MODE_PRIVATE).getBoolean("enhance", false);
         findViewById(R.id.custom_enhance).setOnClickListener(v -> toggleEnhance());
         paintEnhance();
+        findViewById(R.id.custom_night).setOnClickListener(v -> showSide("night"));
+        openNight();
         findViewById(R.id.custom_copy).setOnClickListener(v -> toggleEpisodes());
         episodesPanel = findViewById(R.id.episodes_panel);
         episodesList = findViewById(R.id.episodes_list);
@@ -213,6 +215,7 @@ public class PlayerActivity extends Activity {
     protected void onStart() {
         super.onStart();
         if (items == null) return;
+        awake(); // whoever opened the player is here
         openPlayer();
         load();
     }
@@ -339,6 +342,115 @@ public class PlayerActivity extends Activity {
         });
     }
 
+    // ---- the night mode: a levelled sound (NightSound), warmer and darker colours, and a question when nobody touched the
+    // remote for long. With no answer the player closes, and the place kept is the one where the viewer was last awake.
+    private static final long NIGHT_LASTS = 10 * 3600_000L; // it goes off by itself by the next evening
+    private static final long ASK_FOR = 60_000;
+    private View warm;
+    private TextView asking;
+    private boolean night, slept;
+    private int nightCheck = 60; // minutes, 0: never asks
+    private long touchedAt, askedAt;
+    private int quiet; // the key that answered the question does nothing else until it is let go
+    private int awakeIndex = -1;
+    private long awakePos, awakeDur;
+
+    private void openNight() {
+        android.content.SharedPreferences kept = getSharedPreferences("player", MODE_PRIVATE);
+        night = kept.getLong("nightUntil", 0) > System.currentTimeMillis();
+        nightCheck = kept.getInt("nightCheck", 60);
+        FrameLayout over = view.getOverlayFrameLayout();
+        warm = new View(this);
+        warm.setBackgroundColor(0x38582400);
+        if (over != null) over.addView(warm, new FrameLayout.LayoutParams(-1, -1));
+        asking = new TextView(this);
+        asking.setTextSize(22);
+        asking.setTextColor(0xFFFFFFFF);
+        asking.setGravity(Gravity.CENTER);
+        asking.setBackgroundColor(0xE6101418);
+        asking.setPadding(dp(34), dp(24), dp(34), dp(24));
+        asking.setVisibility(View.GONE);
+        addContentView(asking, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
+        paintNight();
+        awake();
+    }
+
+    private void setNight(boolean on) {
+        night = on;
+        getSharedPreferences("player", MODE_PRIVATE).edit()
+                .putLong("nightUntil", on ? System.currentTimeMillis() + NIGHT_LASTS : 0).apply();
+        paintNight();
+        if (on && sound != null && sound.packed)
+            Toast.makeText(this, "הצבעים והעצירה פועלים. את הקול של הסרטון הזה אי אפשר לאזן: הוא עובר ישר לטלוויזיה (Dolby)", Toast.LENGTH_LONG).show();
+    }
+
+    private void paintNight() {
+        NightSound.on = night;
+        warm.setVisibility(night ? View.VISIBLE : View.GONE);
+        ((ImageView) findViewById(R.id.custom_night)).setImageResource(night ? R.drawable.ic_night : R.drawable.ic_night_off);
+    }
+
+    /** Someone touched the remote or the screen: this is where the viewer is surely awake. */
+    private void awake() {
+        touchedAt = SystemClock.elapsedRealtime();
+        askedAt = 0;
+        if (asking != null) asking.setVisibility(View.GONE);
+        if (player == null || player.getDuration() <= 0) return;
+        awakeIndex = index;
+        awakePos = player.getCurrentPosition();
+        awakeDur = player.getDuration();
+    }
+
+    private void checkSleep() {
+        if (!night || nightCheck <= 0 || slept) {
+            if (askedAt > 0) awake();
+            return;
+        }
+        long now = SystemClock.elapsedRealtime();
+        if (askedAt == 0) {
+            if (!player.isPlaying()) return;
+            // the first place is known only when the film has begun
+            if (awakeIndex < 0 && player.getDuration() > 0) {
+                awakeIndex = index;
+                awakePos = player.getCurrentPosition();
+                awakeDur = player.getDuration();
+            }
+            if (now - touchedAt < nightCheck * 60_000L) return;
+            askedAt = now;
+            asking.setVisibility(View.VISIBLE);
+        }
+        long left = ASK_FOR - (now - askedAt);
+        if (left > 0) {
+            asking.setText("עדיין צופה?\nלחץ על כפתור כלשהו כדי להמשיך (" + (left + 999) / 1000 + ")");
+            return;
+        }
+        fellAsleep();
+    }
+
+    private void fellAsleep() {
+        slept = true;
+        try {
+            if (!live && awakeIndex >= 0) {
+                // the episodes that went on alone do not count as seen
+                for (int i = awakeIndex + 1; i <= index; i++) positions.remove(items.getJSONObject(i).getString("key"));
+                JSONObject p = new JSONObject();
+                p.put("pos", awakePos);
+                p.put("dur", awakeDur);
+                positions.put(items.getJSONObject(awakeIndex).getString("key"), p);
+            }
+        } catch (JSONException ignored) {
+            // the regular place is kept
+        }
+        finish();
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(android.view.MotionEvent e) {
+        boolean asked = askedAt > 0;
+        if (e.getAction() == android.view.MotionEvent.ACTION_DOWN && items != null) awake();
+        return asked || super.dispatchTouchEvent(e);
+    }
+
     // ---- the speed, audio and subtitles panels: a dark panel at the side, the chosen item in gold with a tick.
     // The speed panel is on the left, the others on the right, as on the computer. The audio delay is not on this player.
 
@@ -394,6 +506,7 @@ public class PlayerActivity extends Activity {
         if (subs) subLang = selectedTextLanguage();
         sidePanel.setVisibility(View.VISIBLE);
         buildSide();
+        sideList.setSelection(0);
         sideList.requestFocus();
     }
 
@@ -420,6 +533,20 @@ public class PlayerActivity extends Activity {
                 String name = (v == (int) v ? String.valueOf((int) v) : String.valueOf(v)) + "x";
                 leftRows.add(new Row(name, Math.abs(now - v) < 0.01f, false,
                         () -> player.setPlaybackParameters(new PlaybackParameters(speed))));
+            }
+        } else if (sideKind.equals("night")) {
+            sideTitle.setText("מצב לילה");
+            leftRows.add(new Row("פועל", night, true, () -> setNight(true)));
+            leftRows.add(new Row("כבוי", !night, true, () -> setNight(false)));
+            if (night) {
+                leftRows.add(new Row("אם נרדמתי, לשאול אחרי:", false, true, null));
+                for (int m : new int[]{30, 60, 90, 0}) {
+                    final int minutes = m;
+                    leftRows.add(new Row(m == 0 ? "לא לשאול" : m + " דקות בלי לגעת בשלט", nightCheck == m, true, () -> {
+                        nightCheck = minutes;
+                        getSharedPreferences("player", MODE_PRIVATE).edit().putInt("nightCheck", minutes).apply();
+                    }));
+                }
             }
         } else if (sideKind.equals("audio")) {
             sideTitle.setText("Audio Tracks");
@@ -452,7 +579,9 @@ public class PlayerActivity extends Activity {
             }
             sideList2.setAdapter(new RowAdapter(rightRows));
         }
+        int at = sideList.getSelectedItemPosition();
         sideList.setAdapter(new RowAdapter(leftRows));
+        if (sideKind.equals("night") && at > 0) sideList.setSelection(Math.min(at, leftRows.size() - 1)); // the remote stays where it was
     }
 
     /** The rows of the tracks of one group (audio or subtitles that the player can play). */
@@ -769,6 +898,8 @@ public class PlayerActivity extends Activity {
     }
 
     private void load() {
+        // the viewer chose this one: the place where he is awake is in it, and not in the one he left
+        if (SystemClock.elapsedRealtime() - touchedAt < 3000) awakeIndex = -1;
         handler.removeCallbacksAndMessages(null);
         closeEar();
         try {
@@ -1130,6 +1261,8 @@ public class PlayerActivity extends Activity {
     private void checkIntro() {
         if (player == null) return;
         handler.postDelayed(tick, 500);
+        checkSleep();
+        if (slept) return;
         if (!timesAsked && player.getDuration() > 0) askTimes(items.optJSONObject(index), player.getDuration());
         // the sound comes a little before it is heard; a far place means that the times are counted differently here
         if (ear != null && ear.place >= 0 && player.isPlaying() && SystemClock.elapsedRealtime() - sideKeyAt > 5000
@@ -1250,11 +1383,12 @@ public class PlayerActivity extends Activity {
     protected void onPause() {
         // Runs before MainActivity.onResume, which reads the result.
         if (player != null) {
-            remember();
+            if (!slept) remember();
             player.pause();
             try {
                 JSONObject r = new JSONObject();
-                r.put("last", items.getJSONObject(index).getString("key"));
+                r.put("last", items.getJSONObject(slept && !live && awakeIndex >= 0 ? awakeIndex : index).getString("key"));
+                if (slept) r.put("slept", true);
                 r.put("positions", positions);
                 result = r.toString();
             } catch (JSONException ignored) {
@@ -1274,6 +1408,16 @@ public class PlayerActivity extends Activity {
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
         if (items == null) return super.dispatchKeyEvent(e);
+        if (askedAt > 0) { // the key only says that someone is here
+            if (e.getAction() == KeyEvent.ACTION_DOWN) quiet = e.getKeyCode();
+            if (quiet == e.getKeyCode()) awake();
+            return true;
+        }
+        if (quiet == e.getKeyCode()) {
+            if (e.getAction() == KeyEvent.ACTION_UP) quiet = 0;
+            return true;
+        }
+        awake();
         int k = e.getKeyCode();
         // with a panel open, Back closes it and the other keys move through its list
         if (sidePanel.getVisibility() == View.VISIBLE) {
