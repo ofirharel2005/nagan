@@ -1,10 +1,10 @@
 {
- "version": 239,
- "notes": "תוקנה תקיעה בזמן הוספת הרשימה",
+ "version": 240,
+ "notes": "חזרה לגרסה 237: הרשימה שנוספה הוסרה",
  "android": {
   "code": {
-   "file": "r/239/index.html",
-   "sha256": "43184ddbc1e563b23e29a2f10fede714228cbf08eb8e067c7d5cdcaa56f3f187"
+   "file": "r/240/index.html",
+   "sha256": "5ba93bf00aa790fd0559161ffd73f35bcb7c79a5f545de45d5e3be35a3a67b6f"
   },
   "app": {
    "version": 51,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/239/pc.json",
-   "sha256": "fcdbef5c8c96c11ddfccad1bb69d9e404c3a1b918aa2c5dfc9e7014c97849ef6"
+   "file": "r/240/pc.json",
+   "sha256": "e165a56b89ae0823b1c6aedf60c731f7bfd7dec0ad212bd5c6f1259da2f70e8f"
   }
  }
 }
