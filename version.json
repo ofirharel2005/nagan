@@ -1,10 +1,10 @@
 {
- "version": 237,
- "notes": "בטלוויזיה: OK על קו הזמן עוצר וממשיך את הפרק",
+ "version": 238,
+ "notes": "רשימת סדרות שהוכנסה ידנית לאחד הפרופילים",
  "android": {
   "code": {
-   "file": "r/237/index.html",
-   "sha256": "a78469abf04165bb795c4ff744d17259303d304b88c454d8927d8b8ab719b8a5"
+   "file": "r/238/index.html",
+   "sha256": "99c8c19a106c5da5563bf181984f652a77b854a3d52edd20be7a9a34399a1495"
   },
   "app": {
    "version": 51,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/237/pc.json",
-   "sha256": "59880f6a88a674f73c9e31b65c3f51dcac113b9f085c8ac2dccaa2cf7ae6850c"
+   "file": "r/238/pc.json",
+   "sha256": "15611754a21b36c9e99c2012374fbf740d6b6def5d810c6451334b6ffd8042b6"
   }
  }
 }
