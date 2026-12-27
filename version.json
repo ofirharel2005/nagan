@@ -1,10 +1,10 @@
 {
- "version": 247,
- "notes": "דף הדירוגים בטלוויזיה קטן יותר: שתי עונות זו לצד זו",
+ "version": 248,
+ "notes": "דף הדירוגים בטלוויזיה קטן יותר, עונה מתחת לעונה",
  "android": {
   "code": {
-   "file": "r/247/index.html",
-   "sha256": "48f556cc76c9ef82f7fcdcd29bac53c57eb4e8bfa00913d972139b74a7763e61"
+   "file": "r/248/index.html",
+   "sha256": "d6c4949bf137fc786055753699aa0a63eec3a454d1e7789c9ddf85c73925d660"
   },
   "app": {
    "version": 51,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/247/pc.json",
-   "sha256": "1adfcc5c6ed0c477171e75ca83262818f74f484f0584326de452a8e4d393d7f9"
+   "file": "r/248/pc.json",
+   "sha256": "47da5734a1405da7ba1695a2a34f520ef428f4f33697d2e011e144b506edb3d5"
   }
  }
 }
