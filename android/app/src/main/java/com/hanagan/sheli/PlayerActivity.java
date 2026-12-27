@@ -1487,6 +1487,17 @@ public class PlayerActivity extends Activity {
             if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) skip();
             return true;
         }
+        // OK while the time line is in focus stops the film or goes on with it. A place that is just being chosen is jumped to first
+        View line = view.findViewById(androidx.media3.ui.R.id.exo_progress);
+        if ((k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER)
+                && !failedNow && player != null && line != null && line.isFocused() && view.isControllerFullyVisible()) {
+            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) {
+                super.dispatchKeyEvent(e);
+                androidx.media3.common.util.Util.handlePlayPauseButtonAction(player);
+                view.showController();
+            }
+            return true;
+        }
         if (super.dispatchKeyEvent(e)) return true;
         return k != KeyEvent.KEYCODE_BACK && !failedNow && view.dispatchKeyEvent(e);
     }
