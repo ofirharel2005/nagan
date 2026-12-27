@@ -1,10 +1,10 @@
 {
- "version": 242,
- "notes": "תוקן: המכשירים דיברו ביניהם בלי הפסקה. הדירוגים חוזרים מיד, ויש בדיקת מהירות בהגדרות",
+ "version": 243,
+ "notes": "לחיצה ארוכה על סרט או סדרה: הוספה והסרה מ״אראה״. בטלוויזיה, שדה כתיבה בהגדרות נפתח רק בלחיצה",
  "android": {
   "code": {
-   "file": "r/242/index.html",
-   "sha256": "ef08b7f494f5c59656e06673fbbd1c69afc42dce4c64c3c0b79e7cd6627bcd15"
+   "file": "r/243/index.html",
+   "sha256": "671290a90bc6c3c5568dbb7e432eead6088a13b3f2a84411a35ad59654547a36"
   },
   "app": {
    "version": 51,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/242/pc.json",
-   "sha256": "0feabce3afdaefc8413cfca994e8756d7c2fc8b6bb77743b7cb9670d2d93056a"
+   "file": "r/243/pc.json",
+   "sha256": "abe6d93dd1f2bc4ef242db2d0c8a1aec5f35d25a811e959f33c280468c4646cf"
   }
  }
 }
