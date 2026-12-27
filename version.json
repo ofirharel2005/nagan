@@ -1,10 +1,10 @@
 {
- "version": 245,
- "notes": "השלמת דירוגי IMDb לכותרים שהיו חסרים",
+ "version": 246,
+ "notes": "דף דירוגי פרקים בסדרות, כמו ב‑Watchlist: ריבוע ״דירוגים״ בפינה של דף הסדרה",
  "android": {
   "code": {
-   "file": "r/245/index.html",
-   "sha256": "b52cd92b17e5977691748a1fbe2596a97733173bace721182f15d2922d1482cf"
+   "file": "r/246/index.html",
+   "sha256": "4130c73edcc37b711a63657076c9d23acf76b043e2ae60547f4e87ae56c6c095"
   },
   "app": {
    "version": 51,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/245/pc.json",
-   "sha256": "51a85851173e1a699ac77370710604f27cc9b862e1af33fe045090479b72e4d8"
+   "file": "r/246/pc.json",
+   "sha256": "762f009cc633c4a2a8ce481a4135b935a552df1d123acfe8a7677dbc1e309060"
   }
  }
 }
