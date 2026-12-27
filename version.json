@@ -1,10 +1,10 @@
 {
- "version": 250,
- "notes": "התפריט עבר לסרגל קטן בצד ימין בטלוויזיה ובמחשב",
+ "version": 251,
+ "notes": "תג ״נצפה״ על סרטים וסדרות שסיימת. החיפוש מציג רק סרטים, סדרות ואנימה, בלי ערוצים",
  "android": {
   "code": {
-   "file": "r/250/index.html",
-   "sha256": "23c47722006ccfb80c317d2a519efe2854bcf3d992d740b99cbcc6f822dc4977"
+   "file": "r/251/index.html",
+   "sha256": "0c89706bcd0bbd097195722e0075a77109907531441415819d64af0d7b368234"
   },
   "app": {
    "version": 51,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/250/pc.json",
-   "sha256": "c8abea117b2f5aadd8f83f7c363265de3ab7c129bf8cdfe6c8f81b5208d14403"
+   "file": "r/251/pc.json",
+   "sha256": "700e71970acbafe612bd915e83d2ad278e29727dbdd6775d67ba495c4344fccc"
   }
  }
 }
