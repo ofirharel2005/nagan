@@ -1,10 +1,10 @@
 {
- "version": 241,
- "notes": "איפוס של כל מה שנשמר בצד (ההתחברות וההיסטוריה נשארות)",
+ "version": 242,
+ "notes": "תוקן: המכשירים דיברו ביניהם בלי הפסקה. הדירוגים חוזרים מיד, ויש בדיקת מהירות בהגדרות",
  "android": {
   "code": {
-   "file": "r/241/index.html",
-   "sha256": "8f8a92f62639278c145770244ac923442df92b36a668208ed75b7ffe33e51e1a"
+   "file": "r/242/index.html",
+   "sha256": "ef08b7f494f5c59656e06673fbbd1c69afc42dce4c64c3c0b79e7cd6627bcd15"
   },
   "app": {
    "version": 51,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/241/pc.json",
-   "sha256": "bac39abd961d5a35943f978b7b25423d39be8d0c95af8e07480e955b61c9e5d8"
+   "file": "r/242/pc.json",
+   "sha256": "0feabce3afdaefc8413cfca994e8756d7c2fc8b6bb77743b7cb9670d2d93056a"
   }
  }
 }
