@@ -1,10 +1,10 @@
 {
- "version": 246,
- "notes": "דף דירוגי פרקים בסדרות, כמו ב‑Watchlist: ריבוע ״דירוגים״ בפינה של דף הסדרה",
+ "version": 247,
+ "notes": "דף הדירוגים בטלוויזיה קטן יותר: שתי עונות זו לצד זו",
  "android": {
   "code": {
-   "file": "r/246/index.html",
-   "sha256": "4130c73edcc37b711a63657076c9d23acf76b043e2ae60547f4e87ae56c6c095"
+   "file": "r/247/index.html",
+   "sha256": "48f556cc76c9ef82f7fcdcd29bac53c57eb4e8bfa00913d972139b74a7763e61"
   },
   "app": {
    "version": 51,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/246/pc.json",
-   "sha256": "762f009cc633c4a2a8ce481a4135b935a552df1d123acfe8a7677dbc1e309060"
+   "file": "r/247/pc.json",
+   "sha256": "1adfcc5c6ed0c477171e75ca83262818f74f484f0584326de452a8e4d393d7f9"
   }
  }
 }
