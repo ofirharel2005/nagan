@@ -1,10 +1,10 @@
 {
- "version": 248,
- "notes": "דף הדירוגים בטלוויזיה קטן יותר, עונה מתחת לעונה",
+ "version": 249,
+ "notes": "ריבוע הדירוגים בצבע זהב וקטן יותר",
  "android": {
   "code": {
-   "file": "r/248/index.html",
-   "sha256": "d6c4949bf137fc786055753699aa0a63eec3a454d1e7789c9ddf85c73925d660"
+   "file": "r/249/index.html",
+   "sha256": "a63c5ed9f8bab225a251736b8410baf919fbe93f67d159d35f665ea04d787c2b"
   },
   "app": {
    "version": 51,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/248/pc.json",
-   "sha256": "47da5734a1405da7ba1695a2a34f520ef428f4f33697d2e011e144b506edb3d5"
+   "file": "r/249/pc.json",
+   "sha256": "5ec0c90ccb614152945d011ffed59516e9921273d75586c941282ce5541dc7ec"
   }
  }
 }
