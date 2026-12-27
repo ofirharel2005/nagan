@@ -1,10 +1,10 @@
 {
- "version": 243,
- "notes": "לחיצה ארוכה על סרט או סדרה: הוספה והסרה מ״אראה״. בטלוויזיה, שדה כתיבה בהגדרות נפתח רק בלחיצה",
+ "version": 244,
+ "notes": "שורת ״המשך צפייה״ גם במסך הבית",
  "android": {
   "code": {
-   "file": "r/243/index.html",
-   "sha256": "671290a90bc6c3c5568dbb7e432eead6088a13b3f2a84411a35ad59654547a36"
+   "file": "r/244/index.html",
+   "sha256": "ec2992b186fa273267bad5c4d11ea6064a3a5d7d8ab51037a6f6d50986d00400"
   },
   "app": {
    "version": 51,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/243/pc.json",
-   "sha256": "abe6d93dd1f2bc4ef242db2d0c8a1aec5f35d25a811e959f33c280468c4646cf"
+   "file": "r/244/pc.json",
+   "sha256": "683d2987301e2d52d1b8121bc95caba71b6d69362268e51033b57d899022cf6c"
   }
  }
 }
