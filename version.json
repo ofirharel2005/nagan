@@ -1,10 +1,10 @@
 {
- "version": 240,
- "notes": "חזרה לגרסה 237: הרשימה שנוספה הוסרה",
+ "version": 241,
+ "notes": "איפוס של כל מה שנשמר בצד (ההתחברות וההיסטוריה נשארות)",
  "android": {
   "code": {
-   "file": "r/240/index.html",
-   "sha256": "5ba93bf00aa790fd0559161ffd73f35bcb7c79a5f545de45d5e3be35a3a67b6f"
+   "file": "r/241/index.html",
+   "sha256": "8f8a92f62639278c145770244ac923442df92b36a668208ed75b7ffe33e51e1a"
   },
   "app": {
    "version": 51,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/240/pc.json",
-   "sha256": "e165a56b89ae0823b1c6aedf60c731f7bfd7dec0ad212bd5c6f1259da2f70e8f"
+   "file": "r/241/pc.json",
+   "sha256": "bac39abd961d5a35943f978b7b25423d39be8d0c95af8e07480e955b61c9e5d8"
   }
  }
 }
