@@ -1,10 +1,10 @@
 {
- "version": 234,
- "notes": "בטלפון: התמונה בדף הסדרה והסרט גדולה יותר ויורדת לתוך הדף",
+ "version": 235,
+ "notes": "ז'אנרים בעברית (אנימה), ובסדרות רואים עד מתי שודרו",
  "android": {
   "code": {
-   "file": "r/234/index.html",
-   "sha256": "5e69e0cc725f98d75deef8d007f98b9f74f3a9a6283c90ab43db7e49c2d494d7"
+   "file": "r/235/index.html",
+   "sha256": "c419e00db8dbb092415ad6381c31eed3a145830f4e70080788c0838c8c0a2c7c"
   },
   "app": {
    "version": 49,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/234/pc.json",
-   "sha256": "d3e338be6ef0e473b54fb646e5d2e0857964db2f9b66651dd6996c40436748df"
+   "file": "r/235/pc.json",
+   "sha256": "640929fecf4b33e7c83cc981bf22012eedd6ec2e3d88f24cff5d02d25df4d4cb"
   }
  }
 }
