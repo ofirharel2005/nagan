@@ -1,10 +1,10 @@
 {
- "version": 249,
- "notes": "ריבוע הדירוגים בצבע זהב וקטן יותר",
+ "version": 250,
+ "notes": "התפריט עבר לסרגל קטן בצד ימין בטלוויזיה ובמחשב",
  "android": {
   "code": {
-   "file": "r/249/index.html",
-   "sha256": "a63c5ed9f8bab225a251736b8410baf919fbe93f67d159d35f665ea04d787c2b"
+   "file": "r/250/index.html",
+   "sha256": "23c47722006ccfb80c317d2a519efe2854bcf3d992d740b99cbcc6f822dc4977"
   },
   "app": {
    "version": 51,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/249/pc.json",
-   "sha256": "5ec0c90ccb614152945d011ffed59516e9921273d75586c941282ce5541dc7ec"
+   "file": "r/250/pc.json",
+   "sha256": "c8abea117b2f5aadd8f83f7c363265de3ab7c129bf8cdfe6c8f81b5208d14403"
   }
  }
 }
