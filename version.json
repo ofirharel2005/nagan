@@ -1,10 +1,10 @@
 {
- "version": 238,
- "notes": "רשימת סדרות שהוכנסה ידנית לאחד הפרופילים",
+ "version": 239,
+ "notes": "תוקנה תקיעה בזמן הוספת הרשימה",
  "android": {
   "code": {
-   "file": "r/238/index.html",
-   "sha256": "99c8c19a106c5da5563bf181984f652a77b854a3d52edd20be7a9a34399a1495"
+   "file": "r/239/index.html",
+   "sha256": "43184ddbc1e563b23e29a2f10fede714228cbf08eb8e067c7d5cdcaa56f3f187"
   },
   "app": {
    "version": 51,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/238/pc.json",
-   "sha256": "15611754a21b36c9e99c2012374fbf740d6b6def5d810c6451334b6ffd8042b6"
+   "file": "r/239/pc.json",
+   "sha256": "fcdbef5c8c96c11ddfccad1bb69d9e404c3a1b918aa2c5dfc9e7014c97849ef6"
   }
  }
 }
