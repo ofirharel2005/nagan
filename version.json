@@ -1,10 +1,10 @@
 {
- "version": 233,
- "notes": "בטלוויזיה: לוגו, תיאור ושחקנים קטנים יותר, והכול נכנס במסך",
+ "version": 234,
+ "notes": "בטלפון: התמונה בדף הסדרה והסרט גדולה יותר ויורדת לתוך הדף",
  "android": {
   "code": {
-   "file": "r/233/index.html",
-   "sha256": "e54acbbe911385e3de0f9d558e0e328cd8b12cd381b8d76aaff92a57184e8b38"
+   "file": "r/234/index.html",
+   "sha256": "5e69e0cc725f98d75deef8d007f98b9f74f3a9a6283c90ab43db7e49c2d494d7"
   },
   "app": {
    "version": 49,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/233/pc.json",
-   "sha256": "95a0f55cb1ab332ff16bf9f22dcf4a48d57594898f223be6ffa65b674f11d61f"
+   "file": "r/234/pc.json",
+   "sha256": "d3e338be6ef0e473b54fb646e5d2e0857964db2f9b66651dd6996c40436748df"
   }
  }
 }
