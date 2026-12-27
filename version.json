@@ -1,10 +1,10 @@
 {
- "version": 244,
- "notes": "שורת ״המשך צפייה״ גם במסך הבית",
+ "version": 245,
+ "notes": "השלמת דירוגי IMDb לכותרים שהיו חסרים",
  "android": {
   "code": {
-   "file": "r/244/index.html",
-   "sha256": "ec2992b186fa273267bad5c4d11ea6064a3a5d7d8ab51037a6f6d50986d00400"
+   "file": "r/245/index.html",
+   "sha256": "b52cd92b17e5977691748a1fbe2596a97733173bace721182f15d2922d1482cf"
   },
   "app": {
    "version": 51,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/244/pc.json",
-   "sha256": "683d2987301e2d52d1b8121bc95caba71b6d69362268e51033b57d899022cf6c"
+   "file": "r/245/pc.json",
+   "sha256": "51a85851173e1a699ac77370710604f27cc9b862e1af33fe045090479b72e4d8"
   }
  }
 }
