@@ -1,10 +1,10 @@
 {
- "version": 258,
- "notes": "בדף סרט או סדרה התמונה ממשיכה ברכות מאחורי כל הדף במקום רקע שחור",
+ "version": 259,
+ "notes": "עיצוב מודרני יותר: צבעים חדשים, פינות עגולות וכפתורים מעוצבים",
  "android": {
   "code": {
-   "file": "r/258/index.html",
-   "sha256": "815e89f93217bd69d548f1b8e10560eb240fb5daa81286c9884bcbe462ce9a35"
+   "file": "r/259/index.html",
+   "sha256": "461652d7a0daf4e8e1ddcb329d45ca2d464f88b09ee1c6db96723e44376e5cc3"
   },
   "app": {
    "version": 51,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/258/pc.json",
-   "sha256": "4e20c5f42b7ae3d0a339778f070f057f981d1b2778f9ba9bfa57d82ed385e4a0"
+   "file": "r/259/pc.json",
+   "sha256": "8add640fced3706f9625709e95b90888794f0e22577a95acf9ba518e47ab3ef8"
   }
  }
 }
