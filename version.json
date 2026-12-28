@@ -1,21 +1,21 @@
 {
- "version": 269,
- "notes": "תיקון: העברה אחורה בנגן כבר לא נתקעת",
+ "version": 270,
+ "notes": "העברה אחורה בנגן: מה שכבר ראית נשמר במכשיר, גם רחוק אחורה",
  "android": {
   "code": {
-   "file": "r/269/index.html",
-   "sha256": "2fc6006c96481892d5d3cce94ceb0290d06dec08b4ba6eb19b97fae8f5a988b6"
+   "file": "r/270/index.html",
+   "sha256": "230c9c7a63ea71726f61ba3c46b89784c907d448b43b72bc25b7945d92d91619"
   },
   "app": {
-   "version": 53,
-   "file": "r/269/HanaganSheli.apk",
-   "sha256": "9c013a5d677d52072416b6566df772a5730f8a4312ae961ce4358641fabf0e38"
+   "version": 54,
+   "file": "r/270/HanaganSheli.apk",
+   "sha256": "8be5b7d23d4ea2b37eb6cf3d29b0b5492305c3f7e5d0b01dc6fadc85a368789a"
   }
  },
  "windows": {
   "code": {
-   "file": "r/269/pc.json",
-   "sha256": "78447369c62ff6a59cf46fbccc3f8e904a6d449069758481d9a473cf60509813"
+   "file": "r/270/pc.json",
+   "sha256": "6533014e529f76852e2e354d210a550298f6073d462ab8b28b276238b924da26"
   }
  }
 }

@@ -280,7 +280,7 @@ public class PlayerActivity extends Activity {
                 .setAllowCrossProtocolRedirects(true);
         sound = new SongEar.Factory(this);
         player = new ExoPlayer.Builder(this, sound)
-                .setMediaSourceFactory(new DefaultMediaSourceFactory(new DefaultDataSource.Factory(this, http)))
+                .setMediaSourceFactory(new DefaultMediaSourceFactory(new DefaultDataSource.Factory(this, live ? http : Seen.over(this, http))))
                 .setAudioAttributes(new AudioAttributes.Builder().setUsage(C.USAGE_MEDIA)
                         .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
                 .setHandleAudioBecomingNoisy(true)
