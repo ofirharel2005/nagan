@@ -1,10 +1,10 @@
 {
- "version": 263,
- "notes": "שורת ״יוצא עכשיו״ הוסרה ממסך הבית",
+ "version": 264,
+ "notes": "עיצוב מודרני יותר בכל המכשירים: סרגל צף בטלפון, כפתורים עגולים וצבעים לפי הערכה",
  "android": {
   "code": {
-   "file": "r/263/index.html",
-   "sha256": "3db94ccfa9e0b36e0ca8712a7eb70ff8b7010e428e6b1c6bb14ca4c0ab8ad539"
+   "file": "r/264/index.html",
+   "sha256": "43eb9831c1226e999232256a6acc39ebbaee35b4e20cfe80f5a04fd20bd0a244"
   },
   "app": {
    "version": 51,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/263/pc.json",
-   "sha256": "d7d9fcf6964f04b203931b3512eefed0c47bc61f6f161e2e120d9992f34300f5"
+   "file": "r/264/pc.json",
+   "sha256": "369fec05a477e743904eac8ab71054185d34522510aa26acb45e6560397ab948"
   }
  }
 }
