@@ -1,10 +1,10 @@
 {
- "version": 260,
- "notes": "בדף סרט או סדרה המעבר בין התמונה לרקע רך, בלי קו באמצע",
+ "version": 261,
+ "notes": "במסך הבית שורה חדשה: סדרות שיוצאות עכשיו, מתעדכנת פעם ביום",
  "android": {
   "code": {
-   "file": "r/260/index.html",
-   "sha256": "dbfb8f552d3948bea6ad94e057624c365af9dbda538fca71b46a75b27ffd87ef"
+   "file": "r/261/index.html",
+   "sha256": "9c530b9a3dc28323c07c39aa8b2f7819e9b550e52916df87a4f65b07394db5c6"
   },
   "app": {
    "version": 51,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/260/pc.json",
-   "sha256": "df4b44a60d1efb212d7708559249a3865e84f089c0ab681b67a87cc8e3e052ee"
+   "file": "r/261/pc.json",
+   "sha256": "511f876df21f2fcc09098d1f55c3e00e489a3fcf704a7aa0be81e202eedcb895"
   }
  }
 }
