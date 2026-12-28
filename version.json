@@ -1,10 +1,10 @@
 {
- "version": 253,
- "notes": "בטלפון: תמונת הרקע של מסך הפתיחה נראית שלמה",
+ "version": 254,
+ "notes": "בטלפון: התמונה הגדולה בדף סרט או סדרה יורדת יותר למטה",
  "android": {
   "code": {
-   "file": "r/253/index.html",
-   "sha256": "896345efc88afc146fbb8fb24b315368992acae96084dc728f4b0f9c2ccfa24d"
+   "file": "r/254/index.html",
+   "sha256": "c32bde39f786f75cedc5d6f29660e87fe30cb833e9ca63b15c06250cda5116bb"
   },
   "app": {
    "version": 51,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/253/pc.json",
-   "sha256": "821cd75daf14086dc0295ab69cdd3c4bb06c51e7b08fc8c236656c101de43125"
+   "file": "r/254/pc.json",
+   "sha256": "ec33b86308a95483514e5a3a46338efab9f4adc6af00667d53178cde3b33fc43"
   }
  }
 }
