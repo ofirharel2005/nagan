@@ -1,10 +1,10 @@
 {
- "version": 259,
- "notes": "עיצוב מודרני יותר: צבעים חדשים, פינות עגולות וכפתורים מעוצבים",
+ "version": 260,
+ "notes": "בדף סרט או סדרה המעבר בין התמונה לרקע רך, בלי קו באמצע",
  "android": {
   "code": {
-   "file": "r/259/index.html",
-   "sha256": "461652d7a0daf4e8e1ddcb329d45ca2d464f88b09ee1c6db96723e44376e5cc3"
+   "file": "r/260/index.html",
+   "sha256": "dbfb8f552d3948bea6ad94e057624c365af9dbda538fca71b46a75b27ffd87ef"
   },
   "app": {
    "version": 51,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/259/pc.json",
-   "sha256": "8add640fced3706f9625709e95b90888794f0e22577a95acf9ba518e47ab3ef8"
+   "file": "r/260/pc.json",
+   "sha256": "df4b44a60d1efb212d7708559249a3865e84f089c0ab681b67a87cc8e3e052ee"
   }
  }
 }
