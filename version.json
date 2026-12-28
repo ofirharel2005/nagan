@@ -1,10 +1,10 @@
 {
- "version": 251,
- "notes": "תג ״נצפה״ על סרטים וסדרות שסיימת. החיפוש מציג רק סרטים, סדרות ואנימה, בלי ערוצים",
+ "version": 252,
+ "notes": "בלחיצה ארוכה: ״סמן כנצפה״ לסרט או לסדרה שלמה, ונשלח ל‑Watchlist",
  "android": {
   "code": {
-   "file": "r/251/index.html",
-   "sha256": "0c89706bcd0bbd097195722e0075a77109907531441415819d64af0d7b368234"
+   "file": "r/252/index.html",
+   "sha256": "8492769eddd8a33bbc4dd04b99580953d89d0f96a10af759a3fc560569fa57f8"
   },
   "app": {
    "version": 51,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/251/pc.json",
-   "sha256": "700e71970acbafe612bd915e83d2ad278e29727dbdd6775d67ba495c4344fccc"
+   "file": "r/252/pc.json",
+   "sha256": "5123a92afe5362c76e362591b5ee0665178b834a925d47da8aac8a64c7a4611d"
   }
  }
 }
