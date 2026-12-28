@@ -1,10 +1,10 @@
 {
- "version": 257,
- "notes": "בטלפון: התמונה לאורך ממלאת את כל מסך הפתיחה",
+ "version": 258,
+ "notes": "בדף סרט או סדרה התמונה ממשיכה ברכות מאחורי כל הדף במקום רקע שחור",
  "android": {
   "code": {
-   "file": "r/257/index.html",
-   "sha256": "58861cb2a45750b2c20e3d0d2f6d2e44ff40894953543420d736bce68b928cba"
+   "file": "r/258/index.html",
+   "sha256": "815e89f93217bd69d548f1b8e10560eb240fb5daa81286c9884bcbe462ce9a35"
   },
   "app": {
    "version": 51,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/257/pc.json",
-   "sha256": "870d6630bc73217b74a22b9fde7641b858deecb6424eb74333bd0f18c44a2b49"
+   "file": "r/258/pc.json",
+   "sha256": "4e20c5f42b7ae3d0a339778f070f057f981d1b2778f9ba9bfa57d82ed385e4a0"
   }
  }
 }
