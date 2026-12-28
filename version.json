@@ -1,10 +1,10 @@
 {
- "version": 256,
- "notes": "בטלפון: ״החלפת רקע״ מציעה תמונות לאורך שממלאות את מסך הפתיחה",
+ "version": 257,
+ "notes": "בטלפון: התמונה לאורך ממלאת את כל מסך הפתיחה",
  "android": {
   "code": {
-   "file": "r/256/index.html",
-   "sha256": "d2ee91ead03dc8bdc6b1ff46534cc136eff46a400a34fa4c1c47edfbcca12fdd"
+   "file": "r/257/index.html",
+   "sha256": "58861cb2a45750b2c20e3d0d2f6d2e44ff40894953543420d736bce68b928cba"
   },
   "app": {
    "version": 51,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/256/pc.json",
-   "sha256": "d218a407b09625d976b4cf999d8789667fa2402471cb4d831eaba3d87c9eaa21"
+   "file": "r/257/pc.json",
+   "sha256": "870d6630bc73217b74a22b9fde7641b858deecb6424eb74333bd0f18c44a2b49"
   }
  }
 }
