@@ -1,10 +1,10 @@
 {
- "version": 271,
- "notes": "האפליקציה מתעדכנת לבד",
+ "version": 272,
+ "notes": "קטגוריות חדשות: כל הסדרות וכל הסרטים",
  "android": {
   "code": {
-   "file": "r/271/index.html",
-   "sha256": "1f02247af43c44d8a5933127a119cfeabaf20f3cb699aaaae267bf320182d93c"
+   "file": "r/272/index.html",
+   "sha256": "1312ef1cdfb71435da4b5779b3bc7548bfe3f0cadefa9d3b974f6892f3de8c71"
   },
   "app": {
    "version": 55,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/271/pc.json",
-   "sha256": "e591cfccde2c56f11743aebbc9bc2fbfca70ceabfa1e49fc79a2901eddb85b09"
+   "file": "r/272/pc.json",
+   "sha256": "cdae530b8c818859002118987a23838e66e7f6cfcc95b8375aad78952a512ae9"
   }
  }
 }
