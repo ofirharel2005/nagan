@@ -1,21 +1,21 @@
 {
- "version": 268,
- "notes": "נתק מסיר את הפרופילים מהמכשיר הזה בלבד",
+ "version": 269,
+ "notes": "תיקון: העברה אחורה בנגן כבר לא נתקעת",
  "android": {
   "code": {
-   "file": "r/268/index.html",
-   "sha256": "599f3cb3799d09de13b7ae27efd9e385c252a0883bf2c07ea6a39232acd676f6"
+   "file": "r/269/index.html",
+   "sha256": "2fc6006c96481892d5d3cce94ceb0290d06dec08b4ba6eb19b97fae8f5a988b6"
   },
   "app": {
-   "version": 52,
-   "file": "r/267/HanaganSheli.apk",
-   "sha256": "997df8961cd55c713d196ef9f8407b07b4ec527fd1f2002db19415cf5b0d9803"
+   "version": 53,
+   "file": "r/269/HanaganSheli.apk",
+   "sha256": "9c013a5d677d52072416b6566df772a5730f8a4312ae961ce4358641fabf0e38"
   }
  },
  "windows": {
   "code": {
-   "file": "r/268/pc.json",
-   "sha256": "836761d536cfd39ce60e0270620adc301bfc3850888a8d358cd583d3a8db9fec"
+   "file": "r/269/pc.json",
+   "sha256": "78447369c62ff6a59cf46fbccc3f8e904a6d449069758481d9a473cf60509813"
   }
  }
 }

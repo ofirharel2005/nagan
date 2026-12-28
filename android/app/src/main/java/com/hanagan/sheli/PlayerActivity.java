@@ -284,6 +284,7 @@ public class PlayerActivity extends Activity {
                 .setAudioAttributes(new AudioAttributes.Builder().setUsage(C.USAGE_MEDIA)
                         .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
                 .setHandleAudioBecomingNoisy(true)
+                .setLoadControl(new KeepBehind())
                 .setSeekBackIncrementMs(10000)
                 .setSeekForwardIncrementMs(30000)
                 .build();
@@ -291,6 +292,20 @@ public class PlayerActivity extends Activity {
             @Override
             public void onPlayerError(PlaybackException e) {
                 failed(e);
+            }
+
+            @Override
+            public void onPositionDiscontinuity(Player.PositionInfo from, Player.PositionInfo to, int reason) {
+                if (live || reason != Player.DISCONTINUITY_REASON_SEEK) return;
+                start = to.positionMs; // if the server refuses, it is tried again at the new place
+                failures = 0;
+                seekTries = 0;
+                seekWaits(true);
+            }
+
+            @Override
+            public void onRenderedFirstFrame() {
+                seekPicture = true;
             }
 
             @Override
@@ -310,6 +325,48 @@ public class PlayerActivity extends Activity {
             watchEnhance(player);
         }
         view.setPlayer(new Controls(player));
+    }
+
+    // ---- after the viewer moved along the film: when nothing comes for long, a new player is opened at the new place
+    private static final long SEEK_STUCK = 9000;
+    private long seekSince, seekBuffered; // since: when something last came; 0 when nothing is waited for
+    private int seekTries;
+    private boolean seekPicture;
+
+    private void seekWaits(boolean on) {
+        seekSince = on ? SystemClock.elapsedRealtime() : 0;
+        seekBuffered = 0;
+        seekPicture = false;
+    }
+
+    /** Whether a new player was opened. */
+    private boolean seekStuck() {
+        if (seekSince == 0) return false;
+        int state = player.getPlaybackState();
+        long now = SystemClock.elapsedRealtime();
+        if (error.getVisibility() == View.VISIBLE || state == Player.STATE_ENDED || seekPicture && state == Player.STATE_READY) {
+            seekWaits(false);
+            return false;
+        }
+        // an error is tried again by failed(); a film that is paused, or that has no picture at all, is not waiting
+        if (state == Player.STATE_IDLE || state == Player.STATE_READY && (!player.isPlaying() || player.getVideoSize().width == 0)) {
+            seekSince = now;
+            return false;
+        }
+        long buffered = player.getTotalBufferedDuration();
+        if (state == Player.STATE_BUFFERING && buffered > seekBuffered) {
+            seekBuffered = buffered;
+            seekSince = now;
+        }
+        if (now - seekSince < SEEK_STUCK) return false;
+        if (++seekTries > 2) {
+            seekWaits(false);
+            return false;
+        }
+        if (enhancing) enhanceBlocked = true; // the better picture may be what holds it
+        seekWaits(true);
+        reopen();
+        return true;
     }
 
     // ---- the better picture: SharpPicture draws every frame. It can only be put in before a player starts, so the
@@ -936,6 +993,7 @@ public class PlayerActivity extends Activity {
         hideEpisodes();
         if (to == index) return;
         remember();
+        seekWaits(false);
         creditsStay = false;
         index = to;
         source = 0;
@@ -1311,7 +1369,7 @@ public class PlayerActivity extends Activity {
 
     /** Shows the button while there is a use for it; checks twice a second. */
     private void checkIntro() {
-        if (player == null) return;
+        if (player == null || seekStuck()) return; // a new player starts this again
         handler.postDelayed(tick, 500);
         checkSleep();
         if (slept) return;
@@ -1415,6 +1473,7 @@ public class PlayerActivity extends Activity {
         failures = 0;
         start = 0;
         creditsStay = false;
+        seekWaits(false);
         load();
         view.showController();
     }
