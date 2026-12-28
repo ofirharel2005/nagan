@@ -1,10 +1,10 @@
 {
- "version": 262,
- "notes": "שורת ״יוצא עכשיו״ מציגה הסבר כשאין בה סדרות",
+ "version": 263,
+ "notes": "שורת ״יוצא עכשיו״ הוסרה ממסך הבית",
  "android": {
   "code": {
-   "file": "r/262/index.html",
-   "sha256": "f704d73a76ca711128a71dead69f45030596481fe6c76f3aac4500ed23984ae5"
+   "file": "r/263/index.html",
+   "sha256": "3db94ccfa9e0b36e0ca8712a7eb70ff8b7010e428e6b1c6bb14ca4c0ab8ad539"
   },
   "app": {
    "version": 51,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/262/pc.json",
-   "sha256": "24e157dc4f20c4fd468dacfa789b03d48e2a209713f6f4950caa761c9733bcd5"
+   "file": "r/263/pc.json",
+   "sha256": "d7d9fcf6964f04b203931b3512eefed0c47bc61f6f161e2e120d9992f34300f5"
   }
  }
 }
