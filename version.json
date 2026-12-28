@@ -1,10 +1,10 @@
 {
- "version": 267,
- "notes": "בטלפון: שתי לחיצות בצד ימין או שמאל של המסך מעבירות 10 שניות קדימה או אחורה",
+ "version": 268,
+ "notes": "נתק מסיר את הפרופילים מהמכשיר הזה בלבד",
  "android": {
   "code": {
-   "file": "r/267/index.html",
-   "sha256": "68bd59487f5d8ba84c0e339c7cd7fb96064efcac373c8cf5c6c01041f5525aac"
+   "file": "r/268/index.html",
+   "sha256": "599f3cb3799d09de13b7ae27efd9e385c252a0883bf2c07ea6a39232acd676f6"
   },
   "app": {
    "version": 52,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/267/pc.json",
-   "sha256": "98ccbcf6fec7a035d71e7a68df9340d2211baffd369ec3512543d8f0c2a1ac30"
+   "file": "r/268/pc.json",
+   "sha256": "836761d536cfd39ce60e0270620adc301bfc3850888a8d358cd583d3a8db9fec"
   }
  }
 }
