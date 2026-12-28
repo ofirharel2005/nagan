@@ -1,10 +1,10 @@
 {
- "version": 261,
- "notes": "במסך הבית שורה חדשה: סדרות שיוצאות עכשיו, מתעדכנת פעם ביום",
+ "version": 262,
+ "notes": "שורת ״יוצא עכשיו״ מציגה הסבר כשאין בה סדרות",
  "android": {
   "code": {
-   "file": "r/261/index.html",
-   "sha256": "9c530b9a3dc28323c07c39aa8b2f7819e9b550e52916df87a4f65b07394db5c6"
+   "file": "r/262/index.html",
+   "sha256": "f704d73a76ca711128a71dead69f45030596481fe6c76f3aac4500ed23984ae5"
   },
   "app": {
    "version": 51,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/261/pc.json",
-   "sha256": "511f876df21f2fcc09098d1f55c3e00e489a3fcf704a7aa0be81e202eedcb895"
+   "file": "r/262/pc.json",
+   "sha256": "24e157dc4f20c4fd468dacfa789b03d48e2a209713f6f4950caa761c9733bcd5"
   }
  }
 }
