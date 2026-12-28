@@ -1,10 +1,10 @@
 {
- "version": 264,
- "notes": "עיצוב מודרני יותר בכל המכשירים: סרגל צף בטלפון, כפתורים עגולים וצבעים לפי הערכה",
+ "version": 265,
+ "notes": "התמונה הגדולה בדף סרט או סדרה באיכות מלאה, גם בטלפון",
  "android": {
   "code": {
-   "file": "r/264/index.html",
-   "sha256": "43eb9831c1226e999232256a6acc39ebbaee35b4e20cfe80f5a04fd20bd0a244"
+   "file": "r/265/index.html",
+   "sha256": "bbfc7bea9d1c270dc08d8437dd4375befc5e4b1a65097ecd553c9da17b39d190"
   },
   "app": {
    "version": 51,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/264/pc.json",
-   "sha256": "369fec05a477e743904eac8ab71054185d34522510aa26acb45e6560397ab948"
+   "file": "r/265/pc.json",
+   "sha256": "92adf32cc4c35c6b6ea3f69a49eaf3808752f83e7b7f8a46036d3ca8ed375ae6"
   }
  }
 }
