@@ -1,10 +1,10 @@
 {
- "version": 254,
- "notes": "בטלפון: התמונה הגדולה בדף סרט או סדרה יורדת יותר למטה",
+ "version": 255,
+ "notes": "בטלפון: התמונה בדף סרט או סדרה נמשכת מאחורי השם והכפתורים",
  "android": {
   "code": {
-   "file": "r/254/index.html",
-   "sha256": "c32bde39f786f75cedc5d6f29660e87fe30cb833e9ca63b15c06250cda5116bb"
+   "file": "r/255/index.html",
+   "sha256": "06625ebb147d8169355edd4e96e8ab5a05b471ab2b5ad3a5b54c868ec42d43e4"
   },
   "app": {
    "version": 51,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/254/pc.json",
-   "sha256": "ec33b86308a95483514e5a3a46338efab9f4adc6af00667d53178cde3b33fc43"
+   "file": "r/255/pc.json",
+   "sha256": "3ef80c23f6ef9f9bd43249ade1de524aec4008a0ecfa8b1da20179c94e790cd1"
   }
  }
 }
