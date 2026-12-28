@@ -235,7 +235,8 @@ function play(json) {
 }
 
 const SOURCE = process.env.HANAGAN_SOURCE || "https://raw.githubusercontent.com/ofirharel2005/nagan/";
-async function update(url, sha256) {
+// later: the new copy waits on the disk, and main.js starts it the next time the app is opened.
+async function update(url, sha256, later) {
   try {
     if (!url.startsWith(SOURCE)) throw new Error("address");
     const r = await net.fetch(url, { signal: AbortSignal.timeout(120000) });
@@ -253,11 +254,12 @@ async function update(url, sha256) {
     }
     fs.rmSync(dir, { recursive: true, force: true });
     fs.renameSync(temp, dir);
+    if (later) { if (win) win.webContents.executeJavaScript("onUpdate('saved')").catch(() => {}); return; }
     if (mpv) mpv.kill();
     app.relaunch();
     app.exit();
   } catch {
-    if (win) win.webContents.executeJavaScript("onUpdate('error')").catch(() => {});
+    if (win) win.webContents.executeJavaScript(later ? "onUpdate('later')" : "onUpdate('error')").catch(() => {});
   }
 }
 
@@ -284,6 +286,6 @@ app.whenReady().then(() => {
   ipcMain.on("play", (e, json) => { if (e.sender === win.webContents) play(json); });
   ipcMain.on("about", e => { e.returnValue = JSON.stringify({ platform: "windows", app: +app.getVersion().split(".")[0] }); });
   ipcMain.on("ready", () => { global.hanaganReady(); openLink(firstLink); firstLink = null; });
-  ipcMain.on("update", (e, url, sha256) => { if (e.sender === win.webContents) update(url, sha256); });
+  ipcMain.on("update", (e, url, sha256, later) => { if (e.sender === win.webContents) update(url, sha256, later === true); });
   win.loadURL(HOME);
 });

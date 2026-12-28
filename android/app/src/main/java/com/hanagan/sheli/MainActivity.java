@@ -242,12 +242,18 @@ public class MainActivity extends Activity {
                     if (kind.equals("app")) {
                         updates.installApp(url, sha256);
                         state = "install";
+                    } else if (kind.equals("app-later")) { // only brought; the installer opens another time
+                        updates.fetchApp(url, sha256);
+                        state = "fetched";
+                    } else if (kind.equals("code-later")) { // shown the next time the page is loaded
+                        updates.savePage(url, sha256);
+                        state = "saved";
                     } else {
                         updates.savePage(url, sha256);
                         state = "reload";
                     }
                 } catch (Exception e) {
-                    state = "permission".equals(e.getMessage()) ? "permission" : "error";
+                    state = kind.endsWith("-later") ? "later" : "permission".equals(e.getMessage()) ? "permission" : "error";
                 }
                 String done = state;
                 runOnUiThread(() -> {

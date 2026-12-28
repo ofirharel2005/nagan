@@ -75,17 +75,29 @@ class Updates {
             context.startActivity(allow.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             throw new IOException("permission");
         }
-        byte[] data = download(url, sha256);
-        // Before Android 7 the installer reads only plain, shared files.
+        File apk = fetchApp(url, sha256);
         boolean old = Build.VERSION.SDK_INT < 24;
-        File dir = new File(old ? context.getExternalCacheDir() : context.getCacheDir(), "update");
-        dir.mkdirs();
-        File apk = new File(dir, "HanaganSheli.apk");
-        write(apk, data);
         Uri uri = old ? Uri.fromFile(apk) : FileProvider.getUriForFile(context, "com.hanagan.sheli.files", apk);
         context.startActivity(new Intent(Intent.ACTION_VIEW)
                 .setDataAndType(uri, "application/vnd.android.package-archive")
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK));
+    }
+
+    /** Brings the app's file, or finds the one that was already brought. */
+    synchronized File fetchApp(String url, String sha256) throws Exception {
+        // Before Android 7 the installer reads only plain, shared files.
+        File dir = new File(Build.VERSION.SDK_INT < 24 ? context.getExternalCacheDir() : context.getCacheDir(), "update");
+        dir.mkdirs();
+        File apk = new File(dir, "HanaganSheli.apk");
+        if (apk.exists() && hash(readAll(new FileInputStream(apk))).equals(sha256)) return apk;
+        write(apk, download(url, sha256));
+        return apk;
+    }
+
+    private static String hash(byte[] data) throws Exception {
+        StringBuilder hex = new StringBuilder();
+        for (byte b : MessageDigest.getInstance("SHA-256").digest(data)) hex.append(String.format("%02x", b));
+        return hex.toString();
     }
 
     private static byte[] download(String url, String sha256) throws Exception {
@@ -95,9 +107,7 @@ class Updates {
         c.setReadTimeout(60000);
         if (c.getResponseCode() != 200) throw new IOException("status");
         byte[] data = readAll(c.getInputStream());
-        StringBuilder hex = new StringBuilder();
-        for (byte b : MessageDigest.getInstance("SHA-256").digest(data)) hex.append(String.format("%02x", b));
-        if (!hex.toString().equals(sha256)) throw new IOException("checksum");
+        if (!hash(data).equals(sha256)) throw new IOException("checksum");
         return data;
     }
 

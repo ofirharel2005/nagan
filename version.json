@@ -1,21 +1,21 @@
 {
- "version": 270,
- "notes": "העברה אחורה בנגן: מה שכבר ראית נשמר במכשיר, גם רחוק אחורה",
+ "version": 271,
+ "notes": "האפליקציה מתעדכנת לבד",
  "android": {
   "code": {
-   "file": "r/270/index.html",
-   "sha256": "230c9c7a63ea71726f61ba3c46b89784c907d448b43b72bc25b7945d92d91619"
+   "file": "r/271/index.html",
+   "sha256": "1f02247af43c44d8a5933127a119cfeabaf20f3cb699aaaae267bf320182d93c"
   },
   "app": {
-   "version": 54,
-   "file": "r/270/HanaganSheli.apk",
-   "sha256": "8be5b7d23d4ea2b37eb6cf3d29b0b5492305c3f7e5d0b01dc6fadc85a368789a"
+   "version": 55,
+   "file": "r/271/HanaganSheli.apk",
+   "sha256": "bcfe909bca50ee74cf663b9f4bf61a752675d5aa55e9e93c4825e3b766b7be78"
   }
  },
  "windows": {
   "code": {
-   "file": "r/270/pc.json",
-   "sha256": "6533014e529f76852e2e354d210a550298f6073d462ab8b28b276238b924da26"
+   "file": "r/271/pc.json",
+   "sha256": "e591cfccde2c56f11743aebbc9bc2fbfca70ceabfa1e49fc79a2901eddb85b09"
   }
  }
 }
