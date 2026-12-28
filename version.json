@@ -1,10 +1,10 @@
 {
- "version": 255,
- "notes": "בטלפון: התמונה בדף סרט או סדרה נמשכת מאחורי השם והכפתורים",
+ "version": 256,
+ "notes": "בטלפון: ״החלפת רקע״ מציעה תמונות לאורך שממלאות את מסך הפתיחה",
  "android": {
   "code": {
-   "file": "r/255/index.html",
-   "sha256": "06625ebb147d8169355edd4e96e8ab5a05b471ab2b5ad3a5b54c868ec42d43e4"
+   "file": "r/256/index.html",
+   "sha256": "d2ee91ead03dc8bdc6b1ff46534cc136eff46a400a34fa4c1c47edfbcca12fdd"
   },
   "app": {
    "version": 51,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/255/pc.json",
-   "sha256": "3ef80c23f6ef9f9bd43249ade1de524aec4008a0ecfa8b1da20179c94e790cd1"
+   "file": "r/256/pc.json",
+   "sha256": "d218a407b09625d976b4cf999d8789667fa2402471cb4d831eaba3d87c9eaa21"
   }
  }
 }
