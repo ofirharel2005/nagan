@@ -194,7 +194,59 @@ public class PlayerActivity extends Activity {
         // the controls go by themselves: on a TV 10 seconds after the last key, on a phone after the page's time
         if (getPackageManager().hasSystemFeature("android.software.leanback")) view.setControllerShowTimeoutMs(10_000);
         else if (hideMs > 0) view.setControllerShowTimeoutMs(hideMs);
+        if (isPhone() && !live) view.setOnTouchListener(new SideTaps(this, view, new SideTaps.Skipper() {
+            @Override
+            public boolean ready() {
+                return player != null && player.isCurrentMediaItemSeekable() && error.getVisibility() != View.VISIBLE;
+            }
+
+            @Override
+            public void skip(int side, int seconds) {
+                long end = player.getDuration(), to = Math.max(0, player.getCurrentPosition() + side * SideTaps.STEP * 1000L);
+                player.seekTo(end > 0 ? Math.min(to, Math.max(0, end - 1000)) : to);
+                showSkip(side, seconds);
+            }
+        }));
         hideBars();
+    }
+
+    private boolean isPhone() {
+        int type = getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_TYPE_MASK;
+        return type != android.content.res.Configuration.UI_MODE_TYPE_TELEVISION
+                && !getPackageManager().hasSystemFeature("android.software.leanback")
+                && getPackageManager().hasSystemFeature("android.hardware.touchscreen");
+    }
+
+    // ---- "10 seconds" on the side of the screen that was tapped twice
+    private TextView skipNote;
+    private final Runnable skipGone = () -> skipNote.animate().alpha(0).setDuration(200).start();
+
+    private void showSkip(int side, int seconds) {
+        float dp = getResources().getDisplayMetrics().density;
+        if (skipNote == null) {
+            skipNote = new TextView(this);
+            skipNote.setTextColor(0xFFFFFFFF);
+            skipNote.setTextSize(18);
+            skipNote.setTypeface(Typeface.DEFAULT_BOLD);
+            skipNote.setGravity(Gravity.CENTER);
+            android.graphics.drawable.GradientDrawable round = new android.graphics.drawable.GradientDrawable();
+            round.setColor(0xA6000000);
+            round.setCornerRadius(100 * dp);
+            skipNote.setBackground(round);
+            skipNote.setPadding(Math.round(24 * dp), Math.round(14 * dp), Math.round(24 * dp), Math.round(14 * dp));
+            ((ViewGroup) view.getParent()).addView(skipNote, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
+        FrameLayout.LayoutParams place = (FrameLayout.LayoutParams) skipNote.getLayoutParams();
+        place.gravity = Gravity.CENTER_VERTICAL | (side > 0 ? Gravity.RIGHT : Gravity.LEFT);
+        place.leftMargin = place.rightMargin = Math.round(getResources().getDisplayMetrics().widthPixels * 0.1f);
+        skipNote.setLayoutParams(place);
+        skipNote.setTextDirection(View.TEXT_DIRECTION_LTR);
+        skipNote.setText(side > 0 ? "+" + seconds + "  ▶▶" : "◀◀  -" + seconds);
+        handler.removeCallbacks(skipGone);
+        skipNote.animate().cancel();
+        skipNote.setAlpha(1);
+        handler.postDelayed(skipGone, 700);
     }
 
     @SuppressWarnings("deprecation") // the one call that behaves the same from Android 5 up

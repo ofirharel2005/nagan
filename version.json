@@ -1,21 +1,21 @@
 {
- "version": 266,
- "notes": "התמונה הגדולה מותאמת לגודל המסך ומחודדת, בכל המכשירים",
+ "version": 267,
+ "notes": "בטלפון: שתי לחיצות בצד ימין או שמאל של המסך מעבירות 10 שניות קדימה או אחורה",
  "android": {
   "code": {
-   "file": "r/266/index.html",
-   "sha256": "52a5c6b08f7f484f8e27db4ab617655575c67e71728a13fde504e776c7d73c74"
+   "file": "r/267/index.html",
+   "sha256": "68bd59487f5d8ba84c0e339c7cd7fb96064efcac373c8cf5c6c01041f5525aac"
   },
   "app": {
-   "version": 51,
-   "file": "r/237/HanaganSheli.apk",
-   "sha256": "aa5faf8cd88345465be7947ea219803f64c378bbdc37210979fc8e38b5fced6e"
+   "version": 52,
+   "file": "r/267/HanaganSheli.apk",
+   "sha256": "997df8961cd55c713d196ef9f8407b07b4ec527fd1f2002db19415cf5b0d9803"
   }
  },
  "windows": {
   "code": {
-   "file": "r/266/pc.json",
-   "sha256": "be24c979e339b859976a8ee2e1c500ecc6faffb32e35744355313f794a28e345"
+   "file": "r/267/pc.json",
+   "sha256": "98ccbcf6fec7a035d71e7a68df9340d2211baffd369ec3512543d8f0c2a1ac30"
   }
  }
 }
