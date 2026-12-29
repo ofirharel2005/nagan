@@ -1,10 +1,10 @@
 {
- "version": 275,
- "notes": "לשונית 'מארוול' זמנית לפרופיל אופיר, לפי הסדר",
+ "version": 276,
+ "notes": "הוסרה השורה 'מומלצים בשבילך' מהבית",
  "android": {
   "code": {
-   "file": "r/275/index.html",
-   "sha256": "1a88e9528feecb9c43a12f4bd120325ddd8223882d15b696a4e49fff9c45480e"
+   "file": "r/276/index.html",
+   "sha256": "b764e3611f967755991746bd173bf9fc57467b749b5bf300cb188e2c1cd66bed"
   },
   "app": {
    "version": 56,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/275/pc.json",
-   "sha256": "9f443a0e4c983668ebeefbdf42b518384477a30404773cd1d63be322ca3da4ff"
+   "file": "r/276/pc.json",
+   "sha256": "33a98e3a32997a08e4c5067cfccf7dcddde464551f0bd7eab83a77e66e5ac955"
   }
  }
 }
