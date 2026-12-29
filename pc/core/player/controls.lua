@@ -36,6 +36,7 @@ do
         f:close()
         if req.exe then exe = req.exe end
         episodes = req.items or {}
+        episodes.live = req.live == true
         level = tonumber(req.enhance) or 0
         enhance = level > 0
         logoDue = req.logo == true
@@ -154,6 +155,8 @@ local function icon(kind, cx, cy, sz)
             out = out .. line(p[i], p[i + 1], p[j], p[j + 1], t * 0.8)
         end
         return out
+    elseif kind == "next" then
+        return poly({ cx - sz * 0.42, cy - sz * 0.42, cx - sz * 0.42, cy + sz * 0.42, cx + sz * 0.22, cy }) .. rect(cx + sz * 0.28, cy - sz * 0.42, sz * 0.14, sz * 0.84)
     elseif kind == "copy" then
         return rectRing(cx - sz * 0.2, cy - sz * 0.42, sz * 0.62, sz * 0.62, t) .. rectRing(cx - sz * 0.42, cy - sz * 0.2, sz * 0.62, sz * 0.62, t)
     elseif kind == "info" then
@@ -846,16 +849,22 @@ local function draw()
         end
         draw()
     end
-    button("pip", 105, function() mp.commandv("cycle", "ontop") end)
-    button("speed", 163, function() toggleMenu("speed") end)
-    button("cc", 221, function() toggleMenu("subs") end)
-    button("audio", 279, function() toggleMenu("audio") end)
-    button(enhance and "enhance" or "enhance-off", 337, toggleEnhance)
-    button(night.on and "night" or "night-off", 395, function() toggleMenu("night") end)
-    button("copy", 453, function()
+    -- the next episode, only when there is one; the other buttons move aside for it
+    local nx = 0
+    if not episodes.live and (mp.get_property_number("playlist-pos") or 0) + 1 < #episodes then
+        nx = 58
+        button("next", 105, function() mp.commandv("playlist-next") end)
+    end
+    button("pip", 105 + nx, function() mp.commandv("cycle", "ontop") end)
+    button("speed", 163 + nx, function() toggleMenu("speed") end)
+    button("cc", 221 + nx, function() toggleMenu("subs") end)
+    button("audio", 279 + nx, function() toggleMenu("audio") end)
+    button(enhance and "enhance" or "enhance-off", 337 + nx, toggleEnhance)
+    button(night.on and "night" or "night-off", 395 + nx, function() toggleMenu("night") end)
+    button("copy", 453 + nx, function()
         if #episodes > 1 then toggleMenu("episodes") else mp.osd_message("אין פרקים נוספים בניגון הזה", 2) end
     end)
-    button("info", 511, function() mp.osd_message(timesText(), 5) end)
+    button("info", 511 + nx, function() mp.osd_message(timesText(), 5) end)
 
     -- the time, and the volume with its knob, bottom right
     out[#out + 1] = text(fmt(pos) .. " / " .. fmt(dur), R(1887), cy, 19 * s, 6, false)

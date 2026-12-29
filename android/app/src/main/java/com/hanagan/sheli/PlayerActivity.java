@@ -166,6 +166,7 @@ public class PlayerActivity extends Activity {
         paintEnhance();
         findViewById(R.id.custom_night).setOnClickListener(v -> showSide("night"));
         openNight();
+        findViewById(R.id.custom_next).setOnClickListener(v -> move(1));
         findViewById(R.id.custom_copy).setOnClickListener(v -> toggleEpisodes());
         episodesPanel = findViewById(R.id.episodes_panel);
         episodesList = findViewById(R.id.episodes_list);
@@ -1018,6 +1019,11 @@ public class PlayerActivity extends Activity {
             title.setText(item.optString("show", item.optString("title")));
             subline.setText(item.optString("line2"));
             error.setVisibility(View.GONE);
+            // the button of the next episode is there only when there is one
+            View next = findViewById(R.id.custom_next);
+            boolean more = !live && index + 1 < items.length(), held = next.isFocused();
+            next.setVisibility(more ? View.VISIBLE : View.GONE);
+            if (held && !more) findViewById(androidx.media3.ui.R.id.exo_play_pause).requestFocus();
             currentUrl = urls.getString(source % urls.length());
             Downloads.hold(!currentUrl.startsWith("file:")); // a download waits while the film comes from the server
             MediaItem media = MediaItem.fromUri(currentUrl);

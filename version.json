@@ -1,21 +1,21 @@
 {
- "version": 272,
- "notes": "קטגוריות חדשות: כל הסדרות וכל הסרטים",
+ "version": 273,
+ "notes": "כפתור לפרק הבא בסרגל של הנגן",
  "android": {
   "code": {
-   "file": "r/272/index.html",
-   "sha256": "1312ef1cdfb71435da4b5779b3bc7548bfe3f0cadefa9d3b974f6892f3de8c71"
+   "file": "r/273/index.html",
+   "sha256": "1ca25edf1c5d21dcb85353e66542c0c85b2c9b06c2a277ad28676e27c4fa59ec"
   },
   "app": {
-   "version": 55,
-   "file": "r/271/HanaganSheli.apk",
-   "sha256": "bcfe909bca50ee74cf663b9f4bf61a752675d5aa55e9e93c4825e3b766b7be78"
+   "version": 56,
+   "file": "r/273/HanaganSheli.apk",
+   "sha256": "104f1de0a5c403fe6947d8a7aefc650effccc93151bc232855674288c5b1ff1d"
   }
  },
  "windows": {
   "code": {
-   "file": "r/272/pc.json",
-   "sha256": "cdae530b8c818859002118987a23838e66e7f6cfcc95b8375aad78952a512ae9"
+   "file": "r/273/pc.json",
+   "sha256": "bff36879183e8f54420a3750f1030f702aaeadfe90fd82b690023beca5a57424"
   }
  }
 }

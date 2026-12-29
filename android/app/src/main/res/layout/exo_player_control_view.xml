@@ -139,6 +139,19 @@
                 android:tint="@color/btn_icon" />
 
         <ImageButton
+            android:id="@+id/custom_next"
+            android:contentDescription="לפרק הבא"
+                android:nextFocusUp="@id/exo_progress"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:background="@drawable/bg_btn_focus"
+            android:focusable="true"
+            android:padding="9dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_next"
+            android:tint="@color/btn_icon"
+            android:visibility="gone" />
+        <ImageButton
             android:id="@+id/custom_pip2"
                 android:nextFocusUp="@id/exo_progress"
             android:layout_width="46dp"
