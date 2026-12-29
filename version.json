@@ -1,10 +1,10 @@
 {
- "version": 273,
- "notes": "כפתור לפרק הבא בסרגל של הנגן",
+ "version": 274,
+ "notes": "שורה 'הגיע בשבילך' למה שחיכה באראה ונוסף אצל הספק, ושורה 'מומלצים בשבילך' לפי הציונים ב-Watchlist",
  "android": {
   "code": {
-   "file": "r/273/index.html",
-   "sha256": "1ca25edf1c5d21dcb85353e66542c0c85b2c9b06c2a277ad28676e27c4fa59ec"
+   "file": "r/274/index.html",
+   "sha256": "12b1e23ee2faf2905eaf4ead0a09b85f051d2b12581317eb216fe6d403cda170"
   },
   "app": {
    "version": 56,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/273/pc.json",
-   "sha256": "bff36879183e8f54420a3750f1030f702aaeadfe90fd82b690023beca5a57424"
+   "file": "r/274/pc.json",
+   "sha256": "098d92faa778635ba0cb3e562a4495a88c231aae2a6b7037db30e8756a27f4fe"
   }
  }
 }
