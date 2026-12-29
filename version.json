@@ -1,10 +1,10 @@
 {
- "version": 276,
- "notes": "הוסרה השורה 'מומלצים בשבילך' מהבית",
+ "version": 277,
+ "notes": "תוקן: מה שהוסף ל'מארוול' במכשיר אחר לא הופיע בטלוויזיה",
  "android": {
   "code": {
-   "file": "r/276/index.html",
-   "sha256": "b764e3611f967755991746bd173bf9fc57467b749b5bf300cb188e2c1cd66bed"
+   "file": "r/277/index.html",
+   "sha256": "385e57b229b2a3a9eaa0c58ad0193ee5682a96f31ab9de636904614dfc4d8643"
   },
   "app": {
    "version": 56,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/276/pc.json",
-   "sha256": "33a98e3a32997a08e4c5067cfccf7dcddde464551f0bd7eab83a77e66e5ac955"
+   "file": "r/277/pc.json",
+   "sha256": "1626b070a57b50f3c125bb33052544d51ac1d141c17c8eec7b30e2a0040f621a"
   }
  }
 }
