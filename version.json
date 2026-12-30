@@ -1,10 +1,10 @@
 {
- "version": 278,
- "notes": "מסך הדירוגים: התמונה נמשכת לכל המסך, והלוגו של הסדרה במקום השם",
+ "version": 279,
+ "notes": "דירוגים בטלוויזיה ובמחשב: מתחילים מהצד ולא מהאמצע",
  "android": {
   "code": {
-   "file": "r/278/index.html",
-   "sha256": "1a31439431b2e6fb8cd6538282e28b525ebe5b4cd735df1c9a967558c9b9adf5"
+   "file": "r/279/index.html",
+   "sha256": "69ee1115090e7de01b473f904945b9f54f514efb01746b73c520bccc08758749"
   },
   "app": {
    "version": 56,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/278/pc.json",
-   "sha256": "3c6c4fc73245bbc13a28edaf52d69cb5c419ba4c4f952c0010f9dcc366402f56"
+   "file": "r/279/pc.json",
+   "sha256": "2851b36e5c7892b8a0c0e841ec888b7dbcad018bc2b10fc27c5e51733cfcaba8"
   }
  }
 }
