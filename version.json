@@ -1,10 +1,10 @@
 {
- "version": 289,
- "notes": "טריילרים להמשכים, ודף המשך קטן יותר בטלוויזיה",
+ "version": 290,
+ "notes": "בכניסה לחיפוש המקלדת נפתחת מיד",
  "android": {
   "code": {
-   "file": "r/289/index.html",
-   "sha256": "b6688c8465ff8cc1a039c0867ac14ef35d4cecaa1c5b3549925df0cbd3740a4f"
+   "file": "r/290/index.html",
+   "sha256": "fccac5eb55b008b2634ac742b7714541a8d52e9f449888807806029612e4e349"
   },
   "app": {
    "version": 58,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/289/pc.json",
-   "sha256": "b21e54f4f734c3444d6b86a7cef495dde88318adbfccfbfa6d62649105d09fc6"
+   "file": "r/290/pc.json",
+   "sha256": "9bb7f340de5f3105a81ccf6e09ae28e522439919d1e572197772488fd46ebf86"
   }
  }
 }
