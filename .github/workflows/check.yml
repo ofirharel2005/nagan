@@ -1,0 +1,32 @@
+name: Daily check
+on:
+  schedule:
+    - cron: '43 7 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm i --no-save --no-package-lock playwright && npx playwright install --with-deps chromium
+      - name: Check every screen (what fails is tried once more)
+        run: |
+          bad=0
+          t(){ echo "== $*"; timeout 600 "$@" > /tmp/out.txt 2>&1 || true; cat /tmp/out.txt; if ! grep -qx 'BAD 0' /tmp/out.txt; then echo "-- once more"; timeout 600 "$@" > /tmp/out.txt 2>&1 || true; cat /tmp/out.txt; grep -qx 'BAD 0' /tmp/out.txt || { bad=1; echo "::error::failed twice: $*"; }; fi; }
+          t node check/live.js
+          t node check/audit.js ui/index.html
+          t node check/chaos.js ui/index.html tv hang
+          t node check/chaos.js ui/index.html phone down
+          exit $bad
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: screens
+          path: /tmp/audit
+          retention-days: 7
