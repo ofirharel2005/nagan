@@ -20,5 +20,6 @@ apk=f'r/{v}/HanaganSheli.apk'
 code=int(re.search(r'versionCode (\d+)',open('android/app/build.gradle').read()).group(1))
 app={'version':code,'file':apk,'sha256':sha(apk)} if os.path.exists(apk) else old['android']['app']
 one=lambda f:{'file':f,'sha256':sha(f)}
-json.dump({'version':v,'notes':notes,'android':{'code':one(f'r/{v}/index.html'),'app':app},'windows':{'code':one(f'r/{v}/pc.json')}},open('version.json','w'),ensure_ascii=False,indent=1)
+back=old.get('back') if old.get('version')==v else ({'version':old['version'],**old['android']['code']} if old else None)
+json.dump({'version':v,'notes':notes,'back':back,'android':{'code':one(f'r/{v}/index.html'),'app':app},'windows':{'code':one(f'r/{v}/pc.json')}},open('version.json','w'),ensure_ascii=False,indent=1)
 P

@@ -1,10 +1,15 @@
 {
- "version": 295,
- "notes": "האפליקציה לא נתקעת יותר כששירות או הספק לא עונים",
+ "version": 296,
+ "notes": "כפתור תקן בעיה בהגדרות, וחזרה לגרסה הקודמת",
+ "back": {
+  "version": 295,
+  "file": "r/295/index.html",
+  "sha256": "abbb213bdf4d21f2760969b2dd8c483b50e2bf2bcf241ae793ca0e95b1ae9cd4"
+ },
  "android": {
   "code": {
-   "file": "r/295/index.html",
-   "sha256": "abbb213bdf4d21f2760969b2dd8c483b50e2bf2bcf241ae793ca0e95b1ae9cd4"
+   "file": "r/296/index.html",
+   "sha256": "dffb3ae79ba869a51e54b19742646b594084118743c063b59e4da8950bfa3bac"
   },
   "app": {
    "version": 58,
@@ -14,8 +19,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/295/pc.json",
-   "sha256": "8f6f0dc03ab846ed6ee27219199b353af16abc5cf7edfb2cfe2361f47f536086"
+   "file": "r/296/pc.json",
+   "sha256": "248ff3e60a7b5222575c192d93dd899989099709f0cdaec03ecb2fcd6e74d80b"
   }
  }
 }
