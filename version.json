@@ -1,10 +1,10 @@
 {
- "version": 286,
- "notes": "לחיצה על תיבת ההמשך פותחת את כל הפרטים",
+ "version": 287,
+ "notes": "פוסטר אמיתי במקום התמונה הכללית של הספק",
  "android": {
   "code": {
-   "file": "r/286/index.html",
-   "sha256": "692eff51869850738b46071c137d88ea145876708a49bda577afc76660223b05"
+   "file": "r/287/index.html",
+   "sha256": "5272fbd3c5e1b055b3e777d81140ff4362087ae6cda1b1bbb9f6ee00129e88e7"
   },
   "app": {
    "version": 57,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/286/pc.json",
-   "sha256": "cf5db5b9e908c540a5b44526cd0dfe9713215dee9b0ed1384215dd0801a6201b"
+   "file": "r/287/pc.json",
+   "sha256": "52dcf2ca2911f7f985460799ee886bf02895e87abe5374d993edade255c393f6"
   }
  }
 }
