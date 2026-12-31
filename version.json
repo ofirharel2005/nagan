@@ -1,10 +1,10 @@
 {
- "version": 290,
- "notes": "בכניסה לחיפוש המקלדת נפתחת מיד",
+ "version": 291,
+ "notes": "טריילרים להמשכים בכל השפות",
  "android": {
   "code": {
-   "file": "r/290/index.html",
-   "sha256": "fccac5eb55b008b2634ac742b7714541a8d52e9f449888807806029612e4e349"
+   "file": "r/291/index.html",
+   "sha256": "caea66306e5ee7dbe0bda148e62297950dd71edf10e422104b5bf4ea454e3270"
   },
   "app": {
    "version": 58,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/290/pc.json",
-   "sha256": "9bb7f340de5f3105a81ccf6e09ae28e522439919d1e572197772488fd46ebf86"
+   "file": "r/291/pc.json",
+   "sha256": "553eec8b82628113f7a7c41ec4d7548a81b16c62e0a5413d5b6d62c80d1d8279"
   }
  }
 }
