@@ -1,10 +1,10 @@
 {
- "version": 292,
- "notes": "טריילרים רק בעברית או באנגלית",
+ "version": 293,
+ "notes": "כתוביות בטריילרים בעברית או באנגלית",
  "android": {
   "code": {
-   "file": "r/292/index.html",
-   "sha256": "16df9973018c9b07373e82a4f66748b2fc9aec9ce2e229f762fb3dd90327b37d"
+   "file": "r/293/index.html",
+   "sha256": "0fe9c623109a105784acf60ef26e0a1398e8329fc17a0b3d697b0f765b18db82"
   },
   "app": {
    "version": 58,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/292/pc.json",
-   "sha256": "e8de048d6d0250fe9d1fadd27c39bc7325695f8eee6463a632ce248666199372"
+   "file": "r/293/pc.json",
+   "sha256": "d457a17494bd7c51e3f8e853e4f1ba2ce9ab81efdd5e4152af690d8267693b10"
   }
  }
 }
