@@ -42,6 +42,8 @@ public class MainActivity extends Activity {
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
+        // A trailer starts by itself after its button was pressed.
+        s.setMediaPlaybackRequiresUserGesture(false);
         s.setTextZoom(100);
         // Channel logos and posters are often served over plain http.
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);

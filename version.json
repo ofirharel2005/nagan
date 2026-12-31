@@ -1,21 +1,21 @@
 {
- "version": 288,
- "notes": "גם סרט המשך לסדרה מופיע",
+ "version": 289,
+ "notes": "טריילרים להמשכים, ודף המשך קטן יותר בטלוויזיה",
  "android": {
   "code": {
-   "file": "r/288/index.html",
-   "sha256": "0eb8ecc23326913dd81a3fa609068573667f96a61f8b9bd2cf2dfad6ddd04def"
+   "file": "r/289/index.html",
+   "sha256": "b6688c8465ff8cc1a039c0867ac14ef35d4cecaa1c5b3549925df0cbd3740a4f"
   },
   "app": {
-   "version": 57,
-   "file": "r/280/HanaganSheli.apk",
-   "sha256": "1ec28f99c466bca318713799fe7677fd3328a04e1e5173f4016304b7f5ad2469"
+   "version": 58,
+   "file": "r/289/HanaganSheli.apk",
+   "sha256": "4587ec0f776b5e1129b901626f092bd56172ac5b8977167d36517e2b8324ea8e"
   }
  },
  "windows": {
   "code": {
-   "file": "r/288/pc.json",
-   "sha256": "0eb4b691a48081c4850a2865841103563dddfc2b493ec2035263ea33a6a95370"
+   "file": "r/289/pc.json",
+   "sha256": "b21e54f4f734c3444d6b86a7cef495dde88318adbfccfbfa6d62649105d09fc6"
   }
  }
 }
