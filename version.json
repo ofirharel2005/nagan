@@ -1,10 +1,10 @@
 {
- "version": 283,
- "notes": "סרט שהגעת בו לכתוביות הסיום מסומן כנצפה",
+ "version": 284,
+ "notes": "בדף של סרט וסדרה: אם יש המשך, אם אין, ואם יש שמועות",
  "android": {
   "code": {
-   "file": "r/283/index.html",
-   "sha256": "0f3396c25a5f5c50ef8af801470fe49e0704508e89de825d5d65865aa8174b2e"
+   "file": "r/284/index.html",
+   "sha256": "67e06064282ccbf5c381bebf3b92fbc66913608f0920603049d612f5933e2b70"
   },
   "app": {
    "version": 57,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/283/pc.json",
-   "sha256": "e4df04c3a93a0105152368ff091065a23cce15b2bf8c3655e849572052e93a75"
+   "file": "r/284/pc.json",
+   "sha256": "f02af24b942f0c444f08dddbc3735a6991455e0dca9c6efb31937428902b6e90"
   }
  }
 }
