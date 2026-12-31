@@ -1,10 +1,10 @@
 {
- "version": 282,
- "notes": "Lunch no Akko-chan הוסר מקטגוריית האנימה",
+ "version": 283,
+ "notes": "סרט שהגעת בו לכתוביות הסיום מסומן כנצפה",
  "android": {
   "code": {
-   "file": "r/282/index.html",
-   "sha256": "3ba519050fab9c8f4893b1d80e64f9d4ea738989793df64671fb0aea3b001883"
+   "file": "r/283/index.html",
+   "sha256": "0f3396c25a5f5c50ef8af801470fe49e0704508e89de825d5d65865aa8174b2e"
   },
   "app": {
    "version": 57,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/282/pc.json",
-   "sha256": "d73d40f7cba243c0b2b5bc8806919a5986cde6cba3bd03f9e7668e40548c470e"
+   "file": "r/283/pc.json",
+   "sha256": "e4df04c3a93a0105152368ff091065a23cce15b2bf8c3655e849572052e93a75"
   }
  }
 }
