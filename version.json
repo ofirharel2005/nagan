@@ -1,10 +1,10 @@
 {
- "version": 285,
- "notes": "ז'אנרים לכל הסרטים והסדרות",
+ "version": 286,
+ "notes": "לחיצה על תיבת ההמשך פותחת את כל הפרטים",
  "android": {
   "code": {
-   "file": "r/285/index.html",
-   "sha256": "c4c6662dc0c88449a2500746190a0bdcc98010f6252998a15c930bb8e9f72120"
+   "file": "r/286/index.html",
+   "sha256": "692eff51869850738b46071c137d88ea145876708a49bda577afc76660223b05"
   },
   "app": {
    "version": 57,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/285/pc.json",
-   "sha256": "bddabd03fdbcde7f1aee1b574683875538abdc0d658caa2f144890ad29312394"
+   "file": "r/286/pc.json",
+   "sha256": "cf5db5b9e908c540a5b44526cd0dfe9713215dee9b0ed1384215dd0801a6201b"
   }
  }
 }
