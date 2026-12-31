@@ -1,10 +1,10 @@
 {
- "version": 280,
- "notes": "בנגן בטלוויזיה ובטלפון הסרגל נעלם מיד, בלי לרדת קודם למטה",
+ "version": 281,
+ "notes": "מסך הבית מתחלף כל 5 שעות",
  "android": {
   "code": {
-   "file": "r/280/index.html",
-   "sha256": "3250b85f65b4f3e98a883ef009a2d4790b58919789af78d2ef8c17ce789c42d1"
+   "file": "r/281/index.html",
+   "sha256": "50fcf7e9460bdc28b6687a9e4d90654a1a97a8d0f9dad858abc0e2f87621399f"
   },
   "app": {
    "version": 57,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/280/pc.json",
-   "sha256": "68d99823bb4b757ba00bae252166fe32e4e48912426b4653f6545ea48c4af188"
+   "file": "r/281/pc.json",
+   "sha256": "e390d6f477ab4b8447937bd029a8c6f40f03c8da4c48e12c9b5ff3ea65cc743a"
   }
  }
 }
