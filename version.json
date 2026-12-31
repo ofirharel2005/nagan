@@ -1,21 +1,21 @@
 {
- "version": 279,
- "notes": "דירוגים בטלוויזיה ובמחשב: מתחילים מהצד ולא מהאמצע",
+ "version": 280,
+ "notes": "בנגן בטלוויזיה ובטלפון הסרגל נעלם מיד, בלי לרדת קודם למטה",
  "android": {
   "code": {
-   "file": "r/279/index.html",
-   "sha256": "69ee1115090e7de01b473f904945b9f54f514efb01746b73c520bccc08758749"
+   "file": "r/280/index.html",
+   "sha256": "3250b85f65b4f3e98a883ef009a2d4790b58919789af78d2ef8c17ce789c42d1"
   },
   "app": {
-   "version": 56,
-   "file": "r/273/HanaganSheli.apk",
-   "sha256": "104f1de0a5c403fe6947d8a7aefc650effccc93151bc232855674288c5b1ff1d"
+   "version": 57,
+   "file": "r/280/HanaganSheli.apk",
+   "sha256": "1ec28f99c466bca318713799fe7677fd3328a04e1e5173f4016304b7f5ad2469"
   }
  },
  "windows": {
   "code": {
-   "file": "r/279/pc.json",
-   "sha256": "2851b36e5c7892b8a0c0e841ec888b7dbcad018bc2b10fc27c5e51733cfcaba8"
+   "file": "r/280/pc.json",
+   "sha256": "68d99823bb4b757ba00bae252166fe32e4e48912426b4653f6545ea48c4af188"
   }
  }
 }

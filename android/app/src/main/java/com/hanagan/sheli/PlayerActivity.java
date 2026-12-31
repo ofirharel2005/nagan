@@ -192,6 +192,8 @@ public class PlayerActivity extends Activity {
         findViewById(R.id.custom_compress).setOnClickListener(v -> finish());
         view.setShowRewindButton(!live);
         view.setShowFastForwardButton(!live);
+        // gone at once: the library's own hiding first slid the bar down and took another couple of seconds
+        view.setControllerAnimationEnabled(false);
         // the controls go by themselves: on a TV 10 seconds after the last key, on a phone after the page's time
         if (getPackageManager().hasSystemFeature("android.software.leanback")) view.setControllerShowTimeoutMs(10_000);
         else if (hideMs > 0) view.setControllerShowTimeoutMs(hideMs);
