@@ -1,10 +1,10 @@
 {
- "version": 284,
- "notes": "בדף של סרט וסדרה: אם יש המשך, אם אין, ואם יש שמועות",
+ "version": 285,
+ "notes": "ז'אנרים לכל הסרטים והסדרות",
  "android": {
   "code": {
-   "file": "r/284/index.html",
-   "sha256": "67e06064282ccbf5c381bebf3b92fbc66913608f0920603049d612f5933e2b70"
+   "file": "r/285/index.html",
+   "sha256": "c4c6662dc0c88449a2500746190a0bdcc98010f6252998a15c930bb8e9f72120"
   },
   "app": {
    "version": 57,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/284/pc.json",
-   "sha256": "f02af24b942f0c444f08dddbc3735a6991455e0dca9c6efb31937428902b6e90"
+   "file": "r/285/pc.json",
+   "sha256": "bddabd03fdbcde7f1aee1b574683875538abdc0d658caa2f144890ad29312394"
   }
  }
 }
