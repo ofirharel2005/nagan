@@ -1,10 +1,10 @@
 {
- "version": 281,
- "notes": "מסך הבית מתחלף כל 5 שעות",
+ "version": 282,
+ "notes": "Lunch no Akko-chan הוסר מקטגוריית האנימה",
  "android": {
   "code": {
-   "file": "r/281/index.html",
-   "sha256": "50fcf7e9460bdc28b6687a9e4d90654a1a97a8d0f9dad858abc0e2f87621399f"
+   "file": "r/282/index.html",
+   "sha256": "3ba519050fab9c8f4893b1d80e64f9d4ea738989793df64671fb0aea3b001883"
   },
   "app": {
    "version": 57,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/281/pc.json",
-   "sha256": "e390d6f477ab4b8447937bd029a8c6f40f03c8da4c48e12c9b5ff3ea65cc743a"
+   "file": "r/282/pc.json",
+   "sha256": "d73d40f7cba243c0b2b5bc8806919a5986cde6cba3bd03f9e7668e40548c470e"
   }
  }
 }
