@@ -1,10 +1,10 @@
 {
- "version": 293,
- "notes": "כתוביות בטריילרים בעברית או באנגלית",
+ "version": 294,
+ "notes": "נגן הטריילרים כמו הנגן של הסרטים",
  "android": {
   "code": {
-   "file": "r/293/index.html",
-   "sha256": "0fe9c623109a105784acf60ef26e0a1398e8329fc17a0b3d697b0f765b18db82"
+   "file": "r/294/index.html",
+   "sha256": "f89ecf4f51f996e7a5ea548a7bdb5deccbf8f1aaf8c9a688280405189248bea5"
   },
   "app": {
    "version": 58,
@@ -14,8 +14,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/293/pc.json",
-   "sha256": "d457a17494bd7c51e3f8e853e4f1ba2ce9ab81efdd5e4152af690d8267693b10"
+   "file": "r/294/pc.json",
+   "sha256": "c649705b086f2e7967bf1f916dacdc8b2741078b710c13263e3febf8210a847f"
   }
  }
 }
