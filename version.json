@@ -1,15 +1,15 @@
 {
- "version": 308,
- "notes": "במחשב: עומדים עם העכבר על סדרה או סרט, והם מופיעים בגדול למעלה עם כל הפרטים",
+ "version": 309,
+ "notes": "במחשב: מה שעומדים עליו עם העכבר מופיע בתמונה ענקית, כמו בטלוויזיה",
  "back": {
-  "version": 307,
-  "file": "r/307/index.html",
-  "sha256": "8d17b8349e9676e2e37050951bcf69eb2f11e54f6444ca9cc282878a9262a5bc"
+  "version": 308,
+  "file": "r/308/index.html",
+  "sha256": "11247c7307665c143db1d53bddbc9ec252c9027de22ed1a75489ff78663d9960"
  },
  "android": {
   "code": {
-   "file": "r/308/index.html",
-   "sha256": "11247c7307665c143db1d53bddbc9ec252c9027de22ed1a75489ff78663d9960"
+   "file": "r/309/index.html",
+   "sha256": "e2c0432b0df3c44f923ef7e0ec2ef555943a29c51f6990b88864a3fa47e67bd1"
   },
   "app": {
    "version": 58,
@@ -19,8 +19,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/308/pc.json",
-   "sha256": "54084b86159a95c27cb567b17c7a527942b61cc4dea1fe6a732cfa10da8c3857"
+   "file": "r/309/pc.json",
+   "sha256": "d576dd707b009c514192b78804c8e01c5cb10a74eab0a7bc48467d0f5dff262e"
   }
  }
 }
