@@ -11,8 +11,8 @@ android {
         applicationId "com.hanagan.sheli"
         minSdk 21
         targetSdk 34
-        versionCode 58
-        versionName "55"
+        versionCode 59
+        versionName "56"
     }
     // A fixed key, so that a newer version installs over an older one.
     signingConfigs {
@@ -40,5 +40,4 @@ dependencies {
     implementation "androidx.media3:media3-exoplayer:1.4.1"
     implementation "androidx.media3:media3-exoplayer-hls:1.4.1"
     implementation "androidx.media3:media3-ui:1.4.1"
-    implementation "androidx.media3:media3-effect:1.4.1"
 }

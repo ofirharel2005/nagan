@@ -195,18 +195,24 @@
             android:scaleType="fitCenter"
             android:src="@drawable/ic_audio"
             android:tint="@color/btn_icon" />
-        <ImageButton
-            android:id="@+id/custom_enhance"
-            android:contentDescription="שיפור תמונה"
+        <TextView
+            android:id="@+id/custom_quality"
+            android:contentDescription="איכות"
                 android:nextFocusUp="@id/exo_progress"
-            android:layout_width="46dp"
+            android:layout_width="wrap_content"
             android:layout_height="46dp"
-            android:background="@drawable/bg_btn_focus"
+            android:minWidth="46dp"
+            android:background="@drawable/bg_word_focus"
+            android:clickable="true"
             android:focusable="true"
-            android:padding="11dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_enhance"
-            android:tint="@color/btn_icon" />
+            android:gravity="center"
+            android:maxLines="1"
+            android:paddingStart="7dp"
+            android:paddingEnd="7dp"
+            android:text="איכות"
+            android:textColor="@color/btn_icon"
+            android:textSize="14sp"
+            android:textStyle="bold" />
         <ImageButton
             android:id="@+id/custom_night"
             android:contentDescription="מצב לילה"

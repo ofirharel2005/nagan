@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="318">
+<meta name="ui-version" content="319">
 <script>window.oldPage=function(){var R="https://raw.githubusercontent.com/ofirharel2005/nagan/main/";return fetch(R+"version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){return fetch(R+j.back.file)}).then(function(r){if(!r.ok)throw 0;return r.text()})}</script>
 <script>/* a version that went wrong: the one before it, kept on the device by the "תקן בעיה" button, is opened in its place until a newer one comes.
    It stands by itself, so it works even when the rest of the code does not */
@@ -1838,13 +1838,13 @@ function playNow(items,index,restart){
  if(restart!="go"&&needsRecap(items,index)){if(stack.at(-1)?.name!="recap")open("recap",{items,index});return}
  if(restart=="go")restart=false;
  /* The number is looked up before the player opens: on Android this page sleeps while a film plays. A short wait, once for a title. */
- const it=items[index],ep=it.kind=="ep",nameless=it.kind!="live"&&!knownName(it)&&!nameAsked.has(rateKey(it)),pic=it.kind=="live"?null:logoPic(it),noLogo=!!pic&&pic.v===undefined&&!logoWaited.has(rateKey(it));
- if(nameless||noLogo||ep&&(!introId(it)||!malRows)){
+ const it=items[index],ep=it.kind=="ep",nameless=it.kind!="live"&&!knownName(it)&&!nameAsked.has(rateKey(it)),pic=it.kind=="live"?null:logoPic(it),noLogo=!!pic&&pic.v===undefined&&!logoWaited.has(rateKey(it)),ver=verAsks[rateKey(it)],verWait=ver&&!ver.done;
+ if(verWait||nameless||noLogo||ep&&(!introId(it)||!malRows)){
   if(playWait)return;
   playWait=true;
   let go=()=>{go=()=>{};playWait=false;startPlay(items,index,restart)};
   setTimeout(()=>go(),3000);
-  Promise.all([ep&&loadMal().catch(()=>{}),noLogo&&(logoWaited.add(rateKey(it)),pic.p),nameless?learnName(it).catch(()=>{}):ep&&!introId(it)&&rateOf(it).catch(()=>{})]).then(()=>go());
+  Promise.all([verWait&&ver,ep&&loadMal().catch(()=>{}),noLogo&&(logoWaited.add(rateKey(it)),pic.p),nameless?learnName(it).catch(()=>{}):ep&&!introId(it)&&rateOf(it).catch(()=>{})]).then(()=>go());
   return;
  }
  startPlay(items,index,restart);
@@ -1867,10 +1867,37 @@ async function learnName(i){
  const d=await tmdb(key,(b.kind=="series"?"/tv/":"/movie/")+id,"language=en-US").catch(()=>null),n=d&&(d.name||d.title);
  if(n){const all=store.get("mainNames",{});all[k]=n;const ks=Object.keys(all);if(ks.length>1500)delete all[ks[0]];store.set("mainNames",all)}
 }
+/* ---------- the same film or series in more than one copy ----------
+   The provider has one file for each entry, in one quality. Sometimes the same title is there twice; then the player can move between the copies, from
+   the same second. What the provider says of the size of the picture is shown, and the player shows the true one of what is playing */
+const verKept={},verAsks={},QUALS=/(^|[\s\[(|_-])(4k|uhd|fhd|hd|sd|2160p?|1440p?|1080p?|720p?|480p?|hevc|x26[45]|h\.?26[45]|hdr10?|web-?dl|bluray)(?=$|[\s\])|_-])/gi;
+const verName=(n,y)=>{const t=String(n||"").replace(QUALS,"$1 "),yr=+(t.match(/[([](\d{4})[)\]]/)||[])[1]||+y||0;return{b:bare(t.replace(/[([]\d{4}[)\]]/g," ")),y:yr,dub:/מדובב|dubbed/i.test(t)}};
+const sizeIn=v=>({w:+v?.width||+v?.coded_width||0,h:+v?.height||+v?.coded_height||0});
+function findVersions(i,d){
+ const k=rateKey(i),kind=i.kind;if(kind!="vod"&&kind!="series")return Promise.resolve();
+ return verAsks[k]??=(async()=>{
+  const idn=KIND[kind].id,me=verName(i.name,i.year),word=String(i.name).replace(/[([]\d{4}[)\]]/g," ").split(/[^\p{L}\p{N}]+/u).sort((a,b)=>b.length-a.length)[0]||"",tm=+i.tmdb||+(d?.info?.tmdb_id||d?.info?.tmdb)||0;if(!me.b||word.length<2)return;
+  const same=list(await fullList(kind)).filter(x=>{
+   if(String(x[idn])==String(i.id))return false;const xt=+(x.tmdb||x.tmdb_id)||0;if(!(tm&&xt==tm)&&!String(x.name).includes(word))return false;
+   const o=verName(x.name,(String(x.releaseDate||x.release_date||"").match(/\d{4}/)||[])[0]||x.year);if(o.dub!=me.dub)return false;return tm&&xt?tm==xt:o.b==me.b&&!!o.y&&o.y==me.y;
+  }).slice(0,4);if(!same.length)return;
+  const got=await Promise.all(same.map(x=>api(kind=="series"?"get_series_info":"get_vod_info",kind=="series"?{series_id:x[idn]}:{vod_id:x[idn]}).then(j=>({x,j})).catch(()=>null)));
+  verKept[k]=[{x:{[idn]:i.id,name:i.name,container_extension:i.ext},j:d},...got.filter(Boolean)].map(({x,j})=>({id:String(x[idn]),name:String(x.name||""),ext:j?.movie_data?.container_extension||x.container_extension||"mp4",v:sizeIn([].concat(j?.info?.video||[])[0]),eps:kind=="series"?list(j?.episodes).flat():null}));
+ })().catch(()=>{delete verAsks[k]}).finally(()=>{if(verAsks[k])verAsks[k].done=true});
+}
+/* for the player: every copy of this film or episode, the one of this entry first. Nothing when there is only one */
+function versionsOf(i){
+ const l=i.kind=="live"?null:verKept[rateKey(i)];if(!l)return[];
+ const out=l.map((o,n)=>{
+  if(i.kind=="vod")return{id:o.id,name:o.name,...o.v,urls:n?webUrls({...i,id:o.id,ext:o.ext}):urls(i)};
+  const e=n?o.eps.find(e=>(+e.season||1)==+i.s&&+e.episode_num==+i.n):{id:i.id,container_extension:i.ext,info:o.eps.find(e=>String(e.id)==String(i.id))?.info};
+  return e&&{id:o.id,name:o.name,...sizeIn([].concat(e.info?.video||[])[0]),urls:n?webUrls({...i,id:e.id,ext:e.container_extension||"mp4"}):urls(i)}}).filter(Boolean);
+ return out.length>1?out:[];
+}
 function startPlay(items,index,restart){
  playing=Object.fromEntries(items.map(i=>[i.key,i]));
  const live=items[index].kind=="live";
- const req={index,live,hide:1200,logos:live?[]:[logoData(logoPics.get(rateKey(items[index]))?.v),...logosOf(items[index])].filter(Boolean),anime:!!items[index].parent&&isAnime(items[index].parent),items:items.map(i=>{const h=hist[i.key],inf=i.kind=="ep"&&i.parent?epInfo(i.parent,i.s,i.n):{};return{key:i.key,title:i.full||i.name,show:live?i.name||"":mainName(i),line2:[i.kind=="ep"?`S${i.s} E${i.n}`+(i.name&&!i.name.startsWith("פרק")?" • "+i.name:""):"",live?"":smallName(i)].filter(Boolean).join(" • "),urls:urls(i),tmdb:i.tmdb||0,imdb:introId(i),mal:malOf(i),askip:ANIME_SKIP,season:i.s||0,episode:i.n||0,thumb:inf.img||"",ename:inf.name||"",eplot:inf.plot||"",start:h&&!live&&!done(h)&&!(restart&&i==items[index])?h.pos:0}})};
+ const req={index,live,hide:1200,picked:live?"":store.get("verPick",{})[rateKey(items[index])]||"",logos:live?[]:[logoData(logoPics.get(rateKey(items[index]))?.v),...logosOf(items[index])].filter(Boolean),anime:!!items[index].parent&&isAnime(items[index].parent),items:items.map(i=>{const h=hist[i.key],inf=i.kind=="ep"&&i.parent?epInfo(i.parent,i.s,i.n):{};return{key:i.key,title:i.full||i.name,show:live?i.name||"":mainName(i),line2:[i.kind=="ep"?`S${i.s} E${i.n}`+(i.name&&!i.name.startsWith("פרק")?" • "+i.name:""):"",live?"":smallName(i)].filter(Boolean).join(" • "),urls:urls(i),versions:versionsOf(i),tmdb:i.tmdb||0,imdb:introId(i),mal:malOf(i),askip:ANIME_SKIP,season:i.s||0,episode:i.n||0,thumb:inf.img||"",ename:inf.name||"",eplot:inf.plot||"",start:h&&!live&&!done(h)&&!(restart&&i==items[index])?h.pos:0}})};
  playedAt=Date.now();if(window.Native)Native.play(JSON.stringify(req));else toast("הניגון עובד רק באפליקציה המותקנת");
 }
 /* the night mode closed the player because nobody answered: said until a key is pressed, for whoever wakes up to it */
@@ -1883,6 +1910,8 @@ function sleptNote(r){
 window.onPlayed=json=>{
  const r=JSON.parse(json);
  if(r.slept)sleptNote(r);
+ /* the copy that was chosen is the one that opens the next time too */
+ if(r.picked!=null&&playing[r.last]&&verKept[rateKey(playing[r.last])]){const all=store.get("verPick",{}),k=rateKey(playing[r.last]);if(r.picked)all[k]=String(r.picked);else delete all[k];const ks=Object.keys(all);if(ks.length>300)delete all[ks[0]];store.set("verPick",all)}
  for(const[k,p]of Object.entries(r.positions))if(playing[k]&&(p.pos>15000||hist[k])){hist[k]={item:playing[k],pos:p.pos,dur:p.dur,at:Date.now()+(k==r.last?1:0)};report(playing[k],p.pos,p.dur);scheduleState()}
  const old=Object.entries(hist).sort((a,b)=>b[1].at-a[1].at);
  hist=Object.fromEntries(old.slice(0,400));
@@ -4189,7 +4218,7 @@ const S={
   };
   draw({},true);focusMain();
   const r=await api("get_vod_info",{vod_id:i.id}).catch(()=>null);
-  if(ok()){if(r?.movie_data?.container_extension)i.ext=r.movie_data.container_extension;draw(r?.info||{})}
+  if(ok()){if(r?.movie_data?.container_extension)i.ext=r.movie_data.container_extension;findVersions(i,r);draw(r?.info||{})}
  },
  async show(v,ok){
   const i=v.item,title=el("div","sp",`<div class="hero${wideOf(i)?"":" loading"}">${wideOf(i)?bigPic(i,""):""}<div class="shade"></div><button class="round back-btn" aria-label="חזרה">${svg("back")}</button><div class="info"><h1 dir="auto">${esc(i.name)}</h1></div></div>`),wait=note("טוען…");
@@ -4197,7 +4226,7 @@ const S={
   const plain=()=>{clearTimeout(title._wait);title.replaceWith(head(i.name))};
   /* when the provider does not answer, the page says so and offers a retry, instead of staying on "loading" */
   let r;try{r=await api("get_series_info",{series_id:i.id})}catch{if(ok()){plain();main.append(note("לא הצלחתי לטעון את הסדרה כרגע.",()=>render()))}return}
-  if(!ok())return;wait.remove();
+  if(!ok())return;wait.remove();findVersions(i,r);
   const d=r.info||{},seasons={},extra={};
   let wlEp={},wlSt="";
   for(const e of list(r.episodes).flat())(seasons[e.season??1]??=[]).push(e);
@@ -4436,7 +4465,7 @@ const S={
    reel.remove();
   };
   const load=async my=>{const i=v.i,r=await api(i.kind=="series"?"get_series_info":"get_vod_info",i.kind=="series"?{series_id:i.id}:{vod_id:i.id}).catch(()=>null);
-   if(my!=turn||!ok())return;if(r?.movie_data?.container_extension)i.ext=r.movie_data.container_extension;draw(i,r?.info||{},false)};
+   if(my!=turn||!ok())return;if(r?.movie_data?.container_extension)i.ext=r.movie_data.container_extension;if(r)findVersions(i,r);draw(i,r?.info||{},false)};
   let page=null;
   const draw=(i,d,wait)=>{
    const at=document.activeElement?.dataset?.k,reel=main.querySelector(".reel"),back=[].concat(d.backdrop_path||[])[0]||"",wide=wideOf(i),old=page;

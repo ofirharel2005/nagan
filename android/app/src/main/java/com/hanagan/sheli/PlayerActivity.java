@@ -14,8 +14,6 @@ import androidx.media3.ui.DefaultTimeBar;
 import androidx.media3.ui.TimeBar;
 import java.util.Collections;
 import androidx.media3.common.ColorInfo;
-import androidx.media3.exoplayer.DecoderReuseEvaluation;
-import androidx.media3.exoplayer.analytics.AnalyticsListener;
 import java.util.HashMap;
 import android.widget.TextView;
 import android.widget.FrameLayout;
@@ -62,6 +60,7 @@ import androidx.media3.common.Format;
 import androidx.media3.common.TrackSelectionOverride;
 import androidx.media3.common.TrackSelectionParameters;
 import androidx.media3.common.Tracks;
+import androidx.media3.common.VideoSize;
 import android.graphics.Typeface;
 
 import org.json.JSONArray;
@@ -120,6 +119,7 @@ public class PlayerActivity extends Activity {
             items = r.getJSONArray("items");
             index = state != null ? state.getInt("index") : r.getInt("index");
             live = r.optBoolean("live");
+            picked = state != null ? state.getString("picked", "") : r.optString("picked");
             hideMs = r.optInt("hide", 0);
             start = state != null ? state.getLong("start") : items.getJSONObject(index).optLong("start");
         } catch (JSONException | NullPointerException e) {
@@ -161,9 +161,8 @@ public class PlayerActivity extends Activity {
         findViewById(R.id.custom_pip).setOnClickListener(pip);
         findViewById(R.id.custom_pip2).setOnClickListener(pip);
         findViewById(R.id.custom_group).setOnClickListener(v -> note("לא זמין במכשיר הזה"));
-        enhance = getSharedPreferences("player", MODE_PRIVATE).getBoolean("enhance", false);
-        findViewById(R.id.custom_enhance).setOnClickListener(v -> toggleEnhance());
-        paintEnhance();
+        quality = findViewById(R.id.custom_quality);
+        quality.setOnClickListener(v -> showSide("quality"));
         findViewById(R.id.custom_night).setOnClickListener(v -> showSide("night"));
         openNight();
         findViewById(R.id.custom_next).setOnClickListener(v -> move(1));
@@ -312,6 +311,11 @@ public class PlayerActivity extends Activity {
             }
 
             @Override
+            public void onVideoSizeChanged(VideoSize size) {
+                paintQuality();
+            }
+
+            @Override
             public void onPlaybackStateChanged(int state) {
                 if (state == Player.STATE_READY && live) failures = 0;
                 if (state == Player.STATE_ENDED) {
@@ -321,12 +325,6 @@ public class PlayerActivity extends Activity {
                 }
             }
         });
-        enhancing = enhance && !enhanceBlocked;
-        firstFrame = false;
-        if (enhancing) {
-            player.setVideoEffects(Collections.singletonList(new SharpPicture()));
-            watchEnhance(player);
-        }
         view.setPlayer(new Controls(player));
     }
 
@@ -366,33 +364,12 @@ public class PlayerActivity extends Activity {
             seekWaits(false);
             return false;
         }
-        if (enhancing) enhanceBlocked = true; // the better picture may be what holds it
         seekWaits(true);
         reopen();
         return true;
     }
 
-    // ---- the better picture: SharpPicture draws every frame. It can only be put in before a player starts, so the
-    // button opens a new player at the same place. If the device cannot do it, it goes off and the film goes on.
-    private boolean enhance, enhancing, enhanceBlocked, firstFrame;
-
-    private void toggleEnhance() {
-        enhance = !enhance;
-        enhanceBlocked = false;
-        getSharedPreferences("player", MODE_PRIVATE).edit().putBoolean("enhance", enhance).apply();
-        if (enhance) SharpPicture.halfUntil = SystemClock.elapsedRealtime() + 9000; // with the time the player takes to open
-        Toast.makeText(this, enhance ? "שיפור תמונה פועל. לכמה שניות: שמאל רגיל, ימין משופר" : "שיפור תמונה: כבוי", Toast.LENGTH_LONG).show();
-        reopen();
-    }
-
-    private void paintEnhance() {
-        // full stars while it works, outlines while it is off; the colour says only where the remote is
-        ((ImageView) findViewById(R.id.custom_enhance)).setImageResource(
-                enhance && !enhanceBlocked ? R.drawable.ic_enhance : R.drawable.ic_enhance_off);
-    }
-
     private void reopen() {
-        paintEnhance();
         if (player == null) return;
         boolean paused = !player.getPlayWhenReady();
         TrackSelectionParameters tracks = player.getTrackSelectionParameters();
@@ -407,51 +384,116 @@ public class PlayerActivity extends Activity {
         if (paused) player.pause();
     }
 
-    /** Goes back to the regular picture until the button is pressed again or the player is opened again. */
-    private void stopEnhance(ExoPlayer from, String why) {
-        handler.post(() -> {
-            if (player != from || !enhancing || enhanceBlocked) return;
-            enhanceBlocked = true;
-            note(why);
-            reopen();
-        });
+    // ---- the quality: what the picture really is, and the other copies of the same film that the provider has. A copy is only
+    // another file; nothing here changes the picture itself.
+    private TextView quality;
+    private String picked = ""; // the copy the viewer chose; empty: the one of this entry
+
+    private static String sizeName(int w, int h) {
+        if (w <= 0 && h <= 0) return "";
+        if (w >= 3200 || h >= 1800) return "4K";
+        if (w >= 2300 || h >= 1300) return "2K";
+        if (w >= 1700 || h >= 1000) return "1080p";
+        if (w >= 1200 || h >= 700) return "720p";
+        if (h >= 560) return "576p";
+        if (w >= 800 || h >= 460) return "480p";
+        return Math.max(h, 1) + "p";
     }
 
-    private void watchEnhance(ExoPlayer mine) {
-        mine.addAnalyticsListener(new AnalyticsListener() {
-            private long since;
-            private int dropped;
+    private static String codecName(Format f) {
+        String m = f == null || f.sampleMimeType == null ? "" : f.sampleMimeType;
+        if (m.endsWith("hevc")) return "H.265";
+        if (m.endsWith("avc")) return "H.264";
+        if (m.endsWith("av01")) return "AV1";
+        if (m.endsWith("dolby-vision")) return "Dolby Vision";
+        return "";
+    }
 
-            @Override
-            public void onVideoInputFormatChanged(EventTime t, Format f, DecoderReuseEvaluation r) {
-                if (ColorInfo.isTransferHdr(f.colorInfo) || f.height > 1100)
-                    stopEnhance(mine, "הסרטון הזה כבר באיכות גבוהה, אין צורך בשיפור");
-            }
+    private void paintQuality() {
+        if (quality == null || player == null) return;
+        VideoSize v = player.getVideoSize();
+        String name = sizeName(v.width, v.height);
+        JSONObject now = versions().optJSONObject(version());
+        if (now != null && v.width > 0) try { // what was seen once is known from now on
+            now.put("w", v.width).put("h", v.height);
+        } catch (JSONException ignored) { /* only the label */ }
+        quality.setText(name.isEmpty() ? "איכות" : name);
+        quality.setContentDescription("איכות " + name);
+    }
 
-            @Override
-            public void onRenderedFirstFrame(EventTime t, Object output, long time) {
-                firstFrame = true;
-            }
+    private JSONArray versions() {
+        JSONObject item = items.optJSONObject(index);
+        JSONArray all = item == null ? null : item.optJSONArray("versions");
+        return all == null ? new JSONArray() : all;
+    }
 
-            @Override
-            public void onPlaybackStateChanged(EventTime t, int state) {
-                // playing with no picture: the device does not support it
-                if (state == Player.STATE_READY && !firstFrame) handler.postDelayed(() -> {
-                    if (player == mine && !firstFrame && mine.getPlaybackState() == Player.STATE_READY)
-                        stopEnhance(mine, "שיפור התמונה לא נתמך במכשיר הזה");
-                }, 6000);
-            }
+    /** The addresses of what should play now: those of the chosen copy when this item has it, otherwise its own. */
+    private JSONArray addresses(JSONObject item) throws JSONException {
+        JSONArray all = versions();
+        for (int i = 1; i < all.length() && !picked.isEmpty(); i++)
+            if (picked.equals(all.getJSONObject(i).optString("id"))) return all.getJSONObject(i).getJSONArray("urls");
+        return item.getJSONArray("urls");
+    }
 
-            @Override
-            public void onDroppedVideoFrames(EventTime t, int count, long elapsedMs) {
-                if (t.realtimeMs - since > 15000) {
-                    since = t.realtimeMs;
-                    dropped = 0;
-                }
-                dropped += count;
-                if (dropped > 90) stopEnhance(mine, "שיפור התמונה כבה: המכשיר לא מספיק מהיר בשבילו");
+    /** Which of the copies is playing: 0 is the one of this entry. */
+    private int version() {
+        JSONArray all = versions();
+        for (int i = 1; i < all.length() && !picked.isEmpty(); i++)
+            if (picked.equals(all.optJSONObject(i).optString("id"))) return i;
+        return 0;
+    }
+
+    private void pickVersion(String id) {
+        if (!live && player.getCurrentPosition() > 0) start = player.getCurrentPosition();
+        boolean paused = !player.getPlayWhenReady();
+        picked = id;
+        source = 0;
+        failures = 0;
+        seekWaits(false);
+        load();
+        if (paused) player.pause();
+    }
+
+    private void qualityRows() {
+        VideoSize v = player.getVideoSize();
+        Format f = player.getVideoFormat();
+        String name = sizeName(v.width, v.height);
+        sideTitle.setText("איכות");
+        JSONArray all = versions();
+        // one stream with several qualities in it (some channels)
+        for (Tracks.Group g : player.getCurrentTracks().getGroups()) {
+            int n = g.getMediaTrackGroup().length;
+            if (g.getType() != C.TRACK_TYPE_VIDEO || n < 2) continue;
+            boolean forced = player.getTrackSelectionParameters().overrides.containsKey(g.getMediaTrackGroup());
+            leftRows.add(new Row("אוטומטי", !forced, false, () -> player.setTrackSelectionParameters(
+                    player.getTrackSelectionParameters().buildUpon().clearOverridesOfType(C.TRACK_TYPE_VIDEO).build())));
+            for (int i = 0; i < n; i++) {
+                if (!g.isTrackSupported(i)) continue;
+                final Tracks.Group group = g;
+                final int track = i;
+                Format t = g.getTrackFormat(i);
+                leftRows.add(new Row(sizeName(t.width, t.height) + (t.bitrate > 0 ? "  " + Math.round(t.bitrate / 100000f) / 10f + " Mbps" : ""),
+                        forced && g.isTrackSelected(i), false, () -> chooseTrack(group, track)));
             }
-        });
+        }
+        List<String> facts = new ArrayList<>();
+        if (!name.isEmpty()) facts.add(v.width + "\u00D7" + v.height);
+        if (!codecName(f).isEmpty()) facts.add(codecName(f));
+        if (f != null && ColorInfo.isTransferHdr(f.colorInfo)) facts.add("HDR");
+        if (all.length() > 1) {
+            int now = version();
+            for (int i = 0; i < all.length(); i++) {
+                JSONObject o = all.optJSONObject(i);
+                String size = i == now ? name : sizeName(o.optInt("w"), o.optInt("h"));
+                final String id = i == 0 ? "" : o.optString("id");
+                leftRows.add(new Row("גרסה " + (i + 1) + (size.isEmpty() ? "" : ":  " + size), i == now, false,
+                        i == now ? null : () -> pickVersion(id)));
+            }
+        } else if (leftRows.isEmpty()) {
+            leftRows.add(new Row(name.isEmpty() ? "עוד לא ידוע" : name, !name.isEmpty(), true, null));
+            leftRows.add(new Row(live ? "לערוץ הזה יש איכות אחת" : "אצל הספק יש רק את הגרסה הזאת", false, true, null));
+        }
+        if (!facts.isEmpty()) leftRows.add(new Row("\u200Fמתנגן עכשיו: \u2066" + String.join(" · ", facts) + "\u2069", false, true, null));
     }
 
     // ---- the night mode: a levelled sound (NightSound), warmer and darker colours, and a question when nobody touched the
@@ -646,6 +688,8 @@ public class PlayerActivity extends Activity {
                 leftRows.add(new Row(name, Math.abs(now - v) < 0.01f, false,
                         () -> player.setPlaybackParameters(new PlaybackParameters(speed))));
             }
+        } else if (sideKind.equals("quality")) {
+            qualityRows();
         } else if (sideKind.equals("night")) {
             sideTitle.setText("מצב לילה");
             leftRows.add(new Row("פועל", night, true, () -> setNight(true)));
@@ -1017,7 +1061,8 @@ public class PlayerActivity extends Activity {
         closeEar();
         try {
             JSONObject item = items.getJSONObject(index);
-            JSONArray urls = item.getJSONArray("urls");
+            JSONArray urls = addresses(item);
+            paintQuality();
             title.setText(item.optString("show", item.optString("title")));
             subline.setText(item.optString("line2"));
             error.setVisibility(View.GONE);
@@ -1433,16 +1478,19 @@ public class PlayerActivity extends Activity {
 
     /** Tries the item's other address, waits and tries again, and only then gives up with a message. */
     private void failed(PlaybackException e) {
-        // with the better picture on, any fault that is not the network's is first tried again without it
-        if (enhancing && !enhanceBlocked && e != null && (e.errorCode < 2000 || e.errorCode >= 3000)) {
-            stopEnhance(player, "שיפור התמונה לא נתמך במכשיר הזה");
-            return;
-        }
         if (!live && player.getCurrentPosition() > 0) start = player.getCurrentPosition();
         failures++;
         source++;
         if (failures <= (live ? 6 : 2)) {
             handler.postDelayed(this::load, failures == 1 ? 0 : 2000);
+            return;
+        }
+        if (version() > 0) { // the other copy does not play: back to the one of this entry
+            note("הגרסה הזאת לא עובדת, חזרנו לגרסה הראשונה");
+            picked = "";
+            source = 0;
+            failures = 0;
+            load();
             return;
         }
         String why = "הניגון נכשל.";
@@ -1509,6 +1557,7 @@ public class PlayerActivity extends Activity {
                 r.put("last", items.getJSONObject(slept && !live && awakeIndex >= 0 ? awakeIndex : index).getString("key"));
                 if (slept) r.put("slept", true);
                 r.put("positions", positions);
+                r.put("picked", picked);
                 result = r.toString();
             } catch (JSONException ignored) {
                 // the lists simply keep the older positions
@@ -1522,6 +1571,7 @@ public class PlayerActivity extends Activity {
         super.onSaveInstanceState(out);
         out.putInt("index", index);
         out.putLong("start", start);
+        out.putString("picked", picked);
     }
 
     @Override

@@ -26,9 +26,7 @@ local episodes = {}
 -- the bundled mpv runs for the pictures: its path comes from the player's request file
 local exe = "mpv"
 local logoDue = false   -- a drawn name is on its way: for the first seconds the name in letters is not shown
-local enhance = false   -- the AI picture: on or off, kept for the next time
 local night = { on = false, till = 0, check = 60, touched = 0, asked = nil } -- the night mode; check: minutes, 0 never asks
-local level, anime = 1, false -- 1: the biggest model, 2: a small one, 3: only sharpening. Anime has models of its own
 do
     local f = io.open("items.json", "rb")
     if f then
@@ -37,11 +35,7 @@ do
         if req.exe then exe = req.exe end
         episodes = req.items or {}
         episodes.live = req.live == true
-        level = tonumber(req.enhance) or 0
-        enhance = level > 0
         logoDue = req.logo == true
-        if level < 1 or level > 3 then level = 1 end
-        anime = req.anime == true
         if type(req.night) == "table" then
             night.till, night.check = tonumber(req.night.till) or 0, tonumber(req.night.check) or 60
             night.on = night.till > os.time()
@@ -115,22 +109,6 @@ local function icon(kind, cx, cy, sz)
         return rect(cx - sz * 0.5, cy - sz * 0.14, sz * 0.2, sz * 0.28)
             .. poly({ cx - sz * 0.3, cy - sz * 0.14, cx - sz * 0.02, cy - sz * 0.42, cx - sz * 0.02, cy + sz * 0.42, cx - sz * 0.3, cy + sz * 0.14 })
             .. arcRing(cx + sz * 0.12, cy, sz * 0.3, t, -math.pi / 3, math.pi / 3)
-    elseif kind == "enhance" or kind == "enhance-off" then
-        -- off: a smaller star drawn the other way round leaves only the outline
-        local function points(x, y, r, from, to, step)
-            local p = {}
-            for i = from, to, step do
-                local a, q = math.pi / 4 * i - math.pi / 2, i % 2 == 0 and r or r * 0.36
-                p[#p + 1] = x + q * math.cos(a); p[#p + 1] = y + q * math.sin(a)
-            end
-            return poly(p)
-        end
-        local function star(x, y, r)
-            local out = points(x, y, r, 0, 7, 1)
-            if kind == "enhance-off" then out = out .. points(x, y, r - sz * 0.12, 7, 0, -1) end
-            return out
-        end
-        return star(cx - sz * 0.1, cy + sz * 0.08, sz * 0.46) .. star(cx + sz * 0.36, cy - sz * 0.32, sz * 0.22)
     elseif kind == "night" or kind == "night-off" then
         -- a crescent: the big circle's edge from tip to tip, and back along a smaller one
         local function moon(k)
@@ -545,6 +523,39 @@ local function trackLabel(t)
     return table.concat(parts, " ")
 end
 
+-- the quality: what the picture really is, and the other copies of the same film that the provider has. A copy is only another file;
+-- nothing here changes the picture itself. hanagan.lua opens the chosen copy and says which one it is.
+local function sizeName(w, h)
+    w, h = tonumber(w) or 0, tonumber(h) or 0
+    if w <= 0 and h <= 0 then return "" end
+    if w >= 3200 or h >= 1800 then return "4K" end
+    if w >= 2300 or h >= 1300 then return "2K" end
+    if w >= 1700 or h >= 1000 then return "1080p" end
+    if w >= 1200 or h >= 700 then return "720p" end
+    if h >= 560 then return "576p" end
+    if w >= 800 or h >= 460 then return "480p" end
+    return string.format("%dp", h)
+end
+local function pictureSize()
+    if mp.get_property_bool("current-tracks/video/image") then return 0, 0 end -- a channel's picture, or the screen of an error
+    return mp.get_property_number("video-params/w", 0) or 0, mp.get_property_number("video-params/h", 0) or 0
+end
+local function versions()
+    local n = mp.get_property_number("playlist-pos")
+    local ep = n and episodes[n + 1]
+    return ep and type(ep.versions) == "table" and ep.versions or {}
+end
+local function pictureFacts()
+    local w, h = pictureSize()
+    if w <= 0 then return "" end
+    local out = { string.format("%dx%d", w, h) }
+    local codec = ({ hevc = "H.265", h264 = "H.264", av1 = "AV1", vp9 = "VP9", mpeg2video = "MPEG-2", mpeg4 = "MPEG-4" })[mp.get_property("video-format", "")]
+    if codec then out[#out + 1] = codec end
+    local g = mp.get_property("video-params/gamma", "")
+    if g == "pq" or g == "hlg" then out[#out + 1] = "HDR" end
+    return table.concat(out, "  ")
+end
+
 -- the speed, audio and subtitles panels: a dark panel at the side, the chosen item in gold with a tick.
 -- The speed panel is on the left, the others on the right. Picking an item closes the panel; the delay buttons do not.
 local function sidePanel(kind, W, H, out)
@@ -557,7 +568,7 @@ local function sidePanel(kind, W, H, out)
 
     local tsize = math.floor(H * 0.052)
     local ty = pad + math.floor(tsize * 0.6)
-    local titles = { speed = "Playback speed", audio = "Audio Tracks", subs = "Subtitles", night = "מצב לילה" }
+    local titles = { speed = "Playback speed", audio = "Audio Tracks", subs = "Subtitles", night = "מצב לילה", quality = "איכות" }
     out[#out + 1] = styled(titles[kind], px1 + pad, ty, tsize, 4, WHITE, false)
     local top = ty + math.floor(tsize * 0.8) + pad
     local rowH = math.floor(H * 0.066)
@@ -592,6 +603,37 @@ local function sidePanel(kind, W, H, out)
         for i, v in ipairs({ 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2 }) do
             listRow(px1 + pad, px2 - pad, top + rowH * (i - 1), string.format("%gx", v), nil,
                 math.abs(cur - v) < 0.01, function() mp.set_property("speed", v) end)
+        end
+
+    elseif kind == "quality" then
+        local all, name, y = versions(), sizeName(pictureSize()), top
+        local x1, x2 = px1 + pad, px2 - pad
+        local videos = {}
+        for _, t in ipairs(mp.get_property_native("track-list") or {}) do if t.type == "video" and not t.albumart and not t.image then videos[#videos + 1] = t end end
+        if #all > 1 then
+            local now = mp.get_property_number("user-data/hanagan/version", 1) or 1
+            if name ~= "" and all[now] then all[now].w, all[now].h = pictureSize() end -- what was seen once is known from now on
+            for i, v in ipairs(all) do
+                local size = i == now and name or sizeName(v.w, v.h)
+                listRow(x1, x2, y, "גרסה " .. i .. (size ~= "" and (":  " .. size) or ""), nil, i == now,
+                    i ~= now and function() mp.commandv("script-message", "hanagan-version", tostring(i)) end or nil)
+                y = y + rowH
+            end
+        elseif #videos > 1 then -- one stream with several qualities in it (some channels)
+            for _, t in ipairs(videos) do
+                local id = t.id
+                listRow(x1, x2, y, sizeName(t["demux-w"], t["demux-h"]), nil, t.selected, function() mp.set_property("vid", id) end)
+                y = y + rowH
+            end
+        else
+            listRow(x1, x2, y, name ~= "" and name or "עוד לא ידוע", nil, name ~= "", nil)
+            out[#out + 1] = styled(episodes.live and "לערוץ הזה יש איכות אחת" or "אצל הספק יש רק את הגרסה הזאת", x1, y + rowH * 1.45, small, 4, "A9A9A9", false)
+            y = y + rowH * 1.9
+        end
+        local facts = pictureFacts()
+        if facts ~= "" then
+            out[#out + 1] = styled("מתנגן עכשיו:", x1, y + rowH * 0.5, small, 4, "A9A9A9", false)
+            out[#out + 1] = styled(facts, x1, y + rowH * 0.95, small, 4, "A9A9A9", false)
         end
 
     elseif kind == "night" then
@@ -667,85 +709,6 @@ local function sidePanel(kind, W, H, out)
             end
         end
     end
-end
-
--- the better picture: a small neural network (ai.glsl) redraws every frame at twice the size on the graphics card.
--- Then clear.glsl sharpens it, at any size. When the computer cannot keep up, a lighter model is used, and at last it goes off.
--- For a few seconds after the button is pressed only the right half is changed, with a line between, so the difference shows.
-local halfUntil, shaderFault = nil, false
-local function useShaders(half)
-    if half then
-        local f = io.open("clear.glsl", "rb")
-        local code = f and f:read("*a") or ""
-        if f then f:close() end
-        local n
-        code, n = code:gsub("vec4 hook%(%) {", [[vec4 hook() {
-    float side = HOOKED_pos.x - 0.5;
-    if (abs(side) * HOOKED_size.x < 1.5) return vec4(0.96, 0.70, 0.0, 1.0);
-    if (side < 0.0) return HOOKED_tex(HOOKED_pos);]], 1)
-        local out = n == 1 and io.open("half.glsl", "wb")
-        if out then
-            out:write(code); out:close()
-            mp.set_property_native("glsl-shaders", { "half.glsl" })
-            halfUntil = now() + 6
-            return
-        end
-    end
-    halfUntil = nil
-    local model = ({ anime and "anime-big.glsl" or "ai-big.glsl", anime and "anime.glsl" or "ai.glsl" })[level]
-    mp.set_property_native("glsl-shaders", model and { model, "clear.glsl" } or { "clear.glsl" })
-end
-mp.enable_messages("warn")
-mp.register_event("log-message", function(e)
-    if enhance and not shaderFault and e.prefix:find("^vo/gpu") and e.text:lower():find("shader") then
-        shaderFault = true
-        mp.osd_message("כרטיס המסך לא הצליח להפעיל חלק משיפור התמונה", 5)
-    end
-end)
-local enhanceFrom, enhanceDrops = nil, 0
-local function setEnhance(on, keep)
-    enhance = on
-    if on then useShaders(keep) else mp.set_property("glsl-shaders", ""); halfUntil = nil end
-    enhanceFrom = nil
-    if keep then
-        local f = io.open("enhance", "wb")
-        if f then f:write(on and tostring(level) or "0"); f:close() end
-    end
-end
-local function toggleEnhance()
-    if not enhance and mp.get_property("current-vo") ~= "gpu-next" then
-        mp.osd_message("שיפור התמונה לא נתמך במחשב הזה", 3)
-        return
-    end
-    level = 1
-    setEnhance(not enhance, true)
-    if not enhance then mp.osd_message("שיפור תמונה: כבוי", 2)
-    else mp.osd_message("שיפור תמונה פועל. לכמה שניות: שמאל רגיל, ימין משופר", 6) end
-    redraw()
-end
-local function watchEnhance()
-    if not enhance then return end
-    if halfUntil and now() > halfUntil then useShaders(false) end
-    if mp.get_property_bool("pause") or mp.get_property_bool("paused-for-cache") or mp.get_property_bool("seeking") or mp.get_property_bool("core-idle") then
-        enhanceFrom = nil
-        return
-    end
-    local drops = mp.get_property_number("frame-drop-count") or 0
-    if not enhanceFrom then enhanceFrom, enhanceDrops = now() + 3, nil; return end -- the first seconds do not count
-    if now() < enhanceFrom then return end
-    if not enhanceDrops or drops < enhanceDrops then enhanceDrops = drops; return end
-    if drops - enhanceDrops > 12 then
-        if level < 3 then -- a lighter model first
-            level = level + 1
-            useShaders(false)
-            enhanceFrom = nil
-            local f = io.open("enhance", "wb")
-            if f then f:write(tostring(level)); f:close() end
-            return
-        end
-        setEnhance(false, true)
-        mp.osd_message("שיפור התמונה כבה: המחשב לא מספיק מהיר בשבילו", 4)
-    elseif now() - enhanceFrom > 8 then enhanceFrom, enhanceDrops = now(), drops end
 end
 
 -- the times known for this episode (see drawSkip), and what the information button says about them
@@ -859,7 +822,11 @@ local function draw()
     button("speed", 163 + nx, function() toggleMenu("speed") end)
     button("cc", 221 + nx, function() toggleMenu("subs") end)
     button("audio", 279 + nx, function() toggleMenu("audio") end)
-    button(enhance and "enhance" or "enhance-off", 337 + nx, toggleEnhance)
+    do -- the quality, in words: what is really playing
+        local cx, name = L(337 + nx), sizeName(pictureSize())
+        out[#out + 1] = styled(name ~= "" and name or "איכות", cx, cy, 21 * s, 5, tint(cx, cy, isz), true)
+        boxes[#boxes + 1] = { x1 = cx - 28 * s, y1 = cy - isz * 0.8, x2 = cx + 28 * s, y2 = cy + isz * 0.8, action = function() toggleMenu("quality") end }
+    end
     button(night.on and "night" or "night-off", 395 + nx, function() toggleMenu("night") end)
     button("copy", 453 + nx, function()
         if #episodes > 1 then toggleMenu("episodes") else mp.osd_message("אין פרקים נוספים בניגון הזה", 2) end
@@ -1099,7 +1066,6 @@ end
 local function tick()
     pump()
     drawSkip()
-    watchEnhance()
     night.watch()
     local paused = mp.get_property_bool("pause")
     if visible and not paused and not menuOpen and now() - shownAt > HIDE_AFTER then hide(); return end
@@ -1171,7 +1137,6 @@ mp.register_event("file-loaded", function()
     fileGen = fileGen + 1
     hoverQueue = {}
     hideSkip()
-    if enhance then if mp.get_property("current-vo") == "gpu-next" or not mp.get_property("current-vo") then setEnhance(true) else enhance = false end end
     intro, credits, introFile, introAsk, nextStay, timesFrom = nil, nil, nil, nil, false, {}
     local n = mp.get_property_number("playlist-pos")
     local ep = n and episodes[n + 1]

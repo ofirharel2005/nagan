@@ -1,26 +1,26 @@
 {
- "version": 318,
- "notes": "חיפוש לפי תיאור, והתיאורים המפורטים מופיעים מיד",
+ "version": 319,
+ "notes": "כפתור איכות בנגן: האיכות האמיתית, ומעבר לגרסה אחרת אם יש. שיפור התמונה ירד",
  "back": {
-  "version": 317,
-  "file": "r/317/index.html",
-  "sha256": "1de7f3c9aff962920e9c11fb2c97071aa03d5b9ddd67d05f5f88fd0fe6ccd45e"
+  "version": 318,
+  "file": "r/318/index.html",
+  "sha256": "f16065cf41425950f2667586c348c35a834c13b97fbf2736b1b916ad5bd797af"
  },
  "android": {
   "code": {
-   "file": "r/318/index.html",
-   "sha256": "f16065cf41425950f2667586c348c35a834c13b97fbf2736b1b916ad5bd797af"
+   "file": "r/319/index.html",
+   "sha256": "9689af6076714eb2b34c1f3112ad399a69689c18df29dc42d1a70405dd7838d9"
   },
   "app": {
-   "version": 58,
-   "file": "r/289/HanaganSheli.apk",
-   "sha256": "4587ec0f776b5e1129b901626f092bd56172ac5b8977167d36517e2b8324ea8e"
+   "version": 59,
+   "file": "r/319/HanaganSheli.apk",
+   "sha256": "5f1302f5e5e6a1dfe66a77f1aaae99623d5676453f364f596eebf7467c0cb334"
   }
  },
  "windows": {
   "code": {
-   "file": "r/318/pc.json",
-   "sha256": "84e25c17c436e8035a9584516dccfa415a1ff5ca95ff783504922f6586330291"
+   "file": "r/319/pc.json",
+   "sha256": "0de281b3857fbbe5c47d39d6560d4ec561c2a3dccb69164f36764404955b3a9b"
   }
  }
 }

@@ -38,9 +38,6 @@ const engine = () => process.platform !== "win32" ? "mpv"
   : app.isPackaged ? path.join(process.resourcesPath, "mpv", "mpv.exe") : path.join(app.getAppPath(), "mpv-win", "mpv.exe");
 const scripts = path.join(__dirname, "player").replace("app.asar" + path.sep, "app.asar.unpacked" + path.sep);
 
-// The strength the better-picture button was left at (0: off, 1: the biggest model, 3: the lightest); the player writes the choice into "enhance".
-const enhanceFile = () => path.join(app.getPath("userData"), "enhance");
-const enhanced = () => { try { return parseInt(fs.readFileSync(enhanceFile(), "utf8"), 10) || 0; } catch { return 0; } };
 
 // The sites do not always agree, and one of them can be a minute off. A time that more sites give wins (by: the edge that counts,
 // near: how many seconds still count as the same). Then the one for a copy of exactly this length (r = 0). Then, for the credits,
@@ -197,9 +194,9 @@ function play(json) {
   // mpv runs inside this folder with relative names, so a Hebrew Windows user name cannot break a path.
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "hanagan-"));
   const line = s => String(s).replace(/[\r\n]+/g, " ");
-  fs.writeFileSync(path.join(dir, "items.json"), JSON.stringify({ ...req, logos: undefined, logo: !!req.logos?.length, exe: engine(), enhance: enhanced(), night: nightKept() }));
+  fs.writeFileSync(path.join(dir, "items.json"), JSON.stringify({ ...req, logos: undefined, logo: !!req.logos?.length, exe: engine(), night: nightKept() }));
   fs.writeFileSync(path.join(dir, "list.m3u"), "#EXTM3U\n" + req.items.map(i => `#EXTINF:-1,${line(i.title)}\n${line(i.urls[0])}\n`).join(""));
-  for (const f of ["hanagan.lua", "controls.lua", "input.conf", "black.png", "ai.glsl", "ai-big.glsl", "anime.glsl", "anime-big.glsl", "clear.glsl"]) fs.copyFileSync(path.join(scripts, f), path.join(dir, f));
+  for (const f of ["hanagan.lua", "controls.lua", "input.conf", "black.png"]) fs.copyFileSync(path.join(scripts, f), path.join(dir, f));
   const p = mpv = spawn(engine(), ["--no-config", "--ytdl=no", "--script=hanagan.lua", "--script=controls.lua", "--osc=no", "--osd-bar=no", "--input-conf=input.conf",
     "--playlist=list.m3u", `--playlist-start=${req.index}`, "--fullscreen", "--force-window=immediate", "--hwdec=auto-safe", "--vo=gpu-next,gpu,",
     `--user-agent=${UA}`, "--network-timeout=20", "--cache=yes", "--demuxer-max-bytes=150MiB", "--sub-auto=no", "--sub-font-size=38", "--sub-border-size=3",
@@ -219,7 +216,6 @@ function play(json) {
     if (over) return;
     over = true;
     clearInterval(ask);
-    try { fs.writeFileSync(enhanceFile(), String(parseInt(fs.readFileSync(path.join(dir, "enhance"), "utf8"), 10) || 0)); } catch { /* not touched this time */ }
     try { fs.copyFileSync(path.join(dir, "night"), nightFile()); } catch { /* not touched this time */ }
     if (mpv === p) mpv = null;
     try {
