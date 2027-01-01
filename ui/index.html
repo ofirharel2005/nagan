@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="314">
+<meta name="ui-version" content="315">
 <script>window.oldPage=function(){var R="https://raw.githubusercontent.com/ofirharel2005/nagan/main/";return fetch(R+"version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){return fetch(R+j.back.file)}).then(function(r){if(!r.ok)throw 0;return r.text()})}</script>
 <script>/* a version that went wrong: the one before it, kept on the device by the "תקן בעיה" button, is opened in its place until a newer one comes.
    It stands by itself, so it works even when the rest of the code does not */
@@ -4671,36 +4671,77 @@ function focusMain(){
 }
 function leave(){const v=stack.at(-1);if(v){v.at=document.activeElement?.dataset?.k;v.y=main.scrollTop}}
 function open(name,p){leave();stack.push({name,...p});render()}
+/* ---------- how well a title fits what was typed. 100: the very name. 92: a part of it ("תור: ראגנארוק", "ארתור 2"). 88: begins with these words.
+   70: has them whole inside. 65: begins with what was typed so far. 60: has all the words, apart. 50: with a letter like ב or ה before. 40: a word inside
+   begins so. In the middle of a word ("ארתור" for "תור") is not a match. Spaces, marks and quotes between the letters do not count */
+const findCut=t=>{let c="";const from=new Set,to=new Set,after=new Map;for(const w of String(t||"").replace(/\s*[([](\d{4})[)\]]\s*$/,"").matchAll(/([\p{L}\p{N}\p{M}'"`´’‘״׳]+)([^\p{L}\p{N}\p{M}'"`´’‘״׳]*)/gu)){const b=bare(w[1]);if(!b)continue;from.add(c.length);c+=b;to.add(c.length);after.set(c.length,w[2])}return{c,from,to,after}};
+function findFit(t,q,words){
+ const k=findCut(t),{c,from,to}=k;if(!c)return 0;if(c==q)return 100;let best=0;
+ for(let at=c.indexOf(q);at>=0;at=c.indexOf(q,at+1)){
+  const end=at+q.length,whole=to.has(end),pre=/^(ו?[הבלמשכ]|ו|כש|שה)$/;let v=0;
+  if(from.has(at))v=at?whole?70:40:whole?/[:\-–—|,]/.test(k.after.get(end)||"")||/^\d{1,2}(?!\d)/.test(c.slice(end))||c.slice(end,end+4)=="הסרט"?92:88:65;
+  else for(const f of from)if(f<at&&at-f<3&&pre.test(c.slice(f,at)))v=whole?50:30;
+  if(v>best)best=v;
+ }
+ if(!best&&words.length>1){
+  const all=words.map(w=>{let v=0;for(let at=c.indexOf(w);at>=0;at=c.indexOf(w,at+1)){const whole=to.has(at+w.length);if(from.has(at))v=Math.max(v,whole?60:42);else for(const f of from)if(f<at&&at-f<3&&/^(ו?[הבלמשכ]|ו)$/.test(c.slice(f,at)))v=Math.max(v,whole?55:30)}return v});
+  best=Math.min(...all);
+ }
+ return best;
+}
 /* the search box and its results: the same on the search screen and at the top of the home screen */
 async function searchBox(parent,v,ok,focusIt,onActive,own){
   const q=own||el("input","");if(own)q.value=v.q||"";else{q.type="search";q.placeholder="חפש סרט, סדרה או אנימה";q.setAttribute("aria-label","חיפוש");q.value=v.q||"";q.dir="auto";parent.append(q)}
   const out=el("div","");parent.append(out);let turn=0,timer;
   const run=async()=>{
-   const my=++turn,s=(v.q=q.value).trim().toLowerCase();out.textContent="";if(onActive)onActive(s.length>=2);if(s.length<2)return;
+   const my=++turn,s=(v.q=q.value).trim().toLowerCase(),live=()=>my==turn&&ok();out.textContent="";if(onActive)onActive(s.length>=2);if(s.length<2)return;
    out.append(note("מחפש…"));
-   const kinds=Object.keys(KIND).filter(k=>k!="live"),[res]=await Promise.all([Promise.allSettled(kinds.map(k=>fullList(k))),Promise.race([Promise.all([loadGenres().catch(()=>{}),loadNames().catch(()=>{})]),new Promise(r=>setTimeout(r,1500))])]);
-   if(my!=turn||!ok())return;out.textContent="";let any=false;const boxes={};
-   res.forEach((r,n)=>{if(r.status!="fulfilled")return;
-    /* every word typed must appear somewhere in the name, in any order, and punctuation and spaces are ignored */
-    const words=s.split(/\s+/).filter(Boolean).map(plain).filter(Boolean);
-    /* typed in English: the title's English name counts too, not only the provider's (mostly Hebrew) name */
-    const kind=kinds[n],en=kind!="live"&&/[a-z]{2}/.test(s),fits=t=>{t=plain(t);return words.every(w=>t.includes(w))};
-    const hit=list(r.value).filter(x=>fits(x.name)||en&&fits(enOf(kind,x))).slice(0,120).map(x=>norm(kind,x));
-    const sec=el("div","");out.append(sec);const draw=items=>{any=true;const h=el("h2","",KIND[kind].title),b=el("div","");sec.append(h,b);show(kind,items,b);return b};
-    const box=hit.length?draw(hit):null;
-    /* names not kept yet are asked for online, by the IMDb numbers it answers with, and join the end of the list */
-    if(en&&s.length>2)boxes[kind]=(async()=>{
-     const u=`https://v3-cinemeta.strem.io/catalog/${kind=="series"?"series":"movie"}/top/search=${encodeURIComponent(s)}.json`;
-     const j=await(await fetch(u).catch(()=>fetch("/api?u="+encodeURIComponent(u)))).json(),ids=new Set();
-     for(const m of list(j.metas))if(/^tt\d+$/.test(m.id||"")){setEn(m.id.slice(2),m.name);if(fits(m.name))ids.add(+m.id.slice(2))}
-     if(!ids.size||my!=turn||!ok())return;
-     const have=new Set(hit.map(i=>i.key)),more=list(r.value).filter(x=>ids.has(+(rates[kind+":"+x[KIND[kind].id]]?.[3]||0))).map(x=>norm(kind,x)).filter(i=>!have.has(i.key));
-     if(!more.length)return;
-     out.querySelector(".none")?.remove();if(box)box.append(...more.map(i=>card(i,()=>openItem(i))));else draw(more);
-    })().catch(()=>{})});
-   /* nothing here: the online names are waited for before saying so */
-   if(!any&&Object.keys(boxes).length){const w=note("מחפש גם לפי השם באנגלית…");out.append(w);await Promise.race([Promise.all(Object.values(boxes)),new Promise(r=>setTimeout(r,8000))]);w.remove();if(my!=turn||!ok())return}
-   if(!any){const e=res.every(r=>r.status=="rejected")?note(res[0].reason.message,run):note("לא נמצא כלום בשם הזה. נסה מילה קצרה יותר, או את השם בשפה אחרת.");e.classList.add("none");out.append(e)}
+   const kinds=Object.keys(KIND).filter(k=>k!="live"),key=String(store.get("tmdb","")||"").trim(),known={},en=/[a-z]{2}/.test(s);
+   /* how much each title is watched in the world, from TMDB: of two that fit the same, the known one comes first. It may also know a title by another name */
+   const world=!key?Promise.resolve():(async()=>{
+    const asks=await Promise.all(kinds.flatMap(k=>[1,2].map(n=>tmdb(key,"/search/"+(k=="series"?"tv":"movie"),`language=he-IL&page=${n}&query=`+encodeURIComponent(s)).then(j=>({k,l:j.results||[]})).catch(()=>({k,l:[]})))));
+    for(const k of kinds){const l=asks.filter(a=>a.k==k).flatMap(a=>a.l);if(!l.length)continue;const S=await shelf(k);for(const x of l){const i=onShelf(S,k,bothNames([x],[])[0]);if(i)known[i.key]={i,n:Math.max(known[i.key]?.n||0,+x.vote_count||0)}}}
+   })().catch(()=>{});
+   /* typed in English: names not kept yet are asked for online, by the IMDb numbers it answers with */
+   const ids={};const names=!en?Promise.resolve():Promise.all(kinds.map(async kind=>{
+    const u=`https://v3-cinemeta.strem.io/catalog/${kind=="series"?"series":"movie"}/top/search=${encodeURIComponent(s)}.json`;
+    const j=await(await fetch(u).catch(()=>fetch("/api?u="+encodeURIComponent(u)))).json(),m=ids[kind]=new Map;
+    for(const x of list(j.metas))if(/^tt\d+$/.test(x.id||"")){setEn(x.id.slice(2),x.name);m.set(+x.id.slice(2),x.name)}
+   }).map(p=>p.catch(()=>{})));
+   const online=Promise.all([world,names]);let came=false;online.then(()=>{came=true});
+   const[res]=await Promise.all([Promise.allSettled(kinds.map(k=>fullList(k))),Promise.race([Promise.all([loadGenres().catch(()=>{}),loadNames().catch(()=>{})]),new Promise(r=>setTimeout(r,1500))]),Promise.race([online,new Promise(r=>setTimeout(r,1400))])]);
+   if(!live())return;
+   const look=async text=>{
+    const words=text.split(/\s+/).map(bare).filter(Boolean),all=bare(text),found=[];let n=0;if(!all)return found;
+    for(const[m,r]of res.entries()){if(r.status!="fulfilled")continue;const kind=kinds[m];
+     for(const x of list(r.value)){
+      if(++n%2500==0){await new Promise(go=>setTimeout(go));if(!live())return[]}
+      const names=[x.name],o=en||origNames[kind]?enOf(kind,x):"",tt=+(rates[kind+":"+x[KIND[kind].id]]?.[3]||0);if(o)names.push(...o.split(" | "));if(tt&&ids[kind]?.has(tt))names.push(ids[kind].get(tt));
+      let f=0;for(const t of names){const c=bare(t);if(words.every(w=>c.includes(w)))f=Math.max(f,findFit(t,all,words))}
+      const id=kind+":"+x[KIND[kind].id];if(!f&&known[id]?.n>=100)f=45;
+      if(f>=40){const i=norm(kind,x);found.push({i,f,w:Math.round(Math.log10(1+(known[i.key]?.n||0))),y:+i.year||+(String(x.name).match(/\((\d{4})\)/)||[])[1]||0,r:+(rates[id]?.[0]||0)})}
+     }}
+    /* the best fit first, then the better known, and the parts of one story by their years */
+    return found.sort((a,b)=>b.f-a.f&&(b.f>=88&&a.f>=88?(b.w>1)-(a.w>1)||b.f-a.f:b.f-a.f)||b.w-a.w||(a.f>=88?a.y-b.y:b.r-a.r||b.y-a.y));
+   };
+   const draw=found=>{
+    out.textContent="";if(!found.length)return false;
+    const top=Math.max(...found.map(x=>x.f)),cut=top>=85?70:60,sure=top>=60?found.filter(x=>x.f>=cut):[],rest=found.filter(x=>!sure.includes(x)).slice(0,160);
+    const put=(title,kind,l)=>{if(!l.length)return;const sec=el("div","",`<h2>${title}</h2>`),b=el("div","");sec.append(b);out.append(sec);show(kind,l.map(x=>x.i),b)};
+    put("הכי מתאים למה שחיפשת","vod",sure.slice(0,120));
+    for(const k of[...kinds].sort((a,b)=>(rest.find(x=>x.i.kind==b)?.f||0)-(rest.find(x=>x.i.kind==a)?.f||0)))put((sure.length?"עוד ":"")+KIND[k].title,k,rest.filter(x=>x.i.kind==k));
+    return true;
+   };
+   /* nothing by these words: once more without the ones that only tell what it is */
+   const less=()=>s.split(/\s+/).filter(w=>!/^(ה?סרט|ה?סרטים|סרטי|ה?סדרה|ה?סדרות|סדרת|של|מארוול|ממארוול|marvel|the|movie|movies|series)$/.test(w)).join(" "),any=async()=>{let l=await look(s);if(!l.length&&less()&&less()!=s)l=await look(less());return l};
+   const quick=await any();if(!live())return;
+   const shown=draw(quick);
+   if(came)return shown||none();
+   if(!shown)out.append(note("מחפש גם ברשת…"));
+   await Promise.race([online,new Promise(r=>setTimeout(r,8000))]);if(!live())return;
+   /* what came late takes its place only while nobody has gone into the results yet */
+   if(!shown||!out.contains(document.activeElement)&&main.scrollTop<40){const l=await any();if(!live())return;if(!shown||l.map(x=>x.i.key).slice(0,40).join()!=quick.map(x=>x.i.key).slice(0,40).join())draw(l)||none()}
+   function none(){out.textContent="";const e=res.every(r=>r.status=="rejected")?note(res[0].reason.message,run):note("לא נמצא כלום בשם הזה. נסה מילה קצרה יותר, או את השם בשפה אחרת.");e.classList.add("none");out.append(e)}
   };
   q.oninput=()=>{clearTimeout(timer);timer=setTimeout(run,350)};
   if(v.q)await run();
