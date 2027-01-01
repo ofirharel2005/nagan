@@ -1,15 +1,15 @@
 {
- "version": 297,
- "notes": "מסך בית חדש: שורה ראשונה שנפתחת, ותמונה גדולה שמתחלפת לפי מה שבחרת",
+ "version": 298,
+ "notes": "הלוגו במסך הבית צמוד לימין",
  "back": {
-  "version": 296,
-  "file": "r/296/index.html",
-  "sha256": "dffb3ae79ba869a51e54b19742646b594084118743c063b59e4da8950bfa3bac"
+  "version": 297,
+  "file": "r/297/index.html",
+  "sha256": "32dedbf92ff885bc3211de0fee45f8e87d961cf1c8bac62e3063dd48788a0003"
  },
  "android": {
   "code": {
-   "file": "r/297/index.html",
-   "sha256": "32dedbf92ff885bc3211de0fee45f8e87d961cf1c8bac62e3063dd48788a0003"
+   "file": "r/298/index.html",
+   "sha256": "42db72c95b5804970d7b9b9b995ef65d23616317dfa7d109449604239a8e6d68"
   },
   "app": {
    "version": 58,
@@ -19,8 +19,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/297/pc.json",
-   "sha256": "a50da260d40cfad0c55d8b98122846ef02aef909cd2a500703733455527efc2c"
+   "file": "r/298/pc.json",
+   "sha256": "e7fce8370b643c18bf8a14058c465b8e9b04e02f13312b0ce09575145cd0727d"
   }
  }
 }
