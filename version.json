@@ -1,15 +1,15 @@
 {
- "version": 311,
- "notes": "במחשב: חיפוש בסרגל במקום אנימה",
+ "version": 312,
+ "notes": "במחשב: החיפוש במסך הבית מוצא בתוך מסך הבית",
  "back": {
-  "version": 310,
-  "file": "r/310/index.html",
-  "sha256": "a3cd2245b38d83ef0310ced9b25564bdf788771ab1dfd9aad20373304a99f21c"
+  "version": 311,
+  "file": "r/311/index.html",
+  "sha256": "75b1e0329376fc38ee216f605760d14870ed885be22163a8ca32c4bf6b5ba6d4"
  },
  "android": {
   "code": {
-   "file": "r/311/index.html",
-   "sha256": "75b1e0329376fc38ee216f605760d14870ed885be22163a8ca32c4bf6b5ba6d4"
+   "file": "r/312/index.html",
+   "sha256": "7333415cb9df0a8a06dab90b1f10b06b810248fafaee0c402afca9afbc1258d5"
   },
   "app": {
    "version": 58,
@@ -19,8 +19,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/311/pc.json",
-   "sha256": "62589a823b806929f3d01a97a575954754e4f78dc0f6b64490fab16d8f2ae782"
+   "file": "r/312/pc.json",
+   "sha256": "8cc4d66877a78f8d4e9e8ddc0d2e6ae52f494d44dc9bcce6d47a79a6f3a0bf93"
   }
  }
 }

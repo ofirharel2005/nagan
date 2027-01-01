@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="311">
+<meta name="ui-version" content="312">
 <script>window.oldPage=function(){var R="https://raw.githubusercontent.com/ofirharel2005/nagan/main/";return fetch(R+"version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){return fetch(R+j.back.file)}).then(function(r){if(!r.ok)throw 0;return r.text()})}</script>
 <script>/* a version that went wrong: the one before it, kept on the device by the "תקן בעיה" button, is opened in its place until a newer one comes.
    It stands by itself, so it works even when the rest of the code does not */
@@ -927,6 +927,9 @@ html.pc.hmh body{background:var(--bg)}
 .pcfind svg{flex:none;width:calc(var(--u)*22);height:calc(var(--u)*22);color:#fff;stroke-width:2.2}
 .pcfind input,.pcfind input:focus-visible{flex:1;min-width:0;width:auto;height:100%;min-height:0;margin:0!important;padding:0!important;border:0!important;outline:none!important;box-shadow:none!important;background:none!important;color:#fff;font-size:max(12.5px,calc(var(--u)*14.5))}
 .pcfind input::placeholder{color:#b9b3c9;opacity:1}
+.pcfind button{flex:none;width:calc(var(--u)*24);height:calc(var(--u)*24);padding:0;color:#b9b3c9;font-size:max(12px,calc(var(--u)*14));line-height:1}.pcfind button:hover{color:#fff}.pcfind input:placeholder-shown+button{display:none}
+.pcres{display:none}.pch.finding .phero,.pch.finding .hrows{display:none}.pch.finding .pcbar{background:linear-gradient(var(--bg) 82%,transparent)}
+.pch.finding .pcres{display:block;min-height:70vh;padding:calc(var(--u)*98) var(--edge) var(--edge)}
 .pcme{top:calc(var(--u)*45);left:calc(var(--u)*26);height:calc(var(--u)*41);display:flex;align-items:center;gap:calc(var(--u)*12);direction:rtl;border-radius:999px}
 .pcme .av{width:calc(var(--u)*41);height:calc(var(--u)*41);border-radius:50%;overflow:hidden;flex:none}.pcme .av svg{width:100%;height:100%;padding:8%;fill:#fff;stroke:none}
 .pcme>svg{width:calc(var(--u)*18);height:calc(var(--u)*18);stroke-width:2.2;color:#fff}
@@ -3697,12 +3700,14 @@ function personMenu(p){
  d.querySelector("[data-k=m-set]").onclick=()=>{d.close();home("account")};d.querySelector("[data-k=m-who]").onclick=()=>{d.close();open("who")};d.querySelector("[data-k=m-x]").onclick=()=>d.close();
 }
 const BELL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7M10 20.500h4"/></svg>',bellAge=ok=>{markBell();if(Date.now()-newsKept().at>216e5)setTimeout(()=>{if(ok())findNews().catch(()=>{})},9000)};
-function pcBar(ok){
- const p=profiles()[PROF]||profiles().main,bar=el("div","pcbar"),f=el("label","pcfind",svg("search")+'<input type="text" placeholder="חיפוש סרטים, סדרות..." aria-label="חיפוש" autocomplete="off" spellcheck="false" dir="rtl">'),n=el("button","pcbell",BELL),me=el("button","pcme",avatar(p)+'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>');
- /* the first letter opens the search page, and the typing goes on there */
- f.lastChild.oninput=e=>{const q=e.target.value;if(q.trim()){stack=[{name:"search",q,typing:true}];render()}};
+function pcBar(ok,v,box){
+ const p=profiles()[PROF]||profiles().main,bar=el("div","pcbar"),f=el("label","pcfind",svg("search")+'<input type="text" placeholder="חיפוש סרטים, סדרות..." aria-label="חיפוש" autocomplete="off" spellcheck="false" dir="rtl"><button type="button" tabindex="-1" aria-label="ניקוי">✕</button>'),n=el("button","pcbell",BELL),me=el("button","pcme",avatar(p)+'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>');
  n.setAttribute("aria-label","מה חדש");n.onclick=()=>open("news");me.setAttribute("aria-label","הפרופיל של "+p.n);me.title=p.n;me.onclick=()=>personMenu(p);
- bar.append(f,n,me);setTimeout(()=>bellAge(ok));return bar;
+ bar.append(f,n,me);setTimeout(()=>bellAge(ok));
+ /* this search is the home screen's own: what it finds takes the place of the rows, and without it they are there again */
+ const q=f.querySelector("input"),res=el("div","pcres"),on=x=>{if(x&&!box.classList.contains("finding"))main.scrollTop=0;box.classList.toggle("finding",x)};box.append(res);if(v.q)on(true);
+ f.querySelector("button").onclick=e=>{e.preventDefault();q.value="";q.dispatchEvent(new Event("input"));q.focus()};
+ bar._found=searchBox(res,v,ok,false,on,q);return bar;
 }
 /* ---------- what is new: titles that were waited for and have come, and new episodes of what is watched or saved ---------- */
 const newsKept=()=>store.get("news"+(PROF=="main"?"":"@"+PROF),{at:0,l:[]}),newsNew=()=>{const s=store.get("newsSeen",{});return newsKept().l.some(x=>!s[x.id])};
@@ -4145,7 +4150,7 @@ const S={
  async home(v,ok){
   const box=el("div","hp"),rows=el("div","hrows");
   box.innerHTML='<div class="stage" aria-hidden="true"><div class="spic"></div><div class="stxt"></div></div>';
-  box.append(rows);main.append(box);if(PC){box.classList.add("pch");box.querySelector(".stage").remove();box.prepend(pcBar(ok))}else homeMoves(box);
+  box.append(rows);main.append(box);if(PC){box.classList.add("pch");box.querySelector(".stage").remove();const bar=pcBar(ok,v,box);box.prepend(bar);if(v.q){await bar._found;if(!ok())return}}else homeMoves(box);
   const top0=PHONE||PC;
   const slot=()=>{const d=el("section","hrow");rows.append(d);return d};
   /* titles the user asked to keep off the home screen */
@@ -4649,8 +4654,8 @@ function focusMain(){
 function leave(){const v=stack.at(-1);if(v){v.at=document.activeElement?.dataset?.k;v.y=main.scrollTop}}
 function open(name,p){leave();stack.push({name,...p});render()}
 /* the search box and its results: the same on the search screen and at the top of the home screen */
-async function searchBox(parent,v,ok,focusIt,onActive){
-  const q=el("input","");q.type="search";q.placeholder="חפש סרט, סדרה או אנימה";q.setAttribute("aria-label","חיפוש");q.value=v.q||"";q.dir="auto";parent.append(q);
+async function searchBox(parent,v,ok,focusIt,onActive,own){
+  const q=own||el("input","");if(own)q.value=v.q||"";else{q.type="search";q.placeholder="חפש סרט, סדרה או אנימה";q.setAttribute("aria-label","חיפוש");q.value=v.q||"";q.dir="auto";parent.append(q)}
   const out=el("div","");parent.append(out);let turn=0,timer;
   const run=async()=>{
    const my=++turn,s=(v.q=q.value).trim().toLowerCase();out.textContent="";if(onActive)onActive(s.length>=2);if(s.length<2)return;
@@ -4680,7 +4685,6 @@ async function searchBox(parent,v,ok,focusIt,onActive){
    if(!any){const e=res.every(r=>r.status=="rejected")?note(res[0].reason.message,run):note("לא נמצא כלום בשם הזה. נסה מילה קצרה יותר, או את השם בשפה אחרת.");e.classList.add("none");out.append(e)}
   };
   q.oninput=()=>{clearTimeout(timer);timer=setTimeout(run,350)};
-  if(v.typing){v.typing=false;q.focus();q.setSelectionRange(q.value.length,q.value.length)}
   if(v.q)await run();
   /* opening the search is asking to type: the keyboard comes up at once, on a TV too */
   else if(focusIt){q.focus();setTimeout(()=>{if(q.isConnected&&ok())window.openKeys?.(q)},60)}
