@@ -1,15 +1,15 @@
 {
- "version": 312,
- "notes": "במחשב: החיפוש במסך הבית מוצא בתוך מסך הבית",
+ "version": 313,
+ "notes": "חיפוש במסך הבית גם בטלוויזיה ובטלפון",
  "back": {
-  "version": 311,
-  "file": "r/311/index.html",
-  "sha256": "75b1e0329376fc38ee216f605760d14870ed885be22163a8ca32c4bf6b5ba6d4"
+  "version": 312,
+  "file": "r/312/index.html",
+  "sha256": "7333415cb9df0a8a06dab90b1f10b06b810248fafaee0c402afca9afbc1258d5"
  },
  "android": {
   "code": {
-   "file": "r/312/index.html",
-   "sha256": "7333415cb9df0a8a06dab90b1f10b06b810248fafaee0c402afca9afbc1258d5"
+   "file": "r/313/index.html",
+   "sha256": "bfead637bfb3ab3539dbb77a06ad04c58e92c3f1b86fd2dc9282e57d17b6b855"
   },
   "app": {
    "version": 58,
@@ -19,8 +19,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/312/pc.json",
-   "sha256": "8cc4d66877a78f8d4e9e8ddc0d2e6ae52f494d44dc9bcce6d47a79a6f3a0bf93"
+   "file": "r/313/pc.json",
+   "sha256": "daddd7e37fb34838c8c76bfd7e4754a144c96fc7f7701444e2b30055e29d04d6"
   }
  }
 }
