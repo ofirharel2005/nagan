@@ -1,15 +1,15 @@
 {
- "version": 307,
- "notes": "במחשב: תמונות גדולות יותר בהמשך צפייה",
+ "version": 308,
+ "notes": "במחשב: עומדים עם העכבר על סדרה או סרט, והם מופיעים בגדול למעלה עם כל הפרטים",
  "back": {
-  "version": 306,
-  "file": "r/306/index.html",
-  "sha256": "3e131c73642ff60cb9d3bd16224f2a2e90575dfd4b815e21147b37ced4374ec2"
+  "version": 307,
+  "file": "r/307/index.html",
+  "sha256": "8d17b8349e9676e2e37050951bcf69eb2f11e54f6444ca9cc282878a9262a5bc"
  },
  "android": {
   "code": {
-   "file": "r/307/index.html",
-   "sha256": "8d17b8349e9676e2e37050951bcf69eb2f11e54f6444ca9cc282878a9262a5bc"
+   "file": "r/308/index.html",
+   "sha256": "11247c7307665c143db1d53bddbc9ec252c9027de22ed1a75489ff78663d9960"
   },
   "app": {
    "version": 58,
@@ -19,8 +19,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/307/pc.json",
-   "sha256": "6af329a9c0ab67325538c214247503fc0c87ca2b5d5d6b1b2de6ea7099a1c6e7"
+   "file": "r/308/pc.json",
+   "sha256": "54084b86159a95c27cb567b17c7a527942b61cc4dea1fe6a732cfa10da8c3857"
   }
  }
 }

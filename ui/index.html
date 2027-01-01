@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="307">
+<meta name="ui-version" content="308">
 <script>window.oldPage=function(){var R="https://raw.githubusercontent.com/ofirharel2005/nagan/main/";return fetch(R+"version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){return fetch(R+j.back.file)}).then(function(r){if(!r.ok)throw 0;return r.text()})}</script>
 <script>/* a version that went wrong: the one before it, kept on the device by the "תקן בעיה" button, is opened in its place until a newer one comes.
    It stands by itself, so it works even when the rest of the code does not */
@@ -920,7 +920,7 @@ html.pc .hero .rtile{top:46px!important}
 html.pc.hmh main{scrollbar-width:none}html.pc.hmh main::-webkit-scrollbar{display:none}
 html.pc.hmh body{background:var(--bg)}
 .pch{--edge:calc(var(--u)*28)!important;--gap:calc(var(--u)*13)!important;padding-bottom:calc(var(--u)*30)}
-.pcbar{position:absolute;inset:0 0 auto;height:calc(var(--u)*90);z-index:3;-webkit-app-region:drag}
+.pcbar{position:sticky;top:0;height:calc(var(--u)*90);margin-bottom:calc(var(--u)*-90);z-index:5;-webkit-app-region:drag}
 .pcbar>*{position:absolute;-webkit-app-region:no-drag}
 .pcfind{top:calc(var(--u)*19);right:calc(var(--u)*42);width:calc(var(--u)*456);height:calc(var(--u)*40);display:flex;align-items:center;gap:calc(var(--u)*12);padding:0 calc(var(--u)*13);box-sizing:border-box;border-radius:999px;background:rgba(18,13,36,.82);border:1px solid rgba(170,150,230,.32)}
 .pcfind:focus-within{border-color:#8b46ff}
@@ -933,7 +933,8 @@ html.pc.hmh body{background:var(--bg)}
 .pcbell{top:calc(var(--u)*47);left:calc(var(--u)*120);width:calc(var(--u)*38);height:calc(var(--u)*38);display:grid;place-items:center;color:#fff;border-radius:50%}
 .pcbell svg{width:calc(var(--u)*29);height:calc(var(--u)*29);stroke-width:1.9}
 .pcbell.has::after{content:"";position:absolute;top:0;right:0;width:calc(var(--u)*10);height:calc(var(--u)*10);border-radius:50%;background:#ff2440}
-.pch .phero{height:calc(var(--u)*420)}.pch .phero.none{height:calc(var(--u)*110)}
+.pch .phero{position:sticky;top:0;z-index:4;height:calc(var(--u)*390);background:var(--bg)}html.pc.hmh main{scroll-padding-top:calc(var(--u)*390)}
+.pch .phero::after{content:"";position:absolute;inset:auto 0 0;height:calc(var(--u)*22);background:linear-gradient(transparent,var(--bg) 85%);pointer-events:none}.pch .phero.none{height:calc(var(--u)*110)}
 .pch .phero.wait{background:radial-gradient(70% 120% at 25% 20%,rgba(112,50,220,.22),transparent 70%)}
 .pch .ppics{right:auto;width:calc(var(--u)*1130);height:100%;-webkit-mask-image:linear-gradient(90deg,#000 54%,transparent 99%);mask-image:linear-gradient(90deg,#000 54%,transparent 99%)}
 .pch .ppics img{object-position:center 22%;transition:opacity .7s}
@@ -949,11 +950,19 @@ html.pc.hmh body{background:var(--bg)}
 .pch .pacts .btn:first-child{min-width:calc(var(--u)*184);justify-content:center;background:linear-gradient(180deg,#7a17ff,#6407f2);box-shadow:0 0 calc(var(--u)*18) rgba(110,20,255,.45)}
 .pch .pacts .btn.quiet{min-width:calc(var(--u)*145);justify-content:center;background:rgba(8,5,18,.5);border:1.5px solid rgba(255,255,255,.5)}
 .pch .pacts .btn:hover{filter:brightness(1.14)}
-.pch .pdots{inset:auto 0 calc(var(--u)*33);gap:calc(var(--u)*2);pointer-events:none}.pch .pdots button{width:calc(var(--u)*21);height:calc(var(--u)*22);pointer-events:auto}
+.pch .pdots{z-index:2;inset:auto 0 calc(var(--u)*3);gap:calc(var(--u)*2);pointer-events:none}.pch .pdots button{width:calc(var(--u)*21);height:calc(var(--u)*22);pointer-events:auto}
 .pch .pdots button::before{width:calc(var(--u)*10);height:calc(var(--u)*10);background:#55506a}.pch .pdots button.on{width:calc(var(--u)*30)}.pch .pdots button.on::before{width:calc(var(--u)*19);border-radius:99px;background:#7a17ff}
 .parr{position:absolute;top:calc(var(--u)*204);width:calc(var(--u)*39);height:calc(var(--u)*39);border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(10,6,22,.6);border:1.5px solid rgba(190,170,240,.42);z-index:2}
+/* the title the mouse is on, with everything that is known of it */
+.pch .ptxt{z-index:1}.pch .ptxt.all{top:calc(var(--u)*78)}.pch .ptxt.all h1{height:calc(var(--u)*86);margin:calc(var(--u)*4) 0 calc(var(--u)*8);font-size:calc(var(--u)*38);line-height:1.15;overflow:hidden}.pch .ptxt.all h1 img{max-height:calc(var(--u)*86);max-width:calc(var(--u)*420)}
+.pch .ptxt .mt{display:flex;align-items:center;gap:calc(var(--u)*10);min-height:calc(var(--u)*22);max-width:none;white-space:nowrap;font-size:max(12px,calc(var(--u)*14.5));font-weight:600}
+.pch .ptxt .mt b{background:#f4f5fa;color:#1a1c28;border-radius:calc(var(--u)*5);padding:.12em .55em;font-weight:700;text-shadow:none}.pch .ptxt .mt b.im{background:#f5c518;color:#111}
+.pch .ptxt .mt i{background:rgba(120,105,180,.5);border-radius:calc(var(--u)*5);padding:.12em .5em;font-style:normal;direction:ltr}
+.pch .ptxt .ep{display:flex;align-items:center;gap:calc(var(--u)*14);margin-top:calc(var(--u)*5);font-size:max(12px,calc(var(--u)*14.5));min-height:calc(var(--u)*20)}.pch .ptxt .ep .bar{flex:none;width:calc(var(--u)*150);height:calc(var(--u)*4.500);margin:0;border-radius:9px;overflow:hidden;background:rgba(215,205,235,.3)}.pch .ptxt .ep .bar i{background:#8a33ff}
+.pch .ptxt .mt,.pch .ptxt .mt span,.pch .ptxt .mt i,.pch .ptxt .ep,.pch .ptxt .ep span{color:#fff}
+.pch .ptxt.all p.ab{margin-top:calc(var(--u)*5);min-height:0;max-width:calc(var(--u)*500)}.pch .ptxt.all .pacts{margin-top:calc(var(--u)*13)}
 .parr:hover{background:#6407f2;border-color:#8b46ff}.parr svg{width:calc(var(--u)*20);height:calc(var(--u)*20);stroke-width:2.6}.parr.bk{right:calc(var(--u)*18)}.parr.fw{left:calc(var(--u)*20)}.parr.fw svg{transform:scaleX(-1)}
-.pch .hrows{position:relative;z-index:2;padding-top:0;margin-top:calc(var(--u)*-30)}.pch .phero.none+.hrows{margin-top:0}
+.pch .hrows{position:relative;z-index:2;padding-top:0;margin-top:0}
 .pch .hrow{margin-top:calc(var(--u)*11)}.pch .hrow:first-child{margin-top:0}
 .pch .hrow h2{display:flex;align-items:center;justify-content:space-between;margin:0 var(--edge);height:calc(var(--u)*28);font-size:max(16px,calc(var(--u)*22.5));font-weight:700;color:#fff}
 .pch .hsee{min-height:0;height:100%;gap:calc(var(--u)*10);font-size:max(12.5px,calc(var(--u)*15));color:#fff}.pch .hsee:hover{color:#b48aff}.pch .hsee svg{width:calc(var(--u)*17);height:calc(var(--u)*17)}
@@ -3628,17 +3637,37 @@ async function heroPick(i){
  const[im,lg]=await Promise.all([loadPic(u),logoPic(i).p.catch(()=>null)]);if(!im||!lg)return null;
  const o={i,f,im,lg};heroPicks.set(k,o);if(heroPicks.size>24)heroPicks.delete(heroPicks.keys().next().value);return o;
 }
+const INFO='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.6v.4"/></svg>';
+/* opens the title's page, and presses its play button as soon as it is there */
+const watch=to=>{to();const t0=Date.now(),v=stack.at(-1),w=setInterval(()=>{const b=main.querySelector('.sp [data-k="go"]');if(stack.at(-1)!=v||Date.now()-t0>12000)clearInterval(w);else if(b){clearInterval(w);b.click()}},120)};
 async function phoneHero(box,list,ok){
  const got=[],seen=new Set(),pics=el("div","ppics"),txt=el("div","ptxt"),dots=el("div","pdots");let at=-1,timer=0,held=0;
  const go=n=>{
-  if(!got.length)return;at=(n+got.length)%got.length;const o=got[at],i=o.i;
+  if(!got.length)return;show++;want=null;txt.className="ptxt";for(const x of over.children)x.classList.remove("on");at=(n+got.length)%got.length;const o=got[at],i=o.i;
   [...pics.children].forEach((x,k)=>x.classList.toggle("on",k==at));[...dots.children].forEach((x,k)=>x.classList.toggle("on",k==at));
   const name=mainName(i),lg=o.lg.im.cloneNode();lg.alt=name;if(o.lg.dark)lg.style.filter="brightness(0) invert(1)";
-  txt.innerHTML=`<small>${i.rank?"עכשיו בטרנד":esc(o.f?.tag||"חדש ובולט")}</small><h1></h1><p dir="auto">${esc(String(o.f?.p||"").split(/(?<=[.!?])\s/)[0])}</p><div class="pacts"><button class="btn" data-k="hw">${svg("play")}צפה עכשיו</button><button class="btn quiet" data-k="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.6v.4"/></svg>מידע נוסף</button></div>`;
+  txt.innerHTML=`<small>${i.rank?"עכשיו בטרנד":esc(o.f?.tag||"חדש ובולט")}</small><h1></h1><p dir="auto">${esc(String(o.f?.p||"").split(/(?<=[.!?])\s/)[0])}</p><div class="pacts"><button class="btn" data-k="hw">${svg("play")}צפה עכשיו</button><button class="btn quiet" data-k="hi">${INFO}מידע נוסף</button></div>`;
   txt.querySelector("h1").append(lg);txt.querySelector("[data-k=hi]").onclick=()=>openItem(i);
-  txt.querySelector("[data-k=hw]").onclick=()=>{openItem(i);const t0=Date.now(),v=stack.at(-1),w=setInterval(()=>{const b=main.querySelector('.sp [data-k="go"]');if(stack.at(-1)!=v||Date.now()-t0>12000)clearInterval(w);else if(b){clearInterval(w);b.click()}},120)};
+  txt.querySelector("[data-k=hw]").onclick=()=>watch(()=>openItem(i));
  };
- const next=()=>{clearInterval(timer);timer=setInterval(()=>{if(!box.isConnected){clearInterval(timer);return}if(document.hidden||askOpen||main.scrollTop>box.clientHeight*.6||Date.now()-held<7000)return;go(at+1)},8000)};
+ /* on a computer: the title the mouse rests on takes the top, with all that is known of it, until the mouse leaves the rows for a while */
+ const rows=box.nextElementSibling,over=el("div","ppics"),cardAt=()=>PC&&rows.querySelector(".hc:hover");let show=0,want=null,wait=0;
+ const say=c=>{
+  const i=c._home;if(!i||i.kind=="live"||!got.length||c==want)return;want=c;const my=++show,now=()=>show==my&&box.isConnected,b=i.parent||i,name=mainName(b),h=hist[i.key];let lg=null,written=false;held=Date.now();
+  const draw=()=>{const f=homeKnown(i),r=rates[rateKey(i)]?.[0],meta=[f?.n?f.n==1?"עונה אחת":f.n+" עונות":"",f?.y||b.year,f?.g].filter(Boolean).map(x=>`<span dir="auto">${esc(x)}</span>`).join("");
+   txt.className="ptxt all";txt.innerHTML=`<small>${i.rank?"מקום "+i.rank+" בעולם השבוע":esc(c.closest(".hrow")?.querySelector("h2 bdi")?.textContent||"")}</small><h1 dir="auto">${!lg&&written?esc(noYear(name)):""}</h1><div class="mt">${r?`<b class="im">★ ${esc(r)}</b>`:""}${f?.tag?`<b>${esc(f.tag)}</b>`:""}${meta}${homeMarks(i,f)}</div>${i.s?`<div class="ep"><span>עונה ${+i.s} פרק ${i.key.startsWith("next:")?+i.n+1:+i.n}</span>${h&&!done(h)?`<div class="bar"><i style="display:block;height:100%;width:${share(h)*100}%"></i></div>`:""}</div>`:h&&!done(h)?`<div class="ep"><div class="bar"><i style="display:block;height:100%;width:${share(h)*100}%"></i></div></div>`:""}<p class="ab" dir="auto">${esc(f?.p||"")}</p><div class="pacts"><button class="btn" data-k="hw">${svg("play")}${h&&!done(h)||i.s?"המשך צפייה":"צפה עכשיו"}</button><button class="btn quiet" data-k="hi">${INFO}מידע נוסף</button></div>`;
+   if(lg){const t=txt.querySelector("h1");t.removeAttribute("dir");t.append(lg)}const to=i.open||(()=>openItem(i));txt.querySelector("[data-k=hi]").onclick=to;txt.querySelector("[data-k=hw]").onclick=()=>watch(to)};
+  draw();homeInfo(i).then(f=>{if(f&&now())draw()}).catch(()=>{});
+  const late=setTimeout(()=>{if(now()&&!lg){written=true;draw()}},6000);
+  logoPic(i).p.then(v=>{clearTimeout(late);if(!now())return;if(v){lg=v.im.cloneNode();lg.alt=name;if(v.dark)lg.style.filter="brightness(0) invert(1)"}else written=true;draw()}).catch(()=>{});
+  (async()=>{if(!wideOf(i))await learnLogo(i).catch(()=>{});const w=wideOf(i),own=b.img||i.img,im=w&&await loadPic(w)||own&&await loadPic(sharp(own,640));if(!now())return;[...pics.children].forEach(x=>x.classList.remove("on"));[...dots.children].forEach(x=>x.classList.remove("on"));
+   for(const o of over.children){o.classList.remove("on");setTimeout(()=>o.remove(),700)}if(!im)return;over.append(im);requestAnimationFrame(()=>requestAnimationFrame(()=>{if(now())im.classList.add("on")}))})();
+ };
+ if(PC){
+  const rest=c=>{clearTimeout(wait);if(c&&c!=want)wait=setTimeout(()=>{if(c.isConnected&&(c.matches(":hover")||c==document.activeElement))say(c)},200)};
+  rows.addEventListener("pointerover",e=>{if(e.pointerType=="mouse")rest(e.target.closest(".hc"))},{passive:true});rows.addEventListener("focusin",e=>{if(e.target.matches(".hc:focus-visible"))rest(e.target)});
+ }
+ const next=()=>{clearInterval(timer);timer=setInterval(()=>{if(!box.isConnected){clearInterval(timer);return}if(cardAt()){held=Date.now();return}if(document.hidden||askOpen||!PC&&main.scrollTop>box.clientHeight*.6||Date.now()-held<7000)return;go(at+1)},8000)};
  if(PC)box.addEventListener("pointermove",()=>{held=Date.now()},{passive:true});
  let x0=null,y0=0;
  box.addEventListener("touchstart",e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY;held=Date.now()},{passive:true});
@@ -3646,7 +3675,7 @@ async function phoneHero(box,list,ok){
  for(const i of list){
   if(!ok()||got.length>=(PC?5:4))break;const k=rateKey(i);if(seen.has(k)||finished(i))continue;seen.add(k);
   const o=await heroPick(i).catch(()=>null);if(!o||!ok())continue;
-  if(!got.length){box.classList.remove("wait");box.textContent="";box.append(pics,txt,dots);if(PC)for(const[d,c,t]of[[-1,"bk","הקודם"],[1,"fw","הבא"]]){const a=el("button","parr "+c,svg("back"));a.setAttribute("aria-label",t);a.onclick=()=>{held=Date.now();go(at+d)};box.append(a)}}
+  if(!got.length){box.classList.remove("wait");box.textContent="";box.append(pics,over,txt,dots);if(PC)for(const[d,c,t]of[[-1,"bk","הקודם"],[1,"fw","הבא"]]){const a=el("button","parr "+c,svg("back"));a.setAttribute("aria-label",t);a.onclick=()=>{held=Date.now();go(at+d)};box.append(a)}}
   got.push(o);const im=o.im.cloneNode();pics.append(im);
   const b=el("button","");b.setAttribute("aria-label","תמונה "+got.length);b.onclick=()=>{held=Date.now();go([...dots.children].indexOf(b))};dots.append(b);
   if(got.length==1)go(0);else dots.hidden=false;dots.hidden=got.length<2;
