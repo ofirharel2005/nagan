@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="299">
+<meta name="ui-version" content="300">
 <script>window.oldPage=function(){var R="https://raw.githubusercontent.com/ofirharel2005/nagan/main/";return fetch(R+"version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){return fetch(R+j.back.file)}).then(function(r){if(!r.ok)throw 0;return r.text()})}</script>
 <script>/* a version that went wrong: the one before it, kept on the device by the "תקן בעיה" button, is opened in its place until a newer one comes.
    It stands by itself, so it works even when the rest of the code does not */
@@ -781,6 +781,7 @@ dialog{border-radius:20px}
 .htabs button{padding:8px 17px;border-radius:10px;font-size:clamp(14px,2.5vh,22px);font-weight:600;color:#dfe3ee}
 .htabs button.on{background:rgba(255,255,255,.17);color:#fff}
 .htabs button:focus-visible{outline:none;background:#fff;color:#14161f}
+.hrow,.hline{contain:layout style}
 .hrow{position:relative;z-index:2;margin-top:2.6vh;transition:opacity .18s;min-width:0}
 .hrow:empty{display:none}
 .hrow:first-child{margin-top:5vh}
@@ -791,7 +792,8 @@ dialog{border-radius:20px}
 .hline.wait{height:var(--bh)}
 .hline.wait::before,.hline.wait::after{content:"";flex:none;height:var(--bh);width:calc(var(--bh)*16/9);border-radius:12px;background:rgba(255,255,255,.06)}
 .hline.wait::after{width:calc(var(--bh)*2/3)}
-.hp .hc{flex:none;width:var(--cw);display:block;border-radius:12px;padding:0;outline:none!important;transform:none!important;box-shadow:none!important;background:none!important}
+.hp .hc{flex:none;width:var(--cw);display:block;border-radius:12px;padding:0;outline:none!important;box-shadow:none!important;background:none!important}
+.hp .hc.hc.hc{transform:none}
 .hp .hc .poster{position:relative;width:100%;aspect-ratio:16/9;height:auto;border-radius:12px;overflow:hidden;background:var(--panel);transform:none!important;box-shadow:0 4px 14px rgba(0,0,0,.4)}
 .hp .hc:focus-visible .poster{box-shadow:0 0 0 3px #fff!important}
 .hp .hc .poster::after{display:none}
@@ -807,7 +809,7 @@ dialog{border-radius:20px}
 .hp .hc .tag{position:absolute;top:8px;right:8px;font-size:clamp(11px,1.9vh,17px);line-height:1.35;z-index:1}
 .hp .hc .tag[hidden]{display:none}
 .hp .hc .imdb{top:8px!important;left:8px!important;right:auto!important;bottom:auto!important}
-.hp .hc.big{width:calc(var(--bh)*2/3);transition:width .24s ease-out}
+.hp .hc.big{width:calc(var(--bh)*2/3)}
 .hp .hc.big .poster{aspect-ratio:auto;height:var(--bh)}
 .hp .hc.big.open{width:calc(var(--bh)*16/9);max-width:calc(100vw - 78px - 2*var(--edge))}
 .hp .hc.big .wd{opacity:0;transition:opacity .24s}
@@ -828,6 +830,12 @@ dialog{border-radius:20px}
 .hhint{position:fixed;left:3vw;bottom:3vh;z-index:6;padding:7px 15px;border-radius:999px;background:rgba(10,12,20,.88);font-size:clamp(12px,2.2vh,20px);font-weight:600;pointer-events:none;animation:hhint 7s both}
 @keyframes hhint{0%,12%{opacity:0}18%,88%{opacity:1}100%{opacity:0}}
 html.hm main{padding:0!important}
+/* on a television: no masks, blurs or see-through layers to work out in every frame. The picture fades into the plain colour of the page */
+html.hm.tv body{background:var(--bg)}
+.tv .spic,.tv .spic img{-webkit-mask-image:none;mask-image:none}
+.tv .spic::after{content:"";position:absolute;inset:0 -1px -1px 0;background:linear-gradient(90deg,transparent 48%,var(--bg) 97%),linear-gradient(transparent 56%,var(--bg) 98%)}
+.tv .hp .hc .poster{box-shadow:none}.tv .hp .hc .nm img{filter:none}.tv .hp .hc .nm,.tv .stxt{text-shadow:0 1px 2px #000}
+.tv .spic img{transition-duration:.22s}
 /* beside the home screen the menu is only its signs, until it is gone into */
 html.hm.tv nav:not(:focus-within){background:transparent!important;border-color:transparent}
 html.hm.tv nav:not(:focus-within) button{-webkit-text-fill-color:transparent}
@@ -877,7 +885,7 @@ if(PHONE)document.documentElement.classList.add("phone");
   return real(u,{...o,signal:c.signal}).then(r=>{clearTimeout(t);h.n=0;h.till=0;setTimeout(()=>c.abort(),prov?18e4:6e4);return r},e=>{clearTimeout(t);throw e})}}
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{toast("אין מקום פנוי לשמירה")}}};
 /* these are large and are read for every card and every name: they are read from the storage once, and then kept open */
-{const open={},big=new Set(["logos","people","faces","cast"]),get=store.get,set=store.set;
+{const open={},big=new Set(["logos","people","faces","cast","hmInfo"]),get=store.get,set=store.set;
  addEventListener("pagehide",()=>{for(const k of big)if(set["t"+k]){clearTimeout(set["t"+k]);set["t"+k]=0;set(k,open[k])}});
  store.get=(k,d)=>big.has(k)?open[k]??=get(k,d):get(k,d);store.set=(k,v)=>{if(big.has(k)){open[k]=v;clearTimeout(set["t"+k]);set["t"+k]=setTimeout(()=>{set["t"+k]=0;set(k,v)},800)}else set(k,v)}}
 /* ---------- profiles ----------
@@ -3460,10 +3468,20 @@ function homeCard(i,id,big){
  if(big)homeChips(c,homeKnown(i));else homeTag(c,homeKnown(i)?.tag);
  c.onclick=i.open||(()=>openItem(i));
  if(!PHONE)for(const e of["focus","pointerenter"])c.addEventListener(e,()=>warmLogo(i,900));
- if(big&&!PHONE)c.addEventListener("pointerenter",e=>{if(e.pointerType=="mouse")homeOpen(c)});
+ if(big&&!PHONE)c.addEventListener("pointerenter",e=>{if(e.pointerType=="mouse"&&!c.classList.contains("open"))homeGlide(nearCards(c.parentNode,c),()=>homeOpen(c))});
  homeSeen.observe(c);rateCard(c,i);return c;
 }
 const homeTag=(c,t)=>{const e=c.querySelector(".tag");if(e&&t&&!e.textContent){e.textContent=t;e.hidden=false}};
+/* a move is drawn by the screen's own hardware: everything takes its new place at once, and only looks as if it slides there */
+const CALM=matchMedia("(prefers-reduced-motion:reduce)");
+function homeGlide(els,change,up){
+ if(PHONE||CALM.matches||!els[0]?.animate){change();return}
+ const was=els.map(e=>{const q=e.getBoundingClientRect();return up?q.top:q.right});for(const e of els){e._g?.cancel();e._g=null}
+ change();
+ const now=els.map(e=>{const q=e.getBoundingClientRect();return up?q.top:q.right});
+ els.forEach((e,n)=>{const d=Math.round(was[n]-now[n]);if(Math.abs(d)>1&&Math.abs(d)<4000)e._g=e.animate([{transform:up?`translate3d(0,${d}px,0)`:`translate3d(${d}px,0,0)`},{transform:"translate3d(0,0,0)"}],{duration:up?260:230,easing:"cubic-bezier(.22,.7,.25,1)"})});
+}
+const nearCards=(line,c)=>{const l=[...line.children],n=l.indexOf(c);return l.slice(Math.max(0,n-5),n+7)};
 const homeOpen=c=>{if(!c?.classList.contains("big")||c.classList.contains("open"))return;c.parentNode.querySelector(".open")?.classList.remove("open");c.classList.add("open")};
 /* the marks of a title: new or not, for what age, and the quality when the provider writes it in the name */
 const homeMarks=(i,f)=>{const n=(i.parent||i).name;return(f?.a?`<i>${esc(f.a)}</i>`:"")+(/\b(4k|uhd|2160p?)\b/i.test(n)?"<i>4K</i>":"")+(/\bhdr/i.test(n)?"<i>HDR</i>":"")};
@@ -3471,8 +3489,9 @@ function homeChips(c,f){const e=c.querySelector(".chips");if(!e||!f)return;e.inn
 /* pictures, drawn names and marks are brought for the cards that are on the screen, three at a time */
 const homeQ=[];let homeBusy=0;
 const homeSeen=new IntersectionObserver(es=>{const now=[];for(const e of es)if(e.isIntersecting){homeSeen.unobserve(e.target);now.push(e.target)}homeQ.unshift(...now);runHome()},{rootMargin:"160px 360px"});
-function runHome(){while(homeBusy<3&&homeQ.length){const c=homeQ.shift();if(!c.isConnected)continue;homeBusy++;homeArt(c).catch(()=>{}).finally(()=>{homeBusy--;runHome()})}}
-const loadPic=(src,cors)=>new Promise(done=>{const im=new Image,t=setTimeout(()=>done(null),9000);im.referrerPolicy="no-referrer";im.alt="";im.decoding="async";if(cors)im.crossOrigin="anonymous";im.onload=()=>{clearTimeout(t);done(im.naturalWidth>20?im:null)};im.onerror=()=>{clearTimeout(t);done(null)};im.src=src});
+let homeRest=0;
+function runHome(){if(TV_SCREEN&&!idleFor(260)){if(!homeRest)homeRest=setTimeout(()=>{homeRest=0;runHome()},140);return}while(homeBusy<3&&homeQ.length){const c=homeQ.shift();if(!c.isConnected)continue;homeBusy++;homeArt(c).catch(()=>{}).finally(()=>{homeBusy--;runHome()})}}
+const loadPic=(src,cors)=>new Promise(done=>{const im=new Image,t=setTimeout(()=>done(null),9000);im.referrerPolicy="no-referrer";im.alt="";im.decoding="async";if(cors)im.crossOrigin="anonymous";im.onload=()=>{clearTimeout(t);const ok=()=>done(im.naturalWidth>20?im:null);im.decode?im.decode().then(ok,ok):ok()};im.onerror=()=>{clearTimeout(t);done(null)};im.src=src});
 async function homeArt(c){
  const i=c._item,big=c.classList.contains("big");
  if(!(big&&PHONE)){
@@ -3482,7 +3501,7 @@ async function homeArt(c){
   if(!wideOf(i)||!logosOf(i).length)await Promise.race([learnLogo(i).catch(()=>{}),new Promise(r=>setTimeout(r,9000))]);
   if(!c.isConnected)return;
   const w=wideOf(i),g=logosOf(i)[0];
-  let im=w&&await loadPic(atSize(w,big&&dots(innerHeight)>800?"w1280":"w780"));
+  let im=w&&await loadPic(atSize(w,big?dots(innerHeight)>800?"w1280":"w780":dots(c.clientWidth)>500?"w780":"w500"));
   if(im){before?.remove();box.classList.remove("tall")}else if(!before&&(im=await mine()))box.classList.add("tall");
   if(im){box.append(im);c.classList.add("art")}
   const l=g&&await loadPic(atSize(g,"w300"),true)||g&&await loadPic(g);
@@ -3528,21 +3547,22 @@ function homeStage(box,c){
  const draw=f=>{const meta=[f?.n?f.n==1?"עונה אחת":f.n+" עונות":"",f?.y||(i.parent||i).year,f?.g].filter(Boolean).map(x=>`<span dir="auto">${esc(x)}</span>`).join("");
   txt.innerHTML=`<h1 dir="auto">${logo?"":esc(noYear(name))}</h1>${i.rank?`<p class="rk">↗ מקום ${i.rank} בעולם השבוע</p>`:""}${live?"":`<p class="mt">${f?.tag||i.rank<=10?`<b>${esc(i.rank<=10?"עשרת המובילים":f.tag)}</b>`:""}${meta}${homeMarks(i,f)}</p>`}${i.full&&i.full!=i.name?`<p class="fl" dir="auto">${esc(i.full)}</p>`:""}${h&&!done(h)?`<div class="bar"><i style="width:${share(h)*100}%"></i></div>`:""}${f?.p?`<p class="ab" dir="auto">${esc(f.p)}</p>`:""}`;
   if(logo){const t=txt.querySelector("h1");t.removeAttribute("dir");t.className="lg";t.append(logo)}};
- draw(live?null:homeKnown(i));clearTimeout(st._t);
+ clearTimeout(st._t);const quick=!TV_SCREEN||Date.now()-(st._last||0)>400;st._last=Date.now();if(quick)draw(live?null:homeKnown(i));
  const show=im=>{for(const o of pic0.children){o.classList.remove("on");setTimeout(()=>o.remove(),350)}if(!im)return;pic0.append(im);requestAnimationFrame(()=>requestAnimationFrame(()=>im.classList.add("on")))};
- if(live){show(null);return}
  st._t=setTimeout(async()=>{
+  if(!quick)draw(live?null:homeKnown(i));if(live){show(null);return}
   homeInfo(i).then(f=>{if(f&&now())draw(f)}).catch(()=>{});
   logoPic(i).p.then(v=>{if(!v||!now())return;logo=v.im.cloneNode();logo.alt=name;if(v.dark)logo.style.filter="brightness(0) invert(1)";draw(homeKnown(i))}).catch(()=>{});
   if(!wideOf(i))await learnLogo(i).catch(()=>{});const w=wideOf(i),own=(i.parent||i).img||i.img,im=w&&await loadPic(w)||own&&await loadPic(sharp(own,640));if(now())show(im||null);
- },140);
+ },TV_SCREEN?190:140);
 }
 /* puts the chosen row in its place under the big picture */
 function homeAlign(box,jump){
  const row=box._row;if(!row?.isConnected||!box.classList.contains("keys"))return;
  const all=[...box.querySelectorAll(".hrow")].filter(x=>x.querySelector(".hline>button")),n=all.indexOf(row),on=n>0||n==0&&row.dataset.id!="new";
  box.classList.toggle("on",on);box.querySelector(".htabs").classList.toggle("gone",on);all.forEach((x,k)=>x.classList.toggle("gone",k<n));
- main.scrollTo({top:on?row.offsetTop-box.querySelector(".stage").firstChild.clientHeight*.86:0,behavior:jump?"auto":"smooth"});
+ const top=on?row.offsetTop-box.querySelector(".stage").firstChild.clientHeight*.86:0,go=()=>{main.scrollTop=top};
+ if(jump||Math.abs(main.scrollTop-top)<2)go();else homeGlide(all.slice(Math.max(0,n-2),n+3),go,true);
 }
 function homeMoves(box){
  const rowsOf=()=>[...box.querySelectorAll(".hrow")].filter(x=>x.querySelector(".hline>button"));
@@ -3551,10 +3571,9 @@ function homeMoves(box){
  box.addEventListener("focusin",e=>{
   const c=e.target,row=c.closest(".hrow");if(!c.matches(":focus-visible"))return;
   const jump=!box.classList.contains("keys")&&main.scrollTop>0;box.classList.add("keys");
-  if(!row){box._row=null;box.classList.remove("on");box.querySelectorAll(".gone").forEach(x=>x.classList.remove("gone"));main.scrollTo({top:0,behavior:"smooth"});return}
+  if(!row){box._row=null;box.classList.remove("on");box.querySelectorAll(".gone").forEach(x=>x.classList.remove("gone"));homeGlide(rowsOf().slice(0,3),()=>{main.scrollTop=0},true);return}
   const line=row.querySelector(".hline"),pad=parseFloat(getComputedStyle(line).paddingRight)||0;box._row=row;row._at=c;box._last=c;
-  if(c.matches(".big")){homeOpen(c);const n=[...line.children].indexOf(c);line.scrollTo({left:-n*(c.offsetHeight*2/3+(parseFloat(getComputedStyle(line).columnGap)||0)),behavior:"smooth"})}
-  else line.scrollTo({left:c.offsetLeft+c.offsetWidth-line.clientWidth+pad,behavior:"smooth"});
+  homeGlide(nearCards(line,c),()=>{homeOpen(c);line.scrollLeft=c.offsetLeft+c.offsetWidth-line.clientWidth+pad});
   homeAlign(box,jump);if(c._home&&box.classList.contains("on"))homeStage(box,c);
  });
  box.addEventListener("keydown",e=>{

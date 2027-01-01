@@ -1,15 +1,15 @@
 {
- "version": 299,
- "notes": "יישור הלוגואים במסך הבית",
+ "version": 300,
+ "notes": "מסך הבית זז חלק יותר",
  "back": {
-  "version": 298,
-  "file": "r/298/index.html",
-  "sha256": "42db72c95b5804970d7b9b9b995ef65d23616317dfa7d109449604239a8e6d68"
+  "version": 299,
+  "file": "r/299/index.html",
+  "sha256": "34a75984ff2425c6525c053ec5f7697dfae05ad6933b9fd7d36d974d67bdca33"
  },
  "android": {
   "code": {
-   "file": "r/299/index.html",
-   "sha256": "34a75984ff2425c6525c053ec5f7697dfae05ad6933b9fd7d36d974d67bdca33"
+   "file": "r/300/index.html",
+   "sha256": "14130d16c8b172e8e14fd0b0e95e024d32111a4903df8b64f0b209c6e84a8983"
   },
   "app": {
    "version": 58,
@@ -19,8 +19,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/299/pc.json",
-   "sha256": "f1ff907da70a9d553de9c006feebe3f43eb316fe34f934dce018c7d9fd3b1104"
+   "file": "r/300/pc.json",
+   "sha256": "392904bfced23d19f5639ab88330a942731b0d533386be62587d8be20271a97d"
   }
  }
 }
