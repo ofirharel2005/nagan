@@ -266,7 +266,7 @@ async function update(url, sha256, later) {
 app.whenReady().then(() => {
   protocol.handle("app", serve);
   win = new BrowserWindow({
-    width: 1240, height: 800, minWidth: 380, minHeight: 500, backgroundColor: "#0e1719", title: "הנגן שלי", autoHideMenuBar: true,
+    width: 1240, height: 800, minWidth: 900, minHeight: 540, backgroundColor: "#06040e", titleBarStyle: "hidden", title: "הנגן שלי", autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, sandbox: true }
   });
   win.webContents.setUserAgent(UA);
@@ -282,6 +282,15 @@ app.whenReady().then(() => {
     if (i.key === "F11") win.setFullScreen(!win.isFullScreen());
   });
   win.on("app-command", (e, c) => { if (c === "browser-backward") back(); });
+  // The window has no title bar of its own: its three buttons are drawn by preload.js, over whatever page is open.
+  const full = () => { if (win) win.webContents.send("full", win.isFullScreen()); };
+  win.on("enter-full-screen", full); win.on("leave-full-screen", full); win.webContents.on("did-finish-load", full);
+  ipcMain.on("window", (e, what) => {
+    if (!win || e.sender !== win.webContents) return;
+    if (what === "min") win.minimize();
+    else if (what === "max") win.isMaximized() ? win.unmaximize() : win.maximize();
+    else if (what === "close") win.close();
+  });
   win.on("closed", () => { win = null; if (mpv) mpv.kill(); app.quit(); });
   ipcMain.on("play", (e, json) => { if (e.sender === win.webContents) play(json); });
   ipcMain.on("about", e => { e.returnValue = JSON.stringify({ platform: "windows", app: +app.getVersion().split(".")[0] }); });
