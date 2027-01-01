@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="313">
+<meta name="ui-version" content="314">
 <script>window.oldPage=function(){var R="https://raw.githubusercontent.com/ofirharel2005/nagan/main/";return fetch(R+"version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){return fetch(R+j.back.file)}).then(function(r){if(!r.ok)throw 0;return r.text()})}</script>
 <script>/* a version that went wrong: the one before it, kept on the device by the "תקן בעיה" button, is opened in its place until a newer one comes.
    It stands by itself, so it works even when the rest of the code does not */
@@ -933,17 +933,12 @@ html.pc.hmh body{background:var(--bg)}
 /* the same search on the TV, over the first row */
 .tvfind{position:absolute;top:1.3vh;right:var(--edge);z-index:3;width:min(36vw,620px);height:5.4vh;min-height:28px;display:flex;align-items:center;gap:1.1vh;padding:0 1.6vh;box-sizing:border-box;border-radius:999px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2)}
 .tvfind svg{flex:none;width:2.9vh;height:2.9vh;min-width:16px;min-height:16px;color:#fff;stroke-width:2.2}
-.tvfind input,.tvfind input:focus-visible,.phfind input,.phfind input:focus-visible{flex:1;min-width:0;width:auto;height:100%;min-height:0;margin:0!important;padding:0!important;border:0!important;outline:none!important;box-shadow:none!important;background:none!important;color:#fff;font-size:clamp(13px,2.5vh,24px)}
-.tvfind input::placeholder,.phfind input::placeholder{color:#b9b3c9;opacity:1}
+.tvfind input,.tvfind input:focus-visible{flex:1;min-width:0;width:auto;height:100%;min-height:0;margin:0!important;padding:0!important;border:0!important;outline:none!important;box-shadow:none!important;background:none!important;color:#fff;font-size:clamp(13px,2.5vh,24px)}
+.tvfind input::placeholder{color:#b9b3c9;opacity:1}
 .tvfind:focus-within{border-color:#fff;box-shadow:0 0 0 2px #fff;background:rgba(255,255,255,.17)}
 .tvfind button{display:none}@media(hover:hover){.tvfind input:not(:placeholder-shown)+button{display:block;flex:none;padding:0 4px;min-height:0;color:#b9b3c9;font-size:13px}}
 html:not(.phone):not(.pc) .hp.finding .tvfind{position:relative;margin:0 var(--edge);right:auto}
 html:not(.phone):not(.pc) .hp.finding .pcres{min-height:70vh;padding:2vh var(--edge) var(--edge)}
-/* and on the phone: it opens over the header from the magnifier */
-.phfind{display:none;position:fixed;inset:0 0 auto;height:56px;z-index:8;align-items:center;gap:10px;padding:0 14px;background:var(--bg);border-bottom:1px solid rgba(160,130,255,.25)}
-.hp.asking .phfind{display:flex}.phfind svg{flex:none;width:22px;height:22px;color:#a98bff;stroke-width:2.2}.phfind input,.phfind input:focus-visible{font-size:17px}
-.phfind button{flex:none;width:44px;height:44px;padding:0;margin-inline-end:-10px;font-size:17px;color:#dcd8ea}
-.phone .hp.finding .pcres{min-height:70vh;padding:66px 14px 20px}
 .pcme{top:calc(var(--u)*45);left:calc(var(--u)*26);height:calc(var(--u)*41);display:flex;align-items:center;gap:calc(var(--u)*12);direction:rtl;border-radius:999px}
 .pcme .av{width:calc(var(--u)*41);height:calc(var(--u)*41);border-radius:50%;overflow:hidden;flex:none}.pcme .av svg{width:100%;height:100%;padding:8%;fill:#fff;stroke:none}
 .pcme>svg{width:calc(var(--u)*18);height:calc(var(--u)*18);stroke-width:2.2;color:#fff}
@@ -3718,8 +3713,7 @@ const FIND=svg("search")+'<input type="text" placeholder="חיפוש סרטים,
 /* the home screen has a search of its own, apart from the one in the menu: what it finds takes the place of the rows, and without it they are there again */
 function homeFind(f,box,v,ok){
  const q=f.querySelector("input"),res=el("div","pcres"),on=x=>{if(x&&!box.classList.contains("finding"))main.scrollTop=0;box.classList.toggle("finding",x)};box.append(res);if(v.q)on(true);
- f.querySelector("button").onclick=e=>{e.preventDefault();q.value="";q.dispatchEvent(new Event("input"));if(PHONE){q.blur();box.classList.remove("asking")}else q.focus()};
- q.addEventListener("keydown",e=>{if(e.key=="Enter"&&PHONE)q.blur()});
+ f.querySelector("button").onclick=e=>{e.preventDefault();q.value="";q.dispatchEvent(new Event("input"));q.focus()};
  f._found=searchBox(res,v,ok,false,on,q);return f;
 }
 function pcBar(ok,v,box){
@@ -4174,7 +4168,7 @@ const S={
   const box=el("div","hp"),rows=el("div","hrows");
   box.innerHTML='<div class="stage" aria-hidden="true"><div class="spic"></div><div class="stxt"></div></div>';
   box.append(rows);main.append(box);if(PC){box.classList.add("pch");box.querySelector(".stage").remove();const bar=pcBar(ok,v,box);box.prepend(bar);if(v.q){await bar._found;if(!ok())return}}
-  else{homeMoves(box);const f=el("label",PHONE?"phfind":"tvfind",FIND);box.prepend(f);if(PHONE&&v.q)box.classList.add("asking");homeFind(f,box,v,ok);if(v.q){await f._found;if(!ok())return}}
+  else{homeMoves(box);if(!PHONE){const f=el("label","tvfind",FIND);box.prepend(f);homeFind(f,box,v,ok);if(v.q){await f._found;if(!ok())return}}}
   const top0=PHONE||PC;
   const slot=()=>{const d=el("section","hrow");rows.append(d);return d};
   /* titles the user asked to keep off the home screen */
@@ -4658,7 +4652,7 @@ async function render(keep){
  if(!nav.hidden){const p=profiles()[PROF]||profiles().main,b=el("button","me",avatar(p));b.setAttribute("aria-label","הפרופיל של "+p.n+". החלפת פרופיל");b.title=p.n;b.onclick=()=>open("who");nav.append(b);
   if(PHONE&&v.name=="home"){
    const t=el("div","ptop",`<svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="pmark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a66bff"/><stop offset="1" stop-color="#6a1ff0"/></linearGradient></defs><path d="M9 7.500v25L32 20z" fill="none" stroke="url(#pmark)" stroke-width="7" stroke-linejoin="round"/></svg><b>Series<i>Hub</i></b>`);nav.append(t);
-   const q=el("button","pfind",svg("search"));q.setAttribute("aria-label","חיפוש");q.onclick=()=>{const h=main.querySelector(".hp"),i=h?.querySelector(".phfind input");if(!i)return;h.classList.add("asking");i.focus();window.openKeys?.(i)};nav.append(q);
+   const q=el("button","pfind",svg("search"));q.setAttribute("aria-label","חיפוש");q.onclick=()=>home("search");nav.append(q);
    /* the settings have no sign of their own here, so they are behind the profile's picture */
    b.onclick=()=>personMenu(p);
    const n=el("button","pbell",BELL);n.setAttribute("aria-label","מה חדש");n.onclick=()=>open("news");nav.append(n);bellAge(ok)}}
@@ -4727,7 +4721,6 @@ window.goBack=()=>{
  const top=stack[stack.length-1];
  if(top?.name=="browse"&&top.cat&&!top.tab){top.cat=null;top.at=top.gridAt;top.y=top.gridY;render();return true}
  if(stack.length>1){stack.pop();render();return true}
- {const h=main.querySelector(".hp.asking:not(.finding)");if(h&&top?.name=="home"){h.classList.remove("asking");h.querySelector(".phfind input").value="";top.q="";return true}}
  /* a search typed on the home screen: back clears it first */
  if(top?.name=="home"&&top.q){home("home");return true}
  if(top?.name=="who")try{sessionStorage.setItem("who","1")}catch{}

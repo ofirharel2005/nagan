@@ -1,15 +1,15 @@
 {
- "version": 313,
- "notes": "חיפוש במסך הבית גם בטלוויזיה ובטלפון",
+ "version": 314,
+ "notes": "חיפוש במסך הבית בטלוויזיה. הטלפון נשאר כמו שהיה",
  "back": {
-  "version": 312,
-  "file": "r/312/index.html",
-  "sha256": "7333415cb9df0a8a06dab90b1f10b06b810248fafaee0c402afca9afbc1258d5"
+  "version": 313,
+  "file": "r/313/index.html",
+  "sha256": "bfead637bfb3ab3539dbb77a06ad04c58e92c3f1b86fd2dc9282e57d17b6b855"
  },
  "android": {
   "code": {
-   "file": "r/313/index.html",
-   "sha256": "bfead637bfb3ab3539dbb77a06ad04c58e92c3f1b86fd2dc9282e57d17b6b855"
+   "file": "r/314/index.html",
+   "sha256": "dedc86c2318ea2bf4335f2805761761717daa70d6624572b40456a66d8558d38"
   },
   "app": {
    "version": 58,
@@ -19,8 +19,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/313/pc.json",
-   "sha256": "daddd7e37fb34838c8c76bfd7e4754a144c96fc7f7701444e2b30055e29d04d6"
+   "file": "r/314/pc.json",
+   "sha256": "28bb40f9b70f9ea6ed059d3d5ffaf3ed420daf11e024763678db3eb7b965089c"
   }
  }
 }
