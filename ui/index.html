@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="315">
+<meta name="ui-version" content="316">
 <script>window.oldPage=function(){var R="https://raw.githubusercontent.com/ofirharel2005/nagan/main/";return fetch(R+"version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){return fetch(R+j.back.file)}).then(function(r){if(!r.ok)throw 0;return r.text()})}</script>
 <script>/* a version that went wrong: the one before it, kept on the device by the "תקן בעיה" button, is opened in its place until a newer one comes.
    It stands by itself, so it works even when the rest of the code does not */
@@ -249,6 +249,10 @@ dialog.tplay>iframe{position:absolute;inset:0;width:100%;height:100%;border:0;po
 .tv .sp .shade{background:linear-gradient(to top,var(--bg) 1%,rgba(11,13,21,.6) 20%,rgba(11,13,21,0) 48%),radial-gradient(ellipse 62% 78% at 100% 100%,rgba(11,13,21,.86) 0,rgba(11,13,21,.72) 55%,rgba(11,13,21,0) 100%)}
 .sp .hero.open{height:auto!important}
 .sp .hero.open .hdesc{-webkit-line-clamp:none!important;display:block}
+/* the long explanation: four parts with a space between them, and the picture goes dark behind them */
+@media (min-width:760px){.sp .hero .back{transition:opacity .3s}.sp .hero.open:has(.rich) .back{opacity:.28}}
+.sp .hdesc.rich{white-space:pre-line}.aiby{display:block;margin-top:10px;font-size:.78em;color:#aab0c4}
+@media (min-width:760px){.sp .hero.open .hdesc.rich{max-width:min(880px,100%)}.tv .sp .hero.open .hdesc.rich{max-width:760px;font-size:14px;line-height:20px}}
 @media (min-width:760px){.sp .hero.open{padding-top:80px}}
 .info h1 .hename{display:block;margin-top:5px;font-size:14px;line-height:1.3;font-weight:500;color:#e5e5e5;text-align:right}
 .info h1 .tlogo.dark{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px rgba(255,255,255,.8))}
@@ -1792,7 +1796,7 @@ function fullStory(page){
  b.onclick=()=>{
   const on=!hero.classList.contains("open");
   if(on){hero.style.minHeight=hero.offsetHeight+"px";hero.classList.add("open")}else{hero.classList.remove("open");hero.style.minHeight=""}
-  b.textContent=on?"פחות":"עוד";b.setAttribute("aria-expanded",on);if(on)b.scrollIntoView({block:"nearest"});else main.scrollTop=0;
+  b.textContent=on?"פחות":"עוד";b.setAttribute("aria-expanded",on);if(on&&t.classList.contains("rich")&&!PHONE)main.scrollTop+=Math.max(0,t.getBoundingClientRect().top-main.getBoundingClientRect().top-24);else if(on)b.scrollIntoView({block:"nearest"});else main.scrollTop=0;
  };
 }
 addEventListener("resize",()=>{const p=main.querySelector(".sp");if(p)fullStory(p)});
@@ -2495,6 +2499,23 @@ async function copyTitles(missing,out){
  const n=lines.length-2,ok=n&&await copyText(lines.join("\n"));
  out.textContent=!n?(left?`עוד אין מה להעתיק: ${left} כותרים מחכים לבדיקה.`:"לכל הכותרים יש דירוג."):!ok?"ההעתקה לא הצליחה במכשיר הזה. נסה במחשב.":`הועתקו ${n} שמות. עכשיו אפשר להדביק.`+(missing?left?` ${left} כותרים עוד לא נבדקו.`:"":` ל‑${ids} מהם יש מזהה IMDb.`+(wait?` ${wait} עוד מחכים לבדיקה: כדאי להשאיר את האפליקציה פתוחה ולהעתיק שוב אחר כך.`:""));
 }
+/* the key that lets the app write a long, clear explanation of every title, as in Watchlist. It is sent only to Groq */
+function groqSection(){
+ const box=el("div","track");
+ const draw=(msg="")=>{
+  const cur=groqKey();
+  box.innerHTML=`<h2>תיאורים ארוכים וברורים (Groq)</h2><p style="color:var(--dim)">בדף של כל סדרה וסרט ייכתב הסבר מפורט, כמו ב‑Watchlist. ${cur?"המפתח שמור במכשיר הזה.":"צריך להדביק כאן את אותו מפתח Groq שנמצא בהגדרות של Watchlist. המפתח נשמר רק במכשיר הזה."}</p>
+  <form><input type="${cur?"password":"text"}" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="מפתח Groq" value="${esc(cur)}" placeholder="gsk_..."><p class="err" role="alert" hidden></p><div class="acts"><button class="btn">שמור</button>${cur?'<button type="button" class="btn quiet" data-k="rm">הסר</button>':""}</div><p role="status" style="color:var(--dim)">${esc(msg)}</p></form>`;
+  const f=box.querySelector("form"),err=f.querySelector(".err"),btn=f.querySelector(".btn"),rm=f.querySelector("[data-k=rm]");
+  f.onsubmit=async e=>{e.preventDefault();const k=f.querySelector("input").value.trim();err.hidden=true;
+   if(!/^gsk_\w{20,}$/.test(k)){err.textContent="זה לא נראה כמו מפתח Groq. הוא מתחיל ב‑gsk_";err.hidden=false;return}
+   btn.disabled=true;btn.textContent="בודק…";let say="המפתח עובד. תיאור חדש נכתב תוך כמה שניות, בפעם הראשונה שנכנסים לדף";
+   try{const r=await fetch("https://api.groq.com/openai/v1/models",{headers:{authorization:"Bearer "+k}});if(r.status==401||r.status==403){btn.disabled=false;btn.textContent="שמור";err.textContent="Groq דחה את המפתח. בדוק שהעתקת את כולו";err.hidden=false;return}if(!r.ok)throw 0}catch{say="המפתח נשמר, אבל לא הצלחתי להתחבר עכשיו ל‑Groq כדי לבדוק אותו"}
+   store.set("groq",k);toast("נשמר");draw(say)};
+  if(rm)rm.onclick=()=>{localStorage.removeItem("groq");toast("הוסר");draw()};
+ };
+ draw();return box;
+}
 function omdbSection(){
  const box=el("div","track");
  const draw=(msg="")=>{
@@ -3060,6 +3081,59 @@ async function airYears(i,tid){
   const x={a:y(j.first_air_date),b:y(last),on:!/ended|cancel/i.test(j.status||"")&&!!(j.next_episode_to_air||last&&Date.now()-new Date(last)<365*864e5)?1:0,at:Date.now()},all=store.get("aired",{});
   all[ck]=x;const ks=Object.keys(all);if(ks.length>800)delete all[ks[0]];store.set("aired",all);return x;
  }catch{return kept||null}
+}
+/* ---------- the long, clear explanation of a title, the same as in Watchlist ----------
+   Written in four parts by an artificial intelligence (Groq, with the user's own key, which is sent only there), only from what TMDB and Wikipedia
+   say. Kept on the device for half a year. Without a key, or when it does not succeed, the usual description stays */
+const groqKey=()=>String(store.get("groq","")||"").trim(),RICH=2;let richKept=null,richAsks={};
+const richAll=async()=>richKept??=await idbGet("rich").catch(()=>null)||{};
+async function groq(messages,max){
+ const r=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",signal:AbortSignal.timeout(9e4),headers:{"content-type":"application/json",authorization:"Bearer "+groqKey()},body:JSON.stringify({model:"openai/gpt-oss-120b",max_tokens:max,temperature:.6,messages})});
+ if(!r.ok)throw Object.assign(new Error("HTTP "+r.status),{status:r.status});
+ return String((await r.json()).choices?.[0]?.message?.content||"").replace(/\*\*/g,"").trim();
+}
+/* what the Hebrew and the English Wikipedia say of it: found by its IMDb number, or else by its TMDB number */
+async function wikiTexts(tt,tid,kind){
+ const wd=async q=>(await fetch("https://www.wikidata.org/w/api.php?format=json&origin=*&"+q)).json();
+ const j=await wd("action=query&list=search&srsearch="+encodeURIComponent(tt?"haswbstatement:P345=tt"+tt:`haswbstatement:${kind=="series"?"P4983":"P4947"}=${tid}`)),q=j?.query?.search?.[0]?.title||"";if(!/^Q\d+$/.test(q))return[];
+ const l=(await wd(`action=wbgetentities&ids=${q}&props=sitelinks&sitefilter=hewiki|enwiki`))?.entities?.[q]?.sitelinks||{};
+ return Promise.all([l.hewiki&&fetch("https://he.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(l.hewiki.title.replace(/ /g,"_"))).then(r=>r.json()).then(x=>String(x.extract||"").slice(0,1200)).catch(()=>""),
+  l.enwiki&&fetch("https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&redirects=1&format=json&formatversion=2&origin=*&titles="+encodeURIComponent(l.enwiki.title)).then(r=>r.json()).then(x=>String(x.query?.pages?.[0]?.extract||"").slice(0,5000)).catch(()=>"")]);
+}
+function richStory(i,tid,he){
+ const b=rateBase(i),k=rateKey(i),kind=b.kind=="series"?"series":"movie";
+ return richAsks[k]??=(async()=>{
+  const had=(await richAll())[k];if(had&&had.v>=RICH&&Date.now()-had.t<180*864e5)return had.x;if(!groqKey())return had?.x||"";
+  const key=String(store.get("tmdb","")||"").trim(),part=kind=="series"?"tv":"movie";let id=+tid||+b.tmdb||homeKnown(b)?.id||0,en="",tt=rates[k]?.[3]||"";
+  if(!tt){await rateOf(b).catch(()=>{});tt=rates[k]?.[3]||""}
+  if(key){if(!id&&tt)id=(await tmdb(key,"/find/tt"+tt,"external_source=imdb_id").catch(()=>({})))[part+"_results"]?.[0]?.id||0;if(!id)id=(await findTitle(b.kind,b).catch(()=>null))?.id||0;
+   if(id)en=String((await tmdb(key,`/${part}/${id}`,"language=en-US").catch(()=>({}))).overview||"")}
+  const wiki=tt||id?await wikiTexts(tt,id,kind).catch(()=>[]):[],src=[he,wiki[0],en,wiki[1]].filter(Boolean).join("\n\n");if(src.length<80)return had?.x||"";
+  const ask=[{role:"system",content:"אתה מסביר לחבר שלא שמע אף פעם על "+(kind=="series"?"הסדרה":"הסרט")+" על מה מדובר, כך שיבין הכול בקריאה אחת. "+
+   "כתוב בעברית פשוטה, יומיומית ותקנית, כמו שמדברים. משפטים קצרים וברורים, רעיון אחד בכל משפט. "+
+   'כל מושג, מקום או ארגון שמיוחד לסיפור: הסבר מיד במילים פשוטות מה הוא. אל תזכיר שם של דמות בלי להגיד מי היא. בלי מילים גבוהות כמו "חקירה של" או "קונפליקט מוסרי": תגיד במקומן מה באמת קורה. '+
+   "השתמש אך ורק בעובדות שמופיעות במקורות. אל תמציא שמות או אירועים. בלי ספוילרים: רק נקודת הפתיחה, בלי תפניות, בלי סודות שמתגלים ובלי הסוף. "+
+   "אם כל עונה היא סיפור נפרד, אמור זאת. בלי markdown ובלי כוכביות. בסך הכול 200 עד 270 מילים. "+
+   "כתוב בדיוק ארבע פסקאות, עם שורה ריקה ביניהן, שמתחילות כך: "+
+   '"על מה זה:" (4 עד 6 משפטים: איפה ומתי זה קורה, איך העולם הזה עובד, ומה הבעיה המרכזית), '+
+   '"איך זה מתחיל:" (3 עד 4 משפטים: מה קורה בהתחלה ומניע את הסיפור), '+
+   '"מי בסיפור:" (2 עד 4 דמויות, כל אחת בשורה נפרדת: השם, מי היא ומה היא רוצה), '+
+   '"איזה סוג:" (2 עד 3 משפטים: מה הסגנון, איך זה מרגיש לצפות בזה, ולמי זה מתאים).'},
+   {role:"user",content:`שם: ${noYear(mainName(b))} (${(String(b.name).match(/\((\d{4})\)/)||[])[1]||b.year||homeKnown(b)?.y||""})\n\nמקורות:\n${src}`}];
+  /* the limit is for a minute: once more after half of it */
+  const x=await groq(ask,3500).catch(async e=>{if(e.status!=429)throw e;await new Promise(go=>setTimeout(go,3e4));return groq(ask,3500)});
+  if(!hasHe(x)||x.length<80||x.length>4500)return had?.x||"";
+  const all=await richAll();all[k]={x,v:RICH,t:Date.now()};const ks=Object.keys(all);if(ks.length>600)for(const z of ks.sort((a,b)=>all[a].t-all[b].t).slice(0,100))delete all[z];
+  idbSet("rich",all).catch(()=>{});return x;
+ })().catch(async()=>(await richAll())[k]?.x||"").finally(()=>{delete richAsks[k]});
+}
+/* the description of a title's page: the usual one at once, and the long one in its place as soon as it is there */
+async function tellStory(page,i,d,on,wait){
+ const box=page.querySelector(".hdesc"),text=d.plot||d.description||"",tid=d.tmdb_id||d.tmdb,kind=i.kind=="series"?"series":"movie",here=()=>on()&&box.isConnected;if(!box)return;
+ const put=x=>{box.innerHTML=esc(x)+'<small class="aiby">הסבר שנכתב בבינה מלאכותית לפי TMDB וויקיפדיה</small>';box.classList.add("rich");fullStory(page)};
+ const had=(await richAll())[rateKey(i)];if(had&&here())put(had.x);if(had?.v>=RICH||wait)return;
+ const he=await descriptionFor(text,tid,kind).catch(()=>"");if(!here())return;if(!had){if(he)box.textContent=he;fullStory(page)}
+ if(!groqKey())return;const x=await richStory(i,tid,he||text);if(x&&here())put(x);
 }
 /* a series or film description: the official Hebrew text when there is one, otherwise the provider's text, translated only if it has no Hebrew */
 async function descriptionFor(text,tid,kind){
@@ -4035,9 +4109,8 @@ const S={
    fillCast(page,d,"movie",i);
    samePic(old,page);putLogo(page,i);
    page.querySelector(".back-btn").onclick=()=>goBack();
-   const story=page.querySelector(".story"),src=d.plot||d.description||"";
    imdbOf("movie",d.tmdb_id||d.tmdb,i.name).then(id=>{if(!id||!ok()||!page.isConnected||(wlById[id]||{}).st!="watched")return;const h1=page.querySelector(".info h1");if(h1&&!h1.nextElementSibling?.classList?.contains("seen-tag"))h1.insertAdjacentHTML("afterend",'<span class="seen-tag" style="position:static;display:inline-block;margin:6px 0">נצפה ✓</span>')}).catch(()=>{});
-   descriptionFor(src,d.tmdb_id||d.tmdb,"movie").then(t=>{if(t&&ok()&&story.isConnected)story.textContent=t;if(ok()&&story.isConnected)fullStory(page)}).catch(()=>{});
+   tellStory(page,i,d,ok,wait).catch(()=>{});
    if(!wait)(wide?Promise.resolve(""):hdPicture(d.tmdb_id||d.tmdb,"movie",i.name)).then(u=>{if(ok()&&!wait)sharpPic(page,wide?wide.replace("/w1280/","/original/"):u)}).catch(()=>{});
    page.querySelector("[data-k=go]").onclick=()=>play([i],0);
    const re=page.querySelector("[data-k=re]");if(re)re.onclick=()=>play([i],0,true);
@@ -4095,7 +4168,7 @@ const S={
   finAt=0;if(finished(i))page.querySelector(".info h1").insertAdjacentHTML("afterend",'<span class="seen-tag" style="position:static;display:inline-block;margin:6px 0">נצפה ✓</span>');
   airYears(i,d.tmdb_id||d.tmdb).then(x=>{if(!x||!ok()||!page.isConnected)return;aired=x;const t=page.querySelector(".hmeta").firstChild;if(t?.nodeType==3)t.data=metaText()}).catch(()=>{});
   imdbOf("series",d.tmdb_id||d.tmdb,i.name).then(id=>{if(!id||!ok()||!page.isConnected)return;wlEp=(wlById[id]||{}).ep||{};wlSt=(wlById[id]||{}).st||"";draw()}).catch(()=>{});
-  descriptionFor(d.plot||"",d.tmdb_id||d.tmdb,"series").then(t=>{if(t&&ok()&&page.isConnected)page.querySelector(".hdesc").textContent=t;if(ok()&&page.isConnected)fullStory(page)}).catch(()=>{});
+  tellStory(page,i,d,ok).catch(()=>{});
   (wide?Promise.resolve(""):hdPicture(d.tmdb_id||d.tmdb,"series",i.name)).then(u=>{if(ok())sharpPic(page,wide?wide.replace("/w1280/","/original/"):u)}).catch(()=>{});
   page.querySelector(".back-btn").onclick=()=>goBack();
   page.querySelector("[data-k=go]").onclick=()=>play(all,next);
@@ -4325,7 +4398,7 @@ const S={
    if(!main.contains(document.activeElement))page.querySelector("[data-k=again]").focus({preventScroll:true});
    if(wait)return;
    const kind=i.kind=="series"?"series":"movie",mine=()=>ok()&&page.isConnected&&v.i==i;
-   descriptionFor(d.plot||d.description||"",d.tmdb_id||d.tmdb,kind).then(t=>{if(!mine())return;if(t)page.querySelector(".hdesc").textContent=t;fullStory(page)}).catch(()=>{});
+   tellStory(page,i,d,mine).catch(()=>{});
    (wide?Promise.resolve(""):hdPicture(d.tmdb_id||d.tmdb,kind,i.name)).then(u=>{if(mine())sharpPic(page,wide?wide.replace("/w1280/","/original/"):u)}).catch(()=>{});
   };
   if(v.i&&all.some(i=>i.key==v.i.key)){draw(v.i,{},true);load(++turn)}else next();
@@ -4515,7 +4588,7 @@ const S={
   re.onclick=()=>{cache={};info=null;for(const k in guides)delete guides[k];toast("הרשימות ייטענו מחדש")};
   out.onclick=()=>{if(out.dataset.sure){acc=info=null;cache={};fav={};hist={};track=null;outbox={};["account","fav","hist","track","outbox","fbSeen","favGone","hides","wants","wantsSent","wantsDone","wlWant","profile","profiles","profSeen"].forEach(k=>localStorage.removeItem(k));Object.keys(localStorage).filter(k=>/@p[a-z0-9]+$/.test(k)).forEach(k=>localStorage.removeItem(k));try{indexedDB.deleteDatabase(DB_NAME);dbP=null}catch{}stack=[{name:"login"}];if(SIDE){location.reload();return}render()}
    else{out.dataset.sure=1;out.textContent="לחץ שוב: המועדפים וההיסטוריה יימחקו"}};
-  if(about)acts.append(updateButton());acts.append(re,rs,out);main.append(acts,repairSection(),speedSection(),profileSection(),xtreamSection(),themeSection(),about?.platform=="android"?castSection():"",tmdbSection(),omdbSection(),SIDE?"":trackSection());
+  if(about)acts.append(updateButton());acts.append(re,rs,out);main.append(acts,repairSection(),speedSection(),profileSection(),xtreamSection(),themeSection(),about?.platform=="android"?castSection():"",tmdbSection(),groqSection(),omdbSection(),SIDE?"":trackSection());
   if(!info){const r=await login(acc);if(ok()){info=r;draw(r.user_info)}}
  }
 };
