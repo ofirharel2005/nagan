@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="303">
+<meta name="ui-version" content="304">
 <script>window.oldPage=function(){var R="https://raw.githubusercontent.com/ofirharel2005/nagan/main/";return fetch(R+"version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){return fetch(R+j.back.file)}).then(function(r){if(!r.ok)throw 0;return r.text()})}</script>
 <script>/* a version that went wrong: the one before it, kept on the device by the "תקן בעיה" button, is opened in its place until a newer one comes.
    It stands by itself, so it works even when the rest of the code does not */
@@ -4338,7 +4338,7 @@ function themeSection(){
  box.append(row);return box;
 }
 /* a tab for a while, only for אופיר: "מארוול". The user adds the films; they stand in the order the user gave, by phase */
-const MARVEL=[["שלב ראשון",[[371746,"Iron Man",2008,"איירון מן"],[800080,"The Incredible Hulk",2008,"הענק הירוק"],[1228705,"Iron Man 2",2010,"איירון מן 2"],[800369,"Thor",2011,"תור"],[458339,"Captain America: The First Avenger",2011,"קפטן אמריקה: הנוקם הראשון"],[848228,"The Avengers",2012,"הנוקמים"]]],
+const MARVEL=[["שלב ראשון",[[371746,"Iron Man",2008,"איירון מן"],[1228705,"Iron Man 2",2010,"איירון מן 2"],[800369,"Thor",2011,"תור"],[458339,"Captain America: The First Avenger",2011,"קפטן אמריקה: הנוקם הראשון"],[848228,"The Avengers",2012,"הנוקמים"]]],
 ["שלב שני",[[1300854,"Iron Man 3",2013,"איירון מן 3"],[1981115,"Thor: The Dark World",2013,"תור: העולם האפל"],[1843866,"Captain America: The Winter Soldier",2014,"קפטן אמריקה: חייל החורף"],[2015381,"Guardians of the Galaxy",2014,"שומרי הגלקסיה"],[2395427,"Avengers: Age of Ultron",2015,"הנוקמים: עידן אולטרון"],[478970,"Ant-Man",2015,"אנטמן"]]],
 ["שלב שלישי",[[3498820,"Captain America: Civil War",2016,"קפטן אמריקה: מלחמת האזרחים"],[1211837,"Doctor Strange",2016,"דוקטור סטריינג'"],[3896198,"Guardians of the Galaxy Vol. 2",2017,"שומרי הגלקסיה 2"],[2250912,"Spider-Man: Homecoming",2017,"ספיידרמן: השיבה הביתה"],[3501632,"Thor: Ragnarok",2017,"תור: ראגנארוק"],[1825683,"Black Panther",2018,"הפנתר השחור"],[4154756,"Avengers: Infinity War",2018,"הנוקמים: מלחמת האינסוף"],[5095030,"Ant-Man and the Wasp",2018,"אנטמן והצרעה"],[4154664,"Captain Marvel",2019,"קפטן מארוול"],[4154796,"Avengers: Endgame",2019,"הנוקמים: סוף המשחק"],[6320628,"Spider-Man: Far from Home",2019,"ספיידרמן: רחוק מהבית"]]],
 ["שלב רביעי",[[3480822,"Black Widow",2021,"האלמנה השחורה"],[9376612,"Shang-Chi and the Legend of the Ten Rings",2021,"שאנג-צ'י ואגדת עשר הטבעות"],[9032400,"Eternals",2021,"הנצחיים"],[10872600,"Spider-Man: No Way Home",2021,"ספיידרמן: אין דרך הביתה"],[9419884,"Doctor Strange in the Multiverse of Madness",2022,"דוקטור סטריינג' בממדי הטירוף"],[10648342,"Thor: Love and Thunder",2022,"תור: אהבה ורעם"],[9114286,"Black Panther: Wakanda Forever",2022,"הפנתר השחור: ואקנדה לנצח"]]],

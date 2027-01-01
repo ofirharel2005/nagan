@@ -1,15 +1,15 @@
 {
- "version": 303,
- "notes": "מארוול נראה כמו מסך הבית",
+ "version": 304,
+ "notes": "הענק הירוק ירד ממארוול",
  "back": {
-  "version": 302,
-  "file": "r/302/index.html",
-  "sha256": "92f283197b3532f4912c1eb5576f8376a80263ddba7aa6dbb01276ce9361a4d2"
+  "version": 303,
+  "file": "r/303/index.html",
+  "sha256": "eb387db62073cbf6af1ce06f6edee1833ed7e42982798670d21d3f3cd5914686"
  },
  "android": {
   "code": {
-   "file": "r/303/index.html",
-   "sha256": "eb387db62073cbf6af1ce06f6edee1833ed7e42982798670d21d3f3cd5914686"
+   "file": "r/304/index.html",
+   "sha256": "8333d9e2232aa600c2122914b380b94b522ea053cc194f235b64b55ac4104724"
   },
   "app": {
    "version": 58,
@@ -19,8 +19,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/303/pc.json",
-   "sha256": "dbf1ea12aa8d6c4f54cf1e68e5fdd1f0581394aabc569a3fb5f0abb355c7a34a"
+   "file": "r/304/pc.json",
+   "sha256": "bcd128170a035479c735753b932305e6dfa03681528b6c952d02dc1d169a369b"
   }
  }
 }
