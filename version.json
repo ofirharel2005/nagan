@@ -1,15 +1,15 @@
 {
- "version": 316,
- "notes": "תיאורים ארוכים וברורים לסדרות ולסרטים, כמו ב-Watchlist. מפתח Groq בהגדרות",
+ "version": 317,
+ "notes": "בדף של סדרה או סרט כתוב מה חסר כדי לקבל תיאור מפורט",
  "back": {
-  "version": 315,
-  "file": "r/315/index.html",
-  "sha256": "b5045361017155e7bb97cd33d3644d5dd684fd82af99b64c57f5741260e37d92"
+  "version": 316,
+  "file": "r/316/index.html",
+  "sha256": "e56c478e2fcb9c54e582168a87f3ff4ec0a69801d592f4aeb06a214b520ee3c7"
  },
  "android": {
   "code": {
-   "file": "r/316/index.html",
-   "sha256": "e56c478e2fcb9c54e582168a87f3ff4ec0a69801d592f4aeb06a214b520ee3c7"
+   "file": "r/317/index.html",
+   "sha256": "1de7f3c9aff962920e9c11fb2c97071aa03d5b9ddd67d05f5f88fd0fe6ccd45e"
   },
   "app": {
    "version": 58,
@@ -19,8 +19,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/316/pc.json",
-   "sha256": "9d6d68b232efbf295f52c280db63502dfd824fd8d0041a6cdebc17989541657b"
+   "file": "r/317/pc.json",
+   "sha256": "9838e73f8dacc303db80731a546b9a3543a56c6aadac1e88b1947525348dfbd2"
   }
  }
 }
