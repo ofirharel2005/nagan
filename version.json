@@ -1,15 +1,15 @@
 {
- "version": 300,
- "notes": "מסך הבית זז חלק יותר",
+ "version": 301,
+ "notes": "במסך הבית מופיע ישר הלוגו, בלי השם לפניו",
  "back": {
-  "version": 299,
-  "file": "r/299/index.html",
-  "sha256": "34a75984ff2425c6525c053ec5f7697dfae05ad6933b9fd7d36d974d67bdca33"
+  "version": 300,
+  "file": "r/300/index.html",
+  "sha256": "14130d16c8b172e8e14fd0b0e95e024d32111a4903df8b64f0b209c6e84a8983"
  },
  "android": {
   "code": {
-   "file": "r/300/index.html",
-   "sha256": "14130d16c8b172e8e14fd0b0e95e024d32111a4903df8b64f0b209c6e84a8983"
+   "file": "r/301/index.html",
+   "sha256": "718efbf0b23ec77583af967718f0ee4b4fdeeaf0a86da7bed79010866aa0d483"
   },
   "app": {
    "version": 58,
@@ -19,8 +19,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/300/pc.json",
-   "sha256": "392904bfced23d19f5639ab88330a942731b0d533386be62587d8be20271a97d"
+   "file": "r/301/pc.json",
+   "sha256": "41bf96af7398b4126d475889474996e24188542d7e4f6f45d6e1c38588708234"
   }
  }
 }
