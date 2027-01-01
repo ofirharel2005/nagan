@@ -1,15 +1,15 @@
 {
- "version": 301,
- "notes": "במסך הבית מופיע ישר הלוגו, בלי השם לפניו",
+ "version": 302,
+ "notes": "במסך הבית רק מה שיש לו לוגו, ובלי הסרגל למעלה",
  "back": {
-  "version": 300,
-  "file": "r/300/index.html",
-  "sha256": "14130d16c8b172e8e14fd0b0e95e024d32111a4903df8b64f0b209c6e84a8983"
+  "version": 301,
+  "file": "r/301/index.html",
+  "sha256": "718efbf0b23ec77583af967718f0ee4b4fdeeaf0a86da7bed79010866aa0d483"
  },
  "android": {
   "code": {
-   "file": "r/301/index.html",
-   "sha256": "718efbf0b23ec77583af967718f0ee4b4fdeeaf0a86da7bed79010866aa0d483"
+   "file": "r/302/index.html",
+   "sha256": "92f283197b3532f4912c1eb5576f8376a80263ddba7aa6dbb01276ce9361a4d2"
   },
   "app": {
    "version": 58,
@@ -19,8 +19,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/301/pc.json",
-   "sha256": "41bf96af7398b4126d475889474996e24188542d7e4f6f45d6e1c38588708234"
+   "file": "r/302/pc.json",
+   "sha256": "66c0bfde4f3ddce743f76dbe3f1b8fa106cc88ec26c6605fe6742b9f3a1fd46b"
   }
  }
 }

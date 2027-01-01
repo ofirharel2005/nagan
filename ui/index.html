@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="301">
+<meta name="ui-version" content="302">
 <script>window.oldPage=function(){var R="https://raw.githubusercontent.com/ofirharel2005/nagan/main/";return fetch(R+"version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){return fetch(R+j.back.file)}).then(function(r){if(!r.ok)throw 0;return r.text()})}</script>
 <script>/* a version that went wrong: the one before it, kept on the device by the "תקן בעיה" button, is opened in its place until a newer one comes.
    It stands by itself, so it works even when the rest of the code does not */
@@ -777,14 +777,10 @@ dialog{border-radius:20px}
 .stxt .bar{width:60%}
 .stxt .mt b,.hp .chips b,.hp .tag{background:#f4f5fa;color:#1a1c28;border-radius:6px;padding:.15em .55em;font-weight:700;font-style:normal;text-shadow:none}
 .stxt .mt i,.hp .chips i{background:rgba(120,135,180,.42);color:#fff;border-radius:6px;padding:.15em .5em;font-style:normal;font-weight:600;direction:ltr;unicode-bidi:isolate}
-.htabs{position:relative;z-index:2;display:flex;gap:8px;padding:3.6vh var(--edge) 0;transition:opacity .18s}
-.htabs button{padding:8px 17px;border-radius:10px;font-size:clamp(14px,2.5vh,22px);font-weight:600;color:#dfe3ee}
-.htabs button.on{background:rgba(255,255,255,.17);color:#fff}
-.htabs button:focus-visible{outline:none;background:#fff;color:#14161f}
 .hrow,.hline{contain:layout style}
 .hrow{position:relative;z-index:2;margin-top:2.6vh;transition:opacity .18s;min-width:0}
 .hrow:empty{display:none}
-.hrow:first-child{margin-top:5vh}
+.hrows{padding-top:7.5vh}.hrow:first-child{margin-top:0}
 .hp .gone{opacity:0;pointer-events:none}
 .hrow h2{margin:0 var(--edge) 2px;font-size:clamp(15px,2.9vh,26px);font-weight:700;letter-spacing:0;color:#eef0f7}
 .hline{position:relative;display:flex;gap:var(--gap);overflow-x:auto;scrollbar-width:none;padding:6px var(--edge) 8px;overscroll-behavior-x:contain}
@@ -843,8 +839,7 @@ html.hm.tv nav:not(:focus-within){background:transparent!important;border-color:
 html.hm.tv nav:not(:focus-within) button{-webkit-text-fill-color:transparent}
 html.hm.tv nav:not(:focus-within) button.on{background:transparent!important;box-shadow:none}
 .phone .hp{--edge:14px;--gap:10px;--cw:58vw;--bh:96vw;padding-bottom:14px}
-.phone .htabs{padding-top:12px}.phone .htabs button{font-size:15px;padding:8px 16px}
-.phone .hrow,.phone .hrow:first-child{margin-top:18px}
+.phone .hrow{margin-top:18px}.phone .hrows{padding-top:14px}.phone .hrow:first-child{margin-top:0}
 .phone .hrow h2{font-size:18px}
 .phone .hline{scroll-snap-type:x proximity;scroll-padding-inline:14px}.phone .hp .hc{scroll-snap-align:start}
 .phone .hp .hc .nm img{max-height:44px}.phone .hp .hc .nm{font-size:15px}.phone .hp .hc small{font-size:12.5px}.phone .hp .hc .tag,.phone .hp .chips{font-size:12.5px}
@@ -887,7 +882,7 @@ if(PHONE)document.documentElement.classList.add("phone");
   return real(u,{...o,signal:c.signal}).then(r=>{clearTimeout(t);h.n=0;h.till=0;setTimeout(()=>c.abort(),prov?18e4:6e4);return r},e=>{clearTimeout(t);throw e})}}
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{toast("אין מקום פנוי לשמירה")}}};
 /* these are large and are read for every card and every name: they are read from the storage once, and then kept open */
-{const open={},big=new Set(["logos","people","faces","cast","hmInfo"]),get=store.get,set=store.set;
+{const open={},big=new Set(["logos","people","faces","cast","hmInfo","noLogo"]),get=store.get,set=store.set;
  addEventListener("pagehide",()=>{for(const k of big)if(set["t"+k]){clearTimeout(set["t"+k]);set["t"+k]=0;set(k,open[k])}});
  store.get=(k,d)=>big.has(k)?open[k]??=get(k,d):get(k,d);store.set=(k,v)=>{if(big.has(k)){open[k]=v;clearTimeout(set["t"+k]);set["t"+k]=setTimeout(()=>{set["t"+k]=0;set(k,v)},800)}else set(k,v)}}
 /* ---------- profiles ----------
@@ -3453,11 +3448,27 @@ function rail(box,id,title,items,all){
 function homeRow(box,id,title,items,all,big){
  box.textContent="";box.dataset.id=id;
  const top=el("h2","",`<bdi>${esc(title)}</bdi>`),line=el("div","hline"+(big?" bigs":""));
- line.append(...items.slice(0,20).map(i=>i.kind=="live"?homeLive(i):homeCard(i,id,big)));
+ /* only titles with a drawn name stand on the home screen; those that are known to have one come first, and the others wait to take the place of
+    one that turns out to have none. What is being watched, or was waited for, always stays */
+ const all0=items,stay=["cont","came","live"].includes(id);
+ if(!stay){const l=items.filter(i=>!noLogo(i)),k=l.filter(i=>logosOf(i).length);items=[...k,...l.filter(i=>!logosOf(i).length)]}
+ if(!items.length&&all0.length){box.remove();return}
+ const most=big?12:20;line._rest=stay?[]:items.slice(most);line._make=i=>homeCard(i,id,big);line._stay=stay;
+ line.append(...items.slice(0,most).map(i=>i.kind=="live"?homeLive(i):homeCard(i,id,big)));
  if(all){const b=el("button","card hc hall",`<div class="poster"><span>הכל</span></div>`);b.dataset.k=id+":all";b.onclick=all;line.append(b)}
  box.append(top,line);
  if(!PHONE&&!TV_SCREEN)for(const[dir,label]of[[1,"הקודם"],[-1,"הבא"]]){const b=el("button","hgo "+(dir>0?"bk":"fw"),svg("back"));b.tabIndex=-1;b.setAttribute("aria-label",label);b.onclick=()=>line.scrollBy({left:dir*line.clientWidth*.8,behavior:"smooth"});box.append(b)}
  if(big&&!PHONE)homeOpen(line.firstChild);
+}
+const noLogo=i=>store.get("noLogo",{})[rateKey(i)]>Date.now();
+function homeDrop(c){
+ const line=c.parentNode,box=c.closest(".hp"),i=c._item;if(!line)return;
+ const l=store.get("noLogo",{});for(const k in l)if(l[k]<Date.now())delete l[k];l[rateKey(i)]=Date.now()+(store.get("logos",{})[rateKey(i)]?.[3]?4:1)*864e5;store.set("noLogo",l);
+ const next=line._rest.find(x=>!noLogo(x)),had=document.activeElement==c,side=c.nextElementSibling||c.previousElementSibling,wasOpen=c.classList.contains("open");
+ if(next){line._rest.splice(0,line._rest.indexOf(next)+1);line.insertBefore(line._make(next),line.querySelector(".hall"))}
+ homeGlide(nearCards(line,c).filter(x=>x!=c),()=>{c.remove();if(wasOpen&&side)homeOpen(side)});
+ if(had&&side)side.focus({preventScroll:true});
+ if(!line.querySelector(".card:not(.hall)")){const row=line.closest(".hrow"),to=row.nextElementSibling?.querySelector(".hline>button");if(had||row.contains(document.activeElement))to?.focus({preventScroll:true});row.remove();homeAlign(box)}
 }
 const noYear=n=>String(n||"").replace(/\s*\(\d{4}\)\s*$/,"")||n;
 function homeLive(i){const c=card(i,()=>openItem(i));c.classList.add("tv","hc");c.dataset.k="live:"+i.key;c._home=i;return c}
@@ -3496,18 +3507,18 @@ function runHome(){if(TV_SCREEN&&!idleFor(260)){if(!homeRest)homeRest=setTimeout
 const loadPic=(src,cors)=>new Promise(done=>{const im=new Image,t=setTimeout(()=>done(null),9000);im.referrerPolicy="no-referrer";im.alt="";im.decoding="async";if(cors)im.crossOrigin="anonymous";im.onload=()=>{clearTimeout(t);const ok=()=>done(im.naturalWidth>20?im:null);im.decode?im.decode().then(ok,ok):ok()};im.onerror=()=>{clearTimeout(t);done(null)};im.src=src});
 async function homeArt(c){
  const i=c._item,big=c.classList.contains("big");
- if(!(big&&PHONE)){
+ {
   const box=c.querySelector(".wd"),own=(i.parent||i).img||i.img,mine=async()=>own?await loadPic(sharp(own,200))||await loadPic("/img?u="+encodeURIComponent(own)):null;
   /* the written name never comes before the drawn one: it is shown only when there is none (or when it is too long in coming, and then it stays) */
   let named=false;const nm=c.querySelector(".nm"),plain=()=>{if(!named&&!nm.classList.contains("lg")){named=true;c._plain=true;nm.classList.add("show")}},late=setTimeout(plain,7000);
   if(!wideOf(i)||!logosOf(i).length)await Promise.race([learnLogo(i).catch(()=>{}),new Promise(r=>setTimeout(r,9000))]);
   if(!c.isConnected){clearTimeout(late);return}
   const w=wideOf(i),g=logosOf(i)[0],drawn=g?loadPic(atSize(g,"w300"),true).then(x=>x||loadPic(g)):Promise.resolve(null);
-  drawn.then(x=>{if(!x){clearTimeout(late);plain()}});
-  let im=w&&await loadPic(atSize(w,big?dots(innerHeight)>800?"w1280":"w780":dots(c.clientWidth)>500?"w780":"w500"));
-  if(!im&&(im=await mine()))box.classList.add("tall");
+  const flat=big&&PHONE;let im=!flat&&w&&await loadPic(atSize(w,big?dots(innerHeight)>800?"w1280":"w780":dots(c.clientWidth)>500?"w780":"w500"));
+  if(!im&&!flat&&(im=await mine()))box.classList.add("tall");
   if(im){box.append(im);c.classList.add("art")}
-  const l=await drawn;clearTimeout(late);
+  const l=await drawn;clearTimeout(late);if(!c.isConnected)return;
+  if(!l){if(!c.parentNode._stay&&(im||flat)&&navigator.onLine&&store.get("logos",{})[rateKey(i)]){homeDrop(c);return}plain()}
   if(l&&!named){let dark=false;try{const k=document.createElement("canvas");k.width=40;k.height=20;const x=k.getContext("2d");x.drawImage(l,0,0,40,20);const d=x.getImageData(0,0,40,20).data;let n=0,q=0;for(let p=0;p<d.length;p+=4)if(d[p+3]>128){n++;if(d[p]*.21+d[p+1]*.72+d[p+2]*.07<60)q++}dark=q>n*.45}catch{}
    if(dark)l.style.filter="brightness(0) invert(1)";nm.textContent="";nm.removeAttribute("dir");nm.append(l);nm.classList.add("lg")}
  }
@@ -3541,7 +3552,7 @@ async function weekTop(){
  const V=await shelf("vod"),S=await shelf("series"),l=[],had=new Set();
  en.forEach((x,n)=>{const kind=x.media_type=="movie"?"vod":x.media_type=="tv"?"series":"";if(!kind)return;
   const w=bothNames(he.filter(y=>y.id==x.id&&y.media_type==x.media_type),[x])[0],i=onShelf(kind=="vod"?V:S,kind,w);if(i&&!had.has(i.key)&&had.add(i.key))l.push({...i,rank:n+1})});
- const out=l.slice(0,20);if(out.length)store.set("hmTop",{who:acc.base+"|"+acc.user,at:Date.now(),l:out});return out;
+ const out=l.slice(0,40);if(out.length)store.set("hmTop",{who:acc.base+"|"+acc.user,at:Date.now(),l:out});return out;
 }
 /* the big picture of the chosen title */
 function homeStage(box,c){
@@ -3565,7 +3576,7 @@ function homeStage(box,c){
 function homeAlign(box,jump){
  const row=box._row;if(!row?.isConnected||!box.classList.contains("keys"))return;
  const all=[...box.querySelectorAll(".hrow")].filter(x=>x.querySelector(".hline>button")),n=all.indexOf(row),on=n>0||n==0&&row.dataset.id!="new";
- box.classList.toggle("on",on);box.querySelector(".htabs").classList.toggle("gone",on);all.forEach((x,k)=>x.classList.toggle("gone",k<n));
+ box.classList.toggle("on",on);all.forEach((x,k)=>x.classList.toggle("gone",k<n));
  const top=on?row.offsetTop-box.querySelector(".stage").firstChild.clientHeight*.86:0,go=()=>{main.scrollTop=top};
  if(jump||Math.abs(main.scrollTop-top)<2)go();else homeGlide(all.slice(Math.max(0,n-2),n+3),go,true);
 }
@@ -3583,14 +3594,13 @@ function homeMoves(box){
  });
  box.addEventListener("keydown",e=>{
   const D={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key],a=document.activeElement;if(!D||askOpen||!box.contains(a))return;
-  const row=a.closest(".hrow"),tabs=a.closest(".htabs");if(!row&&!tabs)return;
+  const row=a.closest(".hrow");if(!row)return;
   e.preventDefault();e.stopPropagation();lastUse=Date.now();
   const side=nav.offsetHeight>nav.offsetWidth,near=x=>x&&x.tagName=="BUTTON"?x:null;
   if(D[0]){const n=near(D[0]<0?a.nextElementSibling:a.previousElementSibling);if(n)to(n);else if(D[0]>0&&side)to(menu());return}
-  const all=rowsOf(),n=row?all.indexOf(row)+D[1]:D[1]>0?0:-9;
+  const all=rowsOf(),n=all.indexOf(row)+D[1];
   if(n>=0&&all[n]){const r=all[n];to(r._at?.isConnected?r._at:r.querySelector(".hline>button"))}
-  else if(n==-1)to(box.querySelector(".htabs .on"));
-  else if(n==-9&&!side)to(menu());
+  else if(n==-1&&!side)to(menu());
  });
  /* the mouse or a finger takes over: the page scrolls as usual again */
  for(const n of["wheel","pointerdown","touchstart"])box.addEventListener(n,free,{passive:true});
@@ -3884,23 +3894,20 @@ const S={
   main.append(box);
  },
  async home(v,ok){
-  const tab=v.tab||"",box=el("div","hp"),tabs=el("div","htabs"),rows=el("div","hrows");
+  const box=el("div","hp"),rows=el("div","hrows");
   box.innerHTML='<div class="stage" aria-hidden="true"><div class="spic"></div><div class="stxt"></div></div>';
-  for(const[k,t]of[["","דף הבית"],["vod","סרטים"],["series","סדרות"]]){
-   const b=el("button",k==tab?"on":"",t);b.dataset.k="ht:"+k;b.setAttribute("aria-pressed",k==tab);tabs.append(b);
-   b.onclick=()=>{if((v.tab||"")==k)return;v.tab=k;v.at="ht:"+k;v.y=0;render()}}
-  box.append(tabs,rows);main.append(box);homeMoves(box);
-  const slot=()=>{const d=el("section","hrow");rows.append(d);return d},of=i=>!tab||(i.parent||i).kind==tab;
+  box.append(rows);main.append(box);homeMoves(box);
+  const slot=()=>{const d=el("section","hrow");rows.append(d);return d};
   /* titles the user asked to keep off the home screen */
   const HIDE_HOME=["קצת סוכר","אאושי","Oshi no Ko","אאוהארו","Aoharu"];
   const hiddenHome=x=>HIDE_HOME.some(w=>String(x.name||"").includes(w));
   const first=slot();first.innerHTML='<h2>חדש ובולט</h2><div class="hline wait"></div>';
-  const going=continuing().filter(h=>!hiddenHome(h.item.parent||h.item)).map(contItem).filter(of);
+  const going=continuing().filter(h=>!hiddenHome(h.item.parent||h.item)).map(contItem);
   if(going.length)homeRow(slot(),"cont","המשך צפייה",going);
   /* what waited in "אראה" and has arrived at the provider, for two weeks or until it is started */
-  const came=Object.values(fav).filter(i=>of(i)&&i.came&&Date.now()-i.came<14*864e5&&!hist[i.key]&&!(i.kind=="series"&&continuing().some(h=>h.item.parent?.key==i.key))&&!["watched","watching"].includes(wlById[ttOf(i)]?.st)).sort((a,b)=>b.came-a.came);
+  const came=Object.values(fav).filter(i=>i.came&&Date.now()-i.came<14*864e5&&!hist[i.key]&&!(i.kind=="series"&&continuing().some(h=>h.item.parent?.key==i.key))&&!["watched","watching"].includes(wlById[ttOf(i)]?.st)).sort((a,b)=>b.came-a.came);
   if(came.length)homeRow(slot(),"came","הגיע בשבילך",came);
-  const week=slot(),favLive=tab?[]:Object.values(fav).filter(i=>i.kind=="live");
+  const week=slot(),favLive=Object.values(fav).filter(i=>i.kind=="live");
   if(favLive.length)homeRow(slot(),"live","ערוצים מועדפים",favLive);
   /* saved films and series are only in the library tab */
   const lines=HOME_RAILS.map(()=>slot());
@@ -3935,15 +3942,15 @@ const S={
   const skip=/מוזיק|שיר|הופע|קונצרט|ישראל|ישראלי|טלוויז|תוכני|כאן|ריאליטי|חדשות|ילדים|music|concert|israel|reality|news|kids|talk|live/i,year=new Date().getFullYear();
   const newest=kind=>{const S=src[kind],names=new Map(S.cats.map(c=>[String(c.category_id),c.category_name||""])),had=new Set();
    const l=S.items.filter(x=>!skip.test(names.get(String(x.category_id))||"")&&!skip.test(x.name||"")&&realAnime(names.get(String(x.category_id)),x)).sort((a,b)=>(+b[S.date]||0)-(+a[S.date]||0)).map(x=>norm(kind,x)).filter(i=>i.img&&!had.has(i.key)&&had.add(i.key));
-   const now=l.filter(i=>+i.year>=year-1);return turn((now.length>7?now:l).slice(0,40),i=>i.key)};
-  const nv=tab=="series"?[]:newest("vod"),ns=tab=="vod"?[]:newest("series"),top=[];
-  for(let n=0;top.length<12&&(nv[n]||ns[n]);n++)for(const i of[nv[n],ns[n]])if(i&&top.length<12)top.push(i);
+   const now=l.filter(i=>+i.year>=year-1);return turn((now.length>7?now:l).slice(0,60),i=>i.key)};
+  const nv=newest("vod"),ns=newest("series"),top=[];
+  for(let n=0;top.length<50&&(nv[n]||ns[n]);n++)for(const i of[nv[n],ns[n]])if(i)top.push(i);
   if(top.length)homeRow(first,"new","חדש ובולט",top,null,true);else first.remove();
   /* the rails, matched by the category names the provider sends */
   HOME_RAILS.forEach((w,n)=>{
    const found=[],hits=[];
    for(const kind of["vod","series"]){
-    const words=w[kind];if(!words||tab&&tab!=kind)continue;
+    const words=w[kind];if(!words)continue;
     const S=src[kind];
     for(const c of S.cats){
      if(!words.some(x=>sameText(c.category_name,x)))continue;
@@ -3953,12 +3960,12 @@ const S={
    }
    /* every 5 hours a different 30 out of the newest 150, in a new order; the same on every device */
    const seen=new Set(),items=turn(found.sort((a,b)=>(+b.x[src[b.kind].date]||0)-(+a.x[src[a.kind].date]||0))
-    .map(({x,kind})=>norm(kind,x)).filter(i=>!seen.has(i.key)&&seen.add(i.key)).slice(0,150),i=>i.key).slice(0,30);
+    .map(({x,kind})=>norm(kind,x)).filter(i=>!seen.has(i.key)&&seen.add(i.key)).slice(0,150),i=>i.key).slice(0,70);
    if(!items.length){lines[n].remove();return}
    homeRow(lines[n],"w"+n,w.title,items,hits.length==1?()=>open("browse",{kind:hits[0].kind,cat:hits[0].id}):null);
   });
   /* what the world watches this week, of what the provider has. From what was kept at once, and otherwise when it comes */
-  const showWeek=l=>{l=l.filter(i=>of(i)&&!hiddenHome(i));if(!ok()||l.length<4||week.firstChild)return;homeRow(week,"week","הסדרות והסרטים המובילים השבוע",l);homeAlign(box)};
+  const showWeek=l=>{l=l.filter(i=>!hiddenHome(i));if(!ok()||l.length<4||week.firstChild)return;homeRow(week,"week","הסדרות והסרטים המובילים השבוע",l);homeAlign(box)};
   const kept=weekKept();if(kept)showWeek(kept.l);
   if(!kept||Date.now()-kept.at>432e5)setTimeout(()=>{if(ok())weekTop().then(showWeek).catch(()=>{})},kept?6000:1500);
   if(TV_SCREEN){const h=el("div","hhint","לחיצה ארוכה על אישור: אפשרויות נוספות");box.append(h);setTimeout(()=>h.remove(),7000)}
@@ -4233,7 +4240,7 @@ function repairSection(){
  const box=el("div","track"),b=el("button","btn","תקן בעיה");box.innerHTML=`<h2>משהו לא עובד?</h2><p style="color:var(--dim)">בודק מה התקלקל ומתקן. ההיסטוריה, הספרייה, הפרופילים והסיסמה נשארים.</p>`;b.dataset.k="repair";b.onclick=()=>open("repair");box.append(b);return box;
 }
 /* what is only a copy of something from outside, and is brought again by itself. Nothing the user made is here */
-const COPIES=["art6","blankPics","hdpic","stills3","trailers","cont3","logos","hmInfo"],MORE_COPIES=["plots","trans","tmIds","imdbIds","people","cast","faces","aired","animeIds"],COPY_LISTS=["homeCache"],MORE_LISTS=["genres","genreFile","mal","names"];
+const COPIES=["art6","blankPics","hdpic","stills3","trailers","cont3","logos","hmInfo","noLogo"],MORE_COPIES=["plots","trans","tmIds","imdbIds","people","cast","faces","aired","animeIds"],COPY_LISTS=["homeCache"],MORE_LISTS=["genres","genreFile","mal","names"];
 async function repairScreen(ok){
  main.append(head("תיקון בעיה"));
  const last=store.get("repaired",0),deep=Date.now()-last<864e5,out=el("div","facts"),sum=el("div","rsum",""),acts=el("div","acts");main.append(out,sum,acts);
@@ -4584,7 +4591,7 @@ addEventListener("keydown",e=>{
  const first=D[1]>0&&a.matches(".rback")&&main.querySelector(".rc");
  if(first){first.focus({preventScroll:true});return}
  const back=D[0]<0&&a.closest("nav")&&nav.offsetHeight>nav.offsetWidth&&main.querySelector(".hp");
- if(back){const b=back._last?.isConnected?back._last:back.querySelector(".hline>button")||back.querySelector(".htabs .on");if(b){b.focus({preventScroll:true});return}}
+ if(back){const b=back._last?.isConnected?back._last:back.querySelector(".hline>button");if(b){b.focus({preventScroll:true});return}}
  let best=null,score=1e9;
  const inBar=a.closest(".cats,nav");
  for(const b of(askOpen||document).querySelectorAll("button,input,select")){
