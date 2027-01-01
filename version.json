@@ -1,15 +1,15 @@
 {
- "version": 296,
- "notes": "כפתור תקן בעיה בהגדרות, וחזרה לגרסה הקודמת",
+ "version": 297,
+ "notes": "מסך בית חדש: שורה ראשונה שנפתחת, ותמונה גדולה שמתחלפת לפי מה שבחרת",
  "back": {
-  "version": 295,
-  "file": "r/295/index.html",
-  "sha256": "abbb213bdf4d21f2760969b2dd8c483b50e2bf2bcf241ae793ca0e95b1ae9cd4"
+  "version": 296,
+  "file": "r/296/index.html",
+  "sha256": "dffb3ae79ba869a51e54b19742646b594084118743c063b59e4da8950bfa3bac"
  },
  "android": {
   "code": {
-   "file": "r/296/index.html",
-   "sha256": "dffb3ae79ba869a51e54b19742646b594084118743c063b59e4da8950bfa3bac"
+   "file": "r/297/index.html",
+   "sha256": "32dedbf92ff885bc3211de0fee45f8e87d961cf1c8bac62e3063dd48788a0003"
   },
   "app": {
    "version": 58,
@@ -19,8 +19,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/296/pc.json",
-   "sha256": "248ff3e60a7b5222575c192d93dd899989099709f0cdaec03ecb2fcd6e74d80b"
+   "file": "r/297/pc.json",
+   "sha256": "a50da260d40cfad0c55d8b98122846ef02aef909cd2a500703733455527efc2c"
   }
  }
 }
