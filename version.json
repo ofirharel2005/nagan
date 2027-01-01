@@ -1,15 +1,15 @@
 {
- "version": 302,
- "notes": "במסך הבית רק מה שיש לו לוגו, ובלי הסרגל למעלה",
+ "version": 303,
+ "notes": "מארוול נראה כמו מסך הבית",
  "back": {
-  "version": 301,
-  "file": "r/301/index.html",
-  "sha256": "718efbf0b23ec77583af967718f0ee4b4fdeeaf0a86da7bed79010866aa0d483"
+  "version": 302,
+  "file": "r/302/index.html",
+  "sha256": "92f283197b3532f4912c1eb5576f8376a80263ddba7aa6dbb01276ce9361a4d2"
  },
  "android": {
   "code": {
-   "file": "r/302/index.html",
-   "sha256": "92f283197b3532f4912c1eb5576f8376a80263ddba7aa6dbb01276ce9361a4d2"
+   "file": "r/303/index.html",
+   "sha256": "eb387db62073cbf6af1ce06f6edee1833ed7e42982798670d21d3f3cd5914686"
   },
   "app": {
    "version": 58,
@@ -19,8 +19,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/302/pc.json",
-   "sha256": "66c0bfde4f3ddce743f76dbe3f1b8fa106cc88ec26c6605fe6742b9f3a1fd46b"
+   "file": "r/303/pc.json",
+   "sha256": "dbf1ea12aa8d6c4f54cf1e68e5fdd1f0581394aabc569a3fb5f0abb355c7a34a"
   }
  }
 }

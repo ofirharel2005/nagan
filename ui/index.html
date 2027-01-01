@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="302">
+<meta name="ui-version" content="303">
 <script>window.oldPage=function(){var R="https://raw.githubusercontent.com/ofirharel2005/nagan/main/";return fetch(R+"version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){return fetch(R+j.back.file)}).then(function(r){if(!r.ok)throw 0;return r.text()})}</script>
 <script>/* a version that went wrong: the one before it, kept on the device by the "תקן בעיה" button, is opened in its place until a newer one comes.
    It stands by itself, so it works even when the rest of the code does not */
@@ -814,7 +814,9 @@ dialog{border-radius:20px}
 .hp .hc.big.open.art .wd{opacity:1}
 .hp .hc.big .btm{opacity:0}
 .hp .hc.big.open .btm{opacity:1;padding:16% 18px 16px;gap:10px}
-.hp .hc.big.open .tag{display:none}
+.hp .hc.big.open:not(.seen) .tag{display:none}
+.hp.mv .hc .btm{padding-left:3.2em}
+.hp .mvn{position:absolute;inset:auto auto 10px 10px;z-index:1;min-width:1.7em;padding:.15em .4em;border-radius:999px;background:rgba(8,10,18,.78);color:#fff;font-size:clamp(12px,2.2vh,20px);font-weight:800;text-align:center;box-sizing:border-box}
 .hp .hc.big .nm img{max-width:min(46%,34vh);max-height:13vh}
 .hp .hc.big .nm{font-size:clamp(18px,4.2vh,40px)}
 .hp .chips{display:flex;flex-wrap:wrap;align-items:center;gap:.35em .55em;font-size:clamp(12px,2.2vh,20px);color:#fff;font-weight:600}
@@ -3450,10 +3452,10 @@ function homeRow(box,id,title,items,all,big){
  const top=el("h2","",`<bdi>${esc(title)}</bdi>`),line=el("div","hline"+(big?" bigs":""));
  /* only titles with a drawn name stand on the home screen; those that are known to have one come first, and the others wait to take the place of
     one that turns out to have none. What is being watched, or was waited for, always stays */
- const all0=items,stay=["cont","came","live"].includes(id);
+ const all0=items,stay=["cont","came","live"].includes(id)||id.startsWith("mv");
  if(!stay){const l=items.filter(i=>!noLogo(i)),k=l.filter(i=>logosOf(i).length);items=[...k,...l.filter(i=>!logosOf(i).length)]}
  if(!items.length&&all0.length){box.remove();return}
- const most=big?12:20;line._rest=stay?[]:items.slice(most);line._make=i=>homeCard(i,id,big);line._stay=stay;
+ const most=id.startsWith("mv")?99:big?12:20;line._rest=stay?[]:items.slice(most);line._make=i=>homeCard(i,id,big);line._stay=stay;
  line.append(...items.slice(0,most).map(i=>i.kind=="live"?homeLive(i):homeCard(i,id,big)));
  if(all){const b=el("button","card hc hall",`<div class="poster"><span>הכל</span></div>`);b.dataset.k=id+":all";b.onclick=all;line.append(b)}
  box.append(top,line);
@@ -3477,6 +3479,7 @@ function homeCard(i,id,big){
  c.dataset.k=id+":"+i.key;c._item=c._home=i;c.setAttribute("aria-label",name);if(BLANK.has(i.img))i.img="";
  const sub=id=="cont"?String(i.full||"").replace(name+" · ","").replace("המשך צפייה ",""):"";
  c.innerHTML=`<div class="poster">${big?`<div class="pt">${fillPic(i.img)}</div>`:""}<div class="wd"></div><em class="tag" hidden></em><div class="btm"><div class="nm" dir="auto">${esc(noYear(name))}</div>${sub?`<small dir="auto">${esc(sub)}</small>`:""}${big?'<div class="chips"></div>':""}</div>${h&&!done(h)?`<div class="bar"><i style="width:${share(h)*100}%"></i></div>`:""}</div>`;
+ if(finished(i)){homeTag(c,"נצפה ✓");c.classList.add("seen")}
  if(i.rank&&i.rank<=10)homeTag(c,"עשרת המובילים");
  if(big)homeChips(c,homeKnown(i));else homeTag(c,homeKnown(i)?.tag);
  c.onclick=i.open||(()=>openItem(i));
@@ -3575,7 +3578,7 @@ function homeStage(box,c){
 /* puts the chosen row in its place under the big picture */
 function homeAlign(box,jump){
  const row=box._row;if(!row?.isConnected||!box.classList.contains("keys"))return;
- const all=[...box.querySelectorAll(".hrow")].filter(x=>x.querySelector(".hline>button")),n=all.indexOf(row),on=n>0||n==0&&row.dataset.id!="new";
+ const all=[...box.querySelectorAll(".hrow")].filter(x=>x.querySelector(".hline>button")),n=all.indexOf(row),on=n>0||n==0&&!row.querySelector(".bigs");
  box.classList.toggle("on",on);all.forEach((x,k)=>x.classList.toggle("gone",k<n));
  const top=on?row.offsetTop-box.querySelector(".stage").firstChild.clientHeight*.86:0,go=()=>{main.scrollTop=top};
  if(jump||Math.abs(main.scrollTop-top)<2)go();else homeGlide(all.slice(Math.max(0,n-2),n+3),go,true);
@@ -4056,16 +4059,18 @@ const S={
  },
  async repair(v,ok){await repairScreen(ok)},
  marvel(){
-  main.append(head("מארוול"));
-  const mine=Object.values(store.get("mv",{})).filter(e=>e.on).map(e=>({i:e.i,n:marvelPos(e.i)})).sort((a,b)=>a.n-b.n);
-  if(!mine.length){main.append(note("עדיין אין כאן סרטים. כדי להוסיף: לחיצה ארוכה על סרט, או הכפתור ״הוסף למארוול״ בדף שלו."));return}
+  const mine=Object.values(store.get("mv",{})).filter(e=>e.on).map(e=>({i:e.i,n:marvelPos(e.i)})).filter(x=>x.n>=0).sort((a,b)=>a.n-b.n);
+  if(!mine.length){document.documentElement.classList.remove("hm");main.append(head("מארוול"),note("עדיין אין כאן סרטים. כדי להוסיף: לחיצה ארוכה על סרט, או הכפתור ״הוסף למארוול״ בדף שלו."));return}
+  /* the same screen as the home screen: what comes next in the order, and under it every phase by its order */
+  const box=el("div","hp mv"),rows=el("div","hrows"),num=(row,l)=>{const at=new Map(l.map(x=>[x.i.key,x.n+1]));for(const c of row.querySelectorAll(".hc"))c.querySelector(".poster").insertAdjacentHTML("beforeend",`<span class="mvn">${at.get(c._item.key)}</span>`)};
+  box.innerHTML='<div class="stage" aria-hidden="true"><div class="spic"></div><div class="stxt"></div></div>';box.append(rows);main.append(box);homeMoves(box);
+  const put=(id,title,l,big)=>{const d=el("section","hrow");rows.append(d);homeRow(d,id,title,l.map(x=>x.i),null,big);num(d,l)};
+  const next=mine.filter(x=>!finished(x.i)).slice(0,12);if(next.length)put("mvnext","מארוול: הבא בתור",next,true);
   let from=0;
-  for(const[title,films]of MARVEL){
+  MARVEL.forEach(([title,films],n)=>{
    const part=mine.filter(x=>x.n>=from&&x.n<from+films.length);from+=films.length;
-   if(!part.length)continue;
-   const b=el("div","grid");main.append(el("h2","",title),b);
-   b.append(...part.map(({i,n})=>{const c=card(i,()=>openItem(i));c.dataset.k="mv:"+i.key;(c.querySelector(".poster")||c).insertAdjacentHTML("beforeend",`<span class="mvnum">${n+1}</span>`);return c}));
-  }
+   if(part.length)put("mv"+n,title,part);
+  });
  },
  mine(){
   main.append(head("ספרייה"));
@@ -4353,7 +4358,7 @@ async function render(keep){
  window.appUp=true;
  const at=keep?document.activeElement?.dataset?.k:v.at,y=keep?main.scrollTop:v.y||0;
  waiting=[];main.textContent="";
- document.documentElement.classList.toggle("hm",v.name=="home");
+ document.documentElement.classList.toggle("hm",["home","marvel"].includes(v.name));
  nav.hidden=["login","who","prof","bgs","chars"].includes(v.name);
  const tab=stack[0].kind||stack[0].name;
  nav.innerHTML=(marvelOn()?[...TABS.slice(0,5),["marvel","מארוול"],...TABS.slice(5)]:TABS).map(([k,t])=>`<button data-tab="${k}" class="${k==tab?"on":""}${["search","account"].includes(k)?" ico":""}"${k==tab?' aria-current="page"':""}>${svg(k)}${t}</button>`).join("");mark();
