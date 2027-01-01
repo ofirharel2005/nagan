@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="298">
+<meta name="ui-version" content="299">
 <script>window.oldPage=function(){var R="https://raw.githubusercontent.com/ofirharel2005/nagan/main/";return fetch(R+"version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){return fetch(R+j.back.file)}).then(function(r){if(!r.ok)throw 0;return r.text()})}</script>
 <script>/* a version that went wrong: the one before it, kept on the device by the "תקן בעיה" button, is opened in its place until a newer one comes.
    It stands by itself, so it works even when the rest of the code does not */
@@ -798,10 +798,10 @@ dialog{border-radius:20px}
 .hp .hc .wd,.hp .hc .pt{position:absolute;inset:0}
 .hp .hc .wd img,.hp .hc .pt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;padding:0}
 .hp .hc .wd.tall img{object-position:center 22%}
-.hp .hc .btm{position:absolute;inset:auto 0 0;padding:26% 12px 11px;display:flex;flex-direction:column;align-items:flex-start;gap:5px;background:linear-gradient(transparent,rgba(5,7,14,.82));text-align:right}
+.hp .hc .btm{position:absolute;inset:auto 0 0;padding:26% 12px 11px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;background:linear-gradient(transparent,rgba(5,7,14,.55) 45%,rgba(5,7,14,.88));text-align:right}
 .hp .hc .nm{font-size:clamp(13px,2.5vh,22px);font-weight:700;line-height:1.2;color:#fff;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 4px #000}
-.hp .hc .nm.lg{display:block;overflow:visible}
-.hp .hc .nm img{display:block;max-width:62%;max-height:7.6vh;object-fit:contain;object-position:right bottom;margin:0 0 0 auto;filter:drop-shadow(0 1px 3px rgba(0,0,0,.7))}
+.hp .hc .nm.lg{display:block;overflow:visible;width:100%;direction:rtl}
+.hp .hc .nm img{position:static;inset:auto;width:auto;height:auto;padding:0;background:none;display:block;max-width:58%;max-height:7.6vh;object-fit:contain;object-position:right bottom;margin:0 0 0 auto;filter:drop-shadow(0 1px 3px rgba(0,0,0,.7))}
 .hp .hc small{font-size:clamp(11.5px,2vh,18px);color:#e3e7f1;font-weight:500}
 .hp .hc .poster .bar{position:absolute;inset:auto 0 0;margin:0;height:4px;border-radius:0}
 .hp .hc .tag{position:absolute;top:8px;right:8px;font-size:clamp(11px,1.9vh,17px);line-height:1.35;z-index:1}

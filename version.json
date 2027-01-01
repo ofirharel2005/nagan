@@ -1,15 +1,15 @@
 {
- "version": 298,
- "notes": "הלוגו במסך הבית צמוד לימין",
+ "version": 299,
+ "notes": "יישור הלוגואים במסך הבית",
  "back": {
-  "version": 297,
-  "file": "r/297/index.html",
-  "sha256": "32dedbf92ff885bc3211de0fee45f8e87d961cf1c8bac62e3063dd48788a0003"
+  "version": 298,
+  "file": "r/298/index.html",
+  "sha256": "42db72c95b5804970d7b9b9b995ef65d23616317dfa7d109449604239a8e6d68"
  },
  "android": {
   "code": {
-   "file": "r/298/index.html",
-   "sha256": "42db72c95b5804970d7b9b9b995ef65d23616317dfa7d109449604239a8e6d68"
+   "file": "r/299/index.html",
+   "sha256": "34a75984ff2425c6525c053ec5f7697dfae05ad6933b9fd7d36d974d67bdca33"
   },
   "app": {
    "version": 58,
@@ -19,8 +19,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/298/pc.json",
-   "sha256": "e7fce8370b643c18bf8a14058c465b8e9b04e02f13312b0ce09575145cd0727d"
+   "file": "r/299/pc.json",
+   "sha256": "f1ff907da70a9d553de9c006feebe3f43eb316fe34f934dce018c7d9fd3b1104"
   }
  }
 }
