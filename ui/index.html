@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="304">
+<meta name="ui-version" content="305">
 <script>window.oldPage=function(){var R="https://raw.githubusercontent.com/ofirharel2005/nagan/main/";return fetch(R+"version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){return fetch(R+j.back.file)}).then(function(r){if(!r.ok)throw 0;return r.text()})}</script>
 <script>/* a version that went wrong: the one before it, kept on the device by the "תקן בעיה" button, is opened in its place until a newer one comes.
    It stands by itself, so it works even when the rest of the code does not */
@@ -827,6 +827,56 @@ dialog{border-radius:20px}
 .hgo{position:absolute;top:calc(50% + 12px);width:42px;height:42px;margin-top:-21px;border-radius:50%;display:grid;place-items:center;background:rgba(10,12,20,.82)!important;opacity:0;transition:opacity .15s;z-index:3}
 .hgo.bk{right:8px}.hgo.fw{left:8px}.hgo.fw svg{transform:scaleX(-1)}
 @media(hover:hover){.hrow:hover .hgo{opacity:1}}
+/* ---------- the phone's home screen ---------- */
+html.hmh.phone #app::before{content:"";position:absolute;inset:0 0 auto;height:56px;z-index:4;padding:0;background:linear-gradient(rgba(4,2,10,.75),rgba(4,2,10,0));pointer-events:none}
+html.hmh.phone.hdown #app::before{background:var(--bg)}
+html.hm.phone:not(.hmh) main{padding-top:0!important}
+html.hmh.phone nav [data-tab=account]{display:none}
+.phone nav .ptop{position:fixed;top:0;right:14px;height:56px;z-index:6;display:flex;align-items:center;gap:9px;direction:ltr;flex-direction:row-reverse;pointer-events:none}
+.ptop svg{width:30px;height:30px}.ptop b{font-size:19px;font-weight:800;color:#fff;letter-spacing:-.2px}.ptop i{font-style:normal;color:#8b46ff}
+html.hmh.phone nav .me{top:10px;left:12px;width:36px!important;height:36px}html.hmh.phone nav .me .av{width:36px;height:36px}
+.phone nav .pbell,.phone nav .pfind{position:fixed;top:6px;width:44px;height:44px;padding:0;z-index:6;flex:none;display:grid;place-items:center;color:#fff}
+.phone nav .pbell{left:54px}.phone nav .pfind{left:98px}
+.phone nav .pbell svg,.phone nav .pfind svg{width:25px;height:25px;stroke-width:2}
+.phone nav .pbell.has::after{content:"";position:absolute;top:8px;right:10px;width:9px;height:9px;border-radius:50%;background:#ff2d3f}
+.phero{position:relative;height:88vw;overflow:hidden;touch-action:pan-y}
+.phero.none{height:60px}
+.phero.wait{background:linear-gradient(160deg,var(--raise),var(--bg) 70%)}
+.ppics,.ppics img{position:absolute;inset:0;width:100%;height:100%}
+.ppics img{object-fit:cover;object-position:38% 20%;opacity:0;transition:opacity .6s}
+.ppics img.on{opacity:1}
+.ppics::after{content:"";position:absolute;inset:0 0 -1px;background:linear-gradient(transparent 46%,var(--bg) 98%),linear-gradient(270deg,rgba(5,3,13,.86) 4%,rgba(5,3,13,.5) 42%,transparent 74%)}
+.ptxt{position:absolute;inset:auto 16px 33px;text-align:right;text-shadow:0 1px 6px rgba(0,0,0,.85)}
+.ptxt small{display:block;color:#8f4dff;font-size:13.5px;font-weight:800;text-shadow:0 1px 3px #000}
+.ptxt h1{margin:5px 0 7px;min-height:52px;display:flex;align-items:flex-end}
+.ptxt h1 img{display:block;max-width:50vw;max-height:84px;object-fit:contain;object-position:right bottom}
+.ptxt p{margin:0;max-width:66vw;font-size:13.5px;line-height:1.4;color:#f1eff9;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pacts{display:flex;gap:9px;margin-top:13px}
+.pacts .btn{min-height:42px;padding:8px 18px;font-size:14.5px;font-weight:700;text-shadow:none;gap:7px}.pacts .btn svg{width:19px;height:19px}
+.pacts .btn:first-child{background:linear-gradient(180deg,#8a3cff,#6a22ea);color:#fff;box-shadow:0 0 22px rgba(124,50,255,.6)}
+.pacts .btn.quiet{background:rgba(10,7,20,.45);border:1.5px solid rgba(255,255,255,.36);color:#fff}
+.pdots{position:absolute;inset:auto 0 4px;display:flex;justify-content:center}
+.pdots button{width:16px;height:22px;display:grid;place-items:center}.pdots button::before{content:"";width:6px;height:6px;border-radius:50%;background:#77737f}.pdots button.on::before{background:#8a3cff}
+html.hmh.phone .hrows{padding-top:10px}
+html.hmh.phone .hrow{margin-top:20px}html.hmh.phone .hrow:first-child{margin-top:0}
+.phone .hrow h2{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:19px;font-weight:800;color:#fff}
+.hsee{display:flex;align-items:center;gap:6px;min-height:32px;font-size:13.5px;font-weight:400;color:#dcd8ea}.hsee svg{width:16px;height:16px}
+/* three of what is being watched side by side, and under them rows of posters */
+html.hmh.phone .hline{--gap:7px}
+html.hmh.phone .hp .hc .poster{border-radius:9px;border:1px solid rgba(160,130,255,.14);box-shadow:none}
+html.hmh.phone .hrow:is([data-id=cont],[data-id=came]) .hc{width:calc((100vw - 42px)/3)}
+html.hmh.phone .hrow:is([data-id=cont],[data-id=came]) .hc .poster{aspect-ratio:1.34}
+html.hmh.phone .hp .hc .btm{padding:22% 7px 15px;gap:3px}
+html.hmh.phone .hp .hc .nm{font-size:13px}html.hmh.phone .hp .hc .nm img{max-width:74%;max-height:32px}
+html.hmh.phone .hp .hc small{font-size:11px;direction:ltr;align-self:flex-start;color:#fff}
+html.hmh.phone .hp .hc .imdb,html.hmh.phone .hp .hc .tag{display:none!important}
+.hp .hc .pl{position:absolute;left:7px;bottom:13px;width:24px;height:24px;border:1.6px solid #fff;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.3);color:#fff}.hp .hc .pl svg{width:12px;height:12px;transform:translateX(.5px)}
+html.hmh.phone .hp .hc .poster .bar{inset:auto 6px 5px;height:3px;border-radius:9px;overflow:hidden;background:rgba(255,255,255,.28)}
+html.hmh.phone .hp .hc.post{width:19.4vw}html.hmh.phone .hp .hc.post .poster{aspect-ratio:.6}
+html.hmh.phone .hp .hc.post .btm{background:none;padding:8px 5px}html.hmh.phone .hp .hc.post .nm{font-size:11.5px}
+@media (orientation:landscape){.phero{height:80vh}html.hmh.phone .hp .hc.post{width:11vw}html.hmh.phone .hrow:is([data-id=cont],[data-id=came]) .hc{width:20vw}.ptxt h1 img{max-width:34vw}}
+.pnews{display:grid;gap:8px}.nrow{display:flex;align-items:center;gap:14px;padding:8px;border-radius:16px;background:var(--panel)}.nrow .npic{flex:none;width:54px;height:78px;border-radius:10px;overflow:hidden;position:relative}.nrow .npic img{width:100%;height:100%;object-fit:cover}.nrow b{display:block;font-size:16px}.nrow small{color:var(--dim);font-size:14px}.nrow.fresh{box-shadow:inset 3px 0 0 var(--hot)}
+@media (orientation:landscape){.phero{height:86vh}.phone .hp .hc.post{width:15vw}.ptxt h1 img{max-width:34vw}}
 .hhint{position:fixed;left:3vw;bottom:3vh;z-index:6;padding:7px 15px;border-radius:999px;background:rgba(10,12,20,.88);font-size:clamp(12px,2.2vh,20px);font-weight:600;pointer-events:none;animation:hhint 7s both}
 @keyframes hhint{0%,12%{opacity:0}18%,88%{opacity:1}100%{opacity:0}}
 html.hm main{padding:0!important}
@@ -3457,7 +3507,9 @@ function homeRow(box,id,title,items,all,big){
  if(!items.length&&all0.length){box.remove();return}
  const most=id.startsWith("mv")?99:big?12:20;line._rest=stay?[]:items.slice(most);line._make=i=>homeCard(i,id,big);line._stay=stay;
  line.append(...items.slice(0,most).map(i=>i.kind=="live"?homeLive(i):homeCard(i,id,big)));
- if(all){const b=el("button","card hc hall",`<div class="poster"><span>הכל</span></div>`);b.dataset.k=id+":all";b.onclick=all;line.append(b)}
+ const flat=PHONE&&!stay&&!big;if(flat)line.classList.add("posts");
+ if(all&&PHONE){const b=el("button","hsee",`הכל <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg>`);b.dataset.k=id+":all";b.onclick=all;top.append(b)}
+ else if(all){const b=el("button","card hc hall",`<div class="poster"><span>הכל</span></div>`);b.dataset.k=id+":all";b.onclick=all;line.append(b)}
  box.append(top,line);
  if(!PHONE&&!TV_SCREEN)for(const[dir,label]of[[1,"הקודם"],[-1,"הבא"]]){const b=el("button","hgo "+(dir>0?"bk":"fw"),svg("back"));b.tabIndex=-1;b.setAttribute("aria-label",label);b.onclick=()=>line.scrollBy({left:dir*line.clientWidth*.8,behavior:"smooth"});box.append(b)}
  if(big&&!PHONE)homeOpen(line.firstChild);
@@ -3472,13 +3524,58 @@ function homeDrop(c){
  if(had&&side)side.focus({preventScroll:true});
  if(!line.querySelector(".card:not(.hall)")){const row=line.closest(".hrow"),to=row.nextElementSibling?.querySelector(".hline>button");if(had||row.contains(document.activeElement))to?.focus({preventScroll:true});row.remove();homeAlign(box)}
 }
+/* ---------- the top of the phone's home screen: a few titles in turn, each filling the top with its picture, its drawn name and two buttons ---------- */
+const heroPicks=new Map();
+async function heroPick(i){
+ const k=rateKey(i);if(heroPicks.has(k))return heroPicks.get(k);
+ await Promise.race([learnLogo(i).catch(()=>{}),new Promise(r=>setTimeout(r,8000))]);if(!logosOf(i).length||noLogo(i))return null;
+ const f=await homeInfo(i).catch(()=>null),u=wideOf(i);if(!u)return null;
+ const[im,lg]=await Promise.all([loadPic(u),logoPic(i).p.catch(()=>null)]);if(!im||!lg)return null;
+ const o={i,f,im,lg};heroPicks.set(k,o);if(heroPicks.size>24)heroPicks.delete(heroPicks.keys().next().value);return o;
+}
+async function phoneHero(box,list,ok){
+ const got=[],seen=new Set(),pics=el("div","ppics"),txt=el("div","ptxt"),dots=el("div","pdots");let at=-1,timer=0,held=0;
+ const go=n=>{
+  if(!got.length)return;at=(n+got.length)%got.length;const o=got[at],i=o.i;
+  [...pics.children].forEach((x,k)=>x.classList.toggle("on",k==at));[...dots.children].forEach((x,k)=>x.classList.toggle("on",k==at));
+  const name=mainName(i),lg=o.lg.im.cloneNode();lg.alt=name;if(o.lg.dark)lg.style.filter="brightness(0) invert(1)";
+  txt.innerHTML=`<small>${i.rank?"עכשיו בטרנד":esc(o.f?.tag||"חדש ובולט")}</small><h1></h1><p dir="auto">${esc(String(o.f?.p||"").split(/(?<=[.!?])\s/)[0])}</p><div class="pacts"><button class="btn" data-k="hw">${svg("play")}צפה עכשיו</button><button class="btn quiet" data-k="hi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.6v.4"/></svg>מידע נוסף</button></div>`;
+  txt.querySelector("h1").append(lg);txt.querySelector("[data-k=hi]").onclick=()=>openItem(i);
+  txt.querySelector("[data-k=hw]").onclick=()=>{openItem(i);const t0=Date.now(),v=stack.at(-1),w=setInterval(()=>{const b=main.querySelector('.sp [data-k="go"]');if(stack.at(-1)!=v||Date.now()-t0>12000)clearInterval(w);else if(b){clearInterval(w);b.click()}},120)};
+ };
+ const next=()=>{clearInterval(timer);timer=setInterval(()=>{if(!box.isConnected){clearInterval(timer);return}if(document.hidden||askOpen||main.scrollTop>box.clientHeight*.6||Date.now()-held<7000)return;go(at+1)},8000)};
+ let x0=null,y0=0;
+ box.addEventListener("touchstart",e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY;held=Date.now()},{passive:true});
+ box.addEventListener("touchend",e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.4)go(at+(dx>0?1:-1))},{passive:true});
+ for(const i of list){
+  if(!ok()||got.length>=4)break;const k=rateKey(i);if(seen.has(k)||finished(i))continue;seen.add(k);
+  const o=await heroPick(i).catch(()=>null);if(!o||!ok())continue;
+  if(!got.length){box.classList.remove("wait");box.textContent="";box.append(pics,txt,dots)}
+  got.push(o);const im=o.im.cloneNode();pics.append(im);
+  const b=el("button","");b.setAttribute("aria-label","תמונה "+got.length);b.onclick=()=>{held=Date.now();go([...dots.children].indexOf(b))};dots.append(b);
+  if(got.length==1)go(0);else dots.hidden=false;dots.hidden=got.length<2;
+ }
+ if(!got.length){if(ok()){box.classList.remove("wait");box.classList.add("none")}return}
+ next();
+}
+/* ---------- what is new: titles that were waited for and have come, and new episodes of what is watched or saved ---------- */
+const newsKept=()=>store.get("news"+(PROF=="main"?"":"@"+PROF),{at:0,l:[]}),newsNew=()=>{const s=store.get("newsSeen",{});return newsKept().l.some(x=>!s[x.id])};
+async function findNews(){
+ const l=[],had=new Set();
+ for(const i of Object.values(fav))if(i.came&&Date.now()-i.came<14*864e5&&!hist[i.key])l.push({id:"c:"+i.key,at:i.came,i:rateBase(i),t:"הגיע לאפליקציה"});
+ const S=[...continuing().map(h=>h.item.parent),...Object.values(fav)].filter(i=>i?.kind=="series"&&!had.has(i.key)&&had.add(i.key)).slice(0,30);
+ for(const i of S){while(picsWait())await new Promise(r=>setTimeout(r,500));const f=await homeInfo(i).catch(()=>null);if(f&&/פרק חדש|עונה חדשה/.test(f.tag))l.push({id:"n:"+i.key+":"+f.tag+":"+Math.floor(f.at/6048e5),at:f.at,i:rateBase(i),t:f.tag=="עונה חדשה"?"יצאה עונה חדשה":"יצא פרק חדש השבוע"})}
+ const slim=({key,kind,id,name,img,ext,tmdb,year})=>({key,kind,id,name,img,ext,tmdb,year});
+ store.set("news"+(PROF=="main"?"":"@"+PROF),{at:Date.now(),l:l.slice(0,40).map(x=>({...x,i:slim(x.i)}))});markBell();
+}
+const markBell=()=>document.querySelector(".pbell")?.classList.toggle("has",newsNew());
 const noYear=n=>String(n||"").replace(/\s*\(\d{4}\)\s*$/,"")||n;
 function homeLive(i){const c=card(i,()=>openItem(i));c.classList.add("tv","hc");c.dataset.k="live:"+i.key;c._home=i;return c}
 function homeCard(i,id,big){
- const c=el("button","card hc"+(big?" big":"")),h=hist[i.key],name=i.cont?.show||i.parent?.name||i.name;
+ const post=PHONE&&!big&&!["cont","came"].includes(id)&&!id.startsWith("mv"),c=el("button","card hc"+(big?" big":"")+(post?" post":"")),h=hist[i.key],name=i.cont?.show||i.parent?.name||i.name;
  c.dataset.k=id+":"+i.key;c._item=c._home=i;c.setAttribute("aria-label",name);if(BLANK.has(i.img))i.img="";
- const sub=id=="cont"?String(i.full||"").replace(name+" · ","").replace("המשך צפייה ",""):"";
- c.innerHTML=`<div class="poster">${big?`<div class="pt">${fillPic(i.img)}</div>`:""}<div class="wd"></div><em class="tag" hidden></em><div class="btm"><div class="nm" dir="auto">${esc(noYear(name))}</div>${sub?`<small dir="auto">${esc(sub)}</small>`:""}${big?'<div class="chips"></div>':""}</div>${h&&!done(h)?`<div class="bar"><i style="width:${share(h)*100}%"></i></div>`:""}</div>`;
+ const sub=id=="cont"&&PHONE&&i.s?`S${i.s} • E${i.key.startsWith("next:")?+i.n+1:i.n}`:id=="cont"?String(i.full||"").replace(name+" · ","").replace("המשך צפייה ",""):"";
+ c.innerHTML=`<div class="poster">${big||post?`<div class="pt">${fillPic(i.img)}</div>`:""}<div class="wd"></div><em class="tag" hidden></em><div class="btm"><div class="nm" dir="auto">${esc(noYear(name))}</div>${sub?`<small dir="auto">${esc(sub)}</small>`:""}${big?'<div class="chips"></div>':""}</div>${h&&!done(h)?`<div class="bar"><i style="width:${share(h)*100}%"></i></div>`:""}${id=="cont"&&PHONE?`<i class="pl">${svg("play")}</i>`:""}</div>`;
  if(finished(i)){homeTag(c,"נצפה ✓");c.classList.add("seen")}
  if(i.rank&&i.rank<=10)homeTag(c,"עשרת המובילים");
  if(big)homeChips(c,homeKnown(i));else homeTag(c,homeKnown(i)?.tag);
@@ -3510,6 +3607,8 @@ function runHome(){if(TV_SCREEN&&!idleFor(260)){if(!homeRest)homeRest=setTimeout
 const loadPic=(src,cors)=>new Promise(done=>{const im=new Image,t=setTimeout(()=>done(null),9000);im.referrerPolicy="no-referrer";im.alt="";im.decoding="async";if(cors)im.crossOrigin="anonymous";im.onload=()=>{clearTimeout(t);const ok=()=>done(im.naturalWidth>20?im:null);im.decode?im.decode().then(ok,ok):ok()};im.onerror=()=>{clearTimeout(t);done(null)};im.src=src});
 async function homeArt(c){
  const i=c._item,big=c.classList.contains("big");
+ /* a poster has its name drawn on it: only what is new in it is asked for */
+ if(c.classList.contains("post")){if(!i.img){const im=await loadPic(await tmdbPoster(rateBase(i).name,i.kind=="series").catch(()=>"")||"x:");if(im&&c.isConnected)c.querySelector(".wd").append(im);else{c.querySelector(".nm").classList.add("show")}}const f=await homeInfo(i).catch(()=>null);if(f&&c.isConnected)homeTag(c,f.tag);return}
  {
   const box=c.querySelector(".wd"),own=(i.parent||i).img||i.img,mine=async()=>own?await loadPic(sharp(own,200))||await loadPic("/img?u="+encodeURIComponent(own)):null;
   /* the written name never comes before the drawn one: it is shown only when there is none (or when it is too long in coming, and then it stays) */
@@ -3542,7 +3641,7 @@ function homeInfo(i){
   const ago=d=>d?(Date.now()-new Date(d+"T00:00"))/864e5:-1,within=(d,t)=>ago(d)>=0&&ago(d)<=t,last=j.last_episode_to_air,season=(j.seasons||[]).find(x=>x.season_number==last?.season_number);
   const tag=tv?within(j.first_air_date,90)?"סדרה חדשה":season?.season_number>1&&within(season.air_date,60)?"עונה חדשה":within(last?.air_date,8)?"פרק חדש":"":within(j.release_date,150)?"סרט חדש":"";
   let p=j.overview||"";if(!hasHe(p))p=await heText("",p||(await tmdb(key,`/${part}/${id}`,"language=en-US").catch(()=>({}))).overview||"");
-  const f={at:Date.now(),n:tv?+j.number_of_seasons||0:0,y:String(tv?j.last_air_date||j.first_air_date||"":j.release_date||"").slice(0,4),g:heGenres((j.genres||[]).map(x=>x.name).slice(0,2).join(", ")).replace(/, /g," • "),a:n?n+"+":"",p:String(p).slice(0,420),tag};
+  const f={at:Date.now(),id,n:tv?+j.number_of_seasons||0:0,y:String(tv?j.last_air_date||j.first_air_date||"":j.release_date||"").slice(0,4),g:heGenres((j.genres||[]).map(x=>x.name).slice(0,2).join(", ")).replace(/, /g," • "),a:n?n+"+":"",p:String(p).slice(0,420),tag};
   const all=store.get("hmInfo",{});all[k]=f;const ks=Object.keys(all);if(ks.length>350)for(const x of ks.sort((a,b)=>all[a].at-all[b].at).slice(0,60))delete all[x];store.set("hmInfo",all);return f;
  })().finally(()=>{delete homeAsks[k]});
 }
@@ -3588,7 +3687,7 @@ function homeMoves(box){
  const to=b=>b?.focus({preventScroll:true}),menu=()=>nav.querySelector("button.on")||nav.querySelector("button");
  const free=()=>{if(!box.classList.contains("keys"))return;box.classList.remove("keys","on");box.querySelectorAll(".gone").forEach(x=>x.classList.remove("gone"))};
  box.addEventListener("focusin",e=>{
-  const c=e.target,row=c.closest(".hrow");if(!c.matches(":focus-visible"))return;
+  const c=e.target,row=c.closest(".hrow");if(PHONE||!c.matches(":focus-visible"))return;
   const jump=!box.classList.contains("keys")&&main.scrollTop>0;box.classList.add("keys");
   if(!row){box._row=null;box.classList.remove("on");box.querySelectorAll(".gone").forEach(x=>x.classList.remove("gone"));homeGlide(rowsOf().slice(0,3),()=>{main.scrollTop=0},true);return}
   const line=row.querySelector(".hline"),pad=parseFloat(getComputedStyle(line).paddingRight)||0;box._row=row;row._at=c;box._last=c;
@@ -3904,13 +4003,13 @@ const S={
   /* titles the user asked to keep off the home screen */
   const HIDE_HOME=["קצת סוכר","אאושי","Oshi no Ko","אאוהארו","Aoharu"];
   const hiddenHome=x=>HIDE_HOME.some(w=>String(x.name||"").includes(w));
-  const first=slot();first.innerHTML='<h2>חדש ובולט</h2><div class="hline wait"></div>';
+  const first=PHONE?el("section","phero wait"):slot();if(PHONE)box.insertBefore(first,rows);else first.innerHTML='<h2>חדש ובולט</h2><div class="hline wait"></div>';
   const going=continuing().filter(h=>!hiddenHome(h.item.parent||h.item)).map(contItem);
-  if(going.length)homeRow(slot(),"cont","המשך צפייה",going);
+  if(going.length)homeRow(slot(),"cont","המשך צפייה",going,PHONE?()=>home("mine"):null);
   /* what waited in "אראה" and has arrived at the provider, for two weeks or until it is started */
   const came=Object.values(fav).filter(i=>i.came&&Date.now()-i.came<14*864e5&&!hist[i.key]&&!(i.kind=="series"&&continuing().some(h=>h.item.parent?.key==i.key))&&!["watched","watching"].includes(wlById[ttOf(i)]?.st)).sort((a,b)=>b.came-a.came);
   if(came.length)homeRow(slot(),"came","הגיע בשבילך",came);
-  const week=slot(),favLive=Object.values(fav).filter(i=>i.kind=="live");
+  const week=slot(),films=PHONE?slot():null,favLive=Object.values(fav).filter(i=>i.kind=="live");
   if(favLive.length)homeRow(slot(),"live","ערוצים מועדפים",favLive);
   /* saved films and series are only in the library tab */
   const lines=HOME_RAILS.map(()=>slot());
@@ -3948,7 +4047,8 @@ const S={
    const now=l.filter(i=>+i.year>=year-1);return turn((now.length>7?now:l).slice(0,60),i=>i.key)};
   const nv=newest("vod"),ns=newest("series"),top=[];
   for(let n=0;top.length<50&&(nv[n]||ns[n]);n++)for(const i of[nv[n],ns[n]])if(i)top.push(i);
-  if(top.length)homeRow(first,"new","חדש ובולט",top,null,true);else first.remove();
+  if(PHONE)phoneHero(first,[...(weekKept()?.l||[]).filter(i=>!hiddenHome(i)).slice(0,5),...top.slice(0,14)],ok);
+  else if(top.length)homeRow(first,"new","חדש ובולט",top,null,true);else first.remove();
   /* the rails, matched by the category names the provider sends */
   HOME_RAILS.forEach((w,n)=>{
    const found=[],hits=[];
@@ -3968,7 +4068,9 @@ const S={
    homeRow(lines[n],"w"+n,w.title,items,hits.length==1?()=>open("browse",{kind:hits[0].kind,cat:hits[0].id}):null);
   });
   /* what the world watches this week, of what the provider has. From what was kept at once, and otherwise when it comes */
-  const showWeek=l=>{l=l.filter(i=>!hiddenHome(i));if(!ok()||l.length<4||week.firstChild)return;homeRow(week,"week","הסדרות והסרטים המובילים השבוע",l);homeAlign(box)};
+  const showWeek=l=>{l=l.filter(i=>!hiddenHome(i));if(!ok()||l.length<4||week.firstChild)return;
+   if(PHONE){const S=l.filter(i=>i.kind=="series"),V=l.filter(i=>i.kind=="vod");if(S.length>2)homeRow(week,"week","עכשיו בטרנד",S,()=>open("browse",{kind:"series",cat:"all"}));if(V.length>2)homeRow(films,"weekf","סרטים פופולריים",V,()=>open("browse",{kind:"vod",cat:"all"}));return}
+   homeRow(week,"week","הסדרות והסרטים המובילים השבוע",l);homeAlign(box)};
   const kept=weekKept();if(kept)showWeek(kept.l);
   if(!kept||Date.now()-kept.at>432e5)setTimeout(()=>{if(ok())weekTop().then(showWeek).catch(()=>{})},kept?6000:1500);
   if(TV_SCREEN){const h=el("div","hhint","לחיצה ארוכה על אישור: אפשרויות נוספות");box.append(h);setTimeout(()=>h.remove(),7000)}
@@ -4058,6 +4160,14 @@ const S={
   if(v.i&&all.some(i=>i.key==v.i.key)){draw(v.i,{},true);load(++turn)}else next();
  },
  async repair(v,ok){await repairScreen(ok)},
+/* what is new, opened from the bell at the top of the phone's home screen */
+ news(v,ok){
+  main.append(head("מה חדש"));const l=newsKept().l,seen=store.get("newsSeen",{});
+  if(!l.length){main.append(note("אין כרגע משהו חדש. כאן יופיעו פרקים חדשים של סדרות שאתה רואה או שמרת, ומה שחיכית לו והגיע."));return}
+  const box=el("div","pnews");main.append(box);
+  for(const x of l){const b=el("button","nrow"+(seen[x.id]?"":" fresh"),`<span class="npic">${pic(x.i.img,120)}</span><span><b dir="auto">${esc(noYear(x.i.name))}</b><small>${esc(x.t)}</small></span>`);b.dataset.k="nw:"+x.id;b.onclick=()=>openItem(x.i);box.append(b)}
+  const now={};for(const x of l)now[x.id]=1;store.set("newsSeen",now);
+ },
  marvel(){
   const mine=Object.values(store.get("mv",{})).filter(e=>e.on).map(e=>({i:e.i,n:marvelPos(e.i)})).filter(x=>x.n>=0).sort((a,b)=>a.n-b.n);
   if(!mine.length){document.documentElement.classList.remove("hm");main.append(head("מארוול"),note("עדיין אין כאן סרטים. כדי להוסיף: לחיצה ארוכה על סרט, או הכפתור ״הוסף למארוול״ בדף שלו."));return}
@@ -4305,6 +4415,7 @@ function speedSection(){
 }
 /* the colour styles the user can choose in settings; each one sets the same colour names as the stylesheet */
 const THEMES={
+ "סגול SeriesHub":{"--bg":"#06040e","--panel":"#150e29","--raise":"#20163c","--line":"#332552","--hot":"#8b46ff","--ink":"#ffffff","--dim":"#b0a8c8"},
  "ים (ברירת מחדל)":{"--bg":"#0b0d15","--panel":"#16272a","--raise":"#1e3538","--line":"#2a4448","--hot":"#f2b544","--ink":"#1c1503","--dim":"#9db3b2"},
  "לילה סגול":{"--bg":"#120d1c","--panel":"#1d1630","--raise":"#281f42","--line":"#3a2d5c","--hot":"#c08cff","--ink":"#1a0f2e","--dim":"#b4a6d1"},
  "יער":{"--bg":"#0c1510","--panel":"#142419","--raise":"#1c3322","--line":"#2b4a34","--hot":"#8fd16a","--ink":"#14200d","--dim":"#a2bfa8"},
@@ -4317,6 +4428,8 @@ function applyTheme(name){
  for(const[k,v]of Object.entries(THEMES[t]))st.setProperty(k,v);
  store.set("theme",t);
 }
+/* the phone got a new look with colours of its own: put on once, and after that it is whatever is chosen in the settings */
+if(PHONE&&!store.get("phoneLook",0)){store.set("phoneLook",1);store.set("theme","סגול SeriesHub")}
 applyTheme(store.get("theme","ים (ברירת מחדל)"));
 function profileSection(){
  const box=el("div","track"),me=profiles()[PROF]||profiles().main,b=el("button","btn",liveProfiles().length>1?"החלף פרופיל":"הוסף פרופיל");
@@ -4358,13 +4471,20 @@ async function render(keep){
  window.appUp=true;
  const at=keep?document.activeElement?.dataset?.k:v.at,y=keep?main.scrollTop:v.y||0;
  waiting=[];main.textContent="";
- document.documentElement.classList.toggle("hm",["home","marvel"].includes(v.name));
+ document.documentElement.classList.toggle("hm",["home","marvel"].includes(v.name));document.documentElement.classList.toggle("hmh",v.name=="home");document.documentElement.classList.remove("hdown");
  nav.hidden=["login","who","prof","bgs","chars"].includes(v.name);
  const tab=stack[0].kind||stack[0].name;
  nav.innerHTML=(marvelOn()?[...TABS.slice(0,5),["marvel","מארוול"],...TABS.slice(5)]:TABS).map(([k,t])=>`<button data-tab="${k}" class="${k==tab?"on":""}${["search","account"].includes(k)?" ico":""}"${k==tab?' aria-current="page"':""}>${svg(k)}${t}</button>`).join("");mark();
  for(const b of nav.children)b.onclick=()=>home(b.dataset.tab);
  /* who is watching now, beside the logo: a press opens the profiles */
- if(!nav.hidden){const p=profiles()[PROF]||profiles().main,b=el("button","me",avatar(p));b.setAttribute("aria-label","הפרופיל של "+p.n+". החלפת פרופיל");b.title=p.n;b.onclick=()=>open("who");nav.append(b)}
+ if(!nav.hidden){const p=profiles()[PROF]||profiles().main,b=el("button","me",avatar(p));b.setAttribute("aria-label","הפרופיל של "+p.n+". החלפת פרופיל");b.title=p.n;b.onclick=()=>open("who");nav.append(b);
+  if(PHONE&&v.name=="home"){
+   const t=el("div","ptop",`<svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="pmark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a66bff"/><stop offset="1" stop-color="#6a1ff0"/></linearGradient></defs><path d="M9 7.500v25L32 20z" fill="none" stroke="url(#pmark)" stroke-width="7" stroke-linejoin="round"/></svg><b>Series<i>Hub</i></b>`);nav.append(t);
+   const q=el("button","pfind",svg("search"));q.setAttribute("aria-label","חיפוש");q.onclick=()=>home("search");nav.append(q);
+   /* the settings have no sign of their own here, so they are behind the profile's picture */
+   b.onclick=()=>{const d=el("dialog","askbox",`<div class="atop"><b dir="auto">${esc(p.n)}</b></div><button class="btn" data-k="m-set">הגדרות</button><button class="btn quiet" data-k="m-who">החלפת פרופיל</button><button class="btn quiet" data-k="m-x">סגור</button>`);document.body.append(d);d.showModal();askOpen=d;d.onclose=()=>{askOpen=null;d.remove()};d.onclick=e=>{if(e.target==d)d.close()};
+    d.querySelector("[data-k=m-set]").onclick=()=>{d.close();home("account")};d.querySelector("[data-k=m-who]").onclick=()=>{d.close();open("who")};d.querySelector("[data-k=m-x]").onclick=()=>d.close()};
+   const n=el("button","pbell",`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7M10 20.500h4"/></svg>`);n.setAttribute("aria-label","מה חדש");n.onclick=()=>open("news");nav.append(n);markBell();if(Date.now()-newsKept().at>216e5)setTimeout(()=>{if(ok())findNews().catch(()=>{})},9000)}}
  try{await S[v.name](v,ok)}catch(e){if(ok()){main.querySelectorAll(".msg").forEach(x=>x.remove());const n=note(e instanceof Fail?e.message:"משהו השתבש בטעינה.",()=>render());main.append(n);if(acc&&!["login","repair"].includes(v.name)){const b=el("button","btn quiet","תקן בעיה");b.style.marginInlineStart="10px";b.dataset.k="repair";b.onclick=()=>open("repair");n.append(b)}if(!(e instanceof Fail))keepErr(e)}}
  if(!ok())return;
  if(y)main.scrollTop=y;
@@ -4373,6 +4493,7 @@ async function render(keep){
  /* a title's page opens at its top, with all of the picture */
  if((v.name=="show"||v.name=="film")&&(!y||document.activeElement?.closest(".hero"))){main.scrollTop=0;requestAnimationFrame(()=>{if(ok()&&document.activeElement?.closest(".hero"))main.scrollTop=0})}
 }
+if(PHONE)main.addEventListener("scroll",()=>document.documentElement.classList.toggle("hdown",main.scrollTop>40),{passive:true});
 function focusMain(){
  if(main.contains(document.activeElement))return;
  (main.querySelector("form input,.go,.card,.btn,.cats .on")||main.querySelector("input,button")||(TV_SCREEN?nav.querySelector("button.on"):null))?.focus({preventScroll:true});

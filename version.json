@@ -1,15 +1,15 @@
 {
- "version": 304,
- "notes": "הענק הירוק ירד ממארוול",
+ "version": 305,
+ "notes": "מסך בית חדש לטלפון",
  "back": {
-  "version": 303,
-  "file": "r/303/index.html",
-  "sha256": "eb387db62073cbf6af1ce06f6edee1833ed7e42982798670d21d3f3cd5914686"
+  "version": 304,
+  "file": "r/304/index.html",
+  "sha256": "8333d9e2232aa600c2122914b380b94b522ea053cc194f235b64b55ac4104724"
  },
  "android": {
   "code": {
-   "file": "r/304/index.html",
-   "sha256": "8333d9e2232aa600c2122914b380b94b522ea053cc194f235b64b55ac4104724"
+   "file": "r/305/index.html",
+   "sha256": "d836e2a5eade4a937a35e8de381dc0e43550e952468f8d8bb82f2215dc4ed334"
   },
   "app": {
    "version": 58,
@@ -19,8 +19,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/304/pc.json",
-   "sha256": "bcd128170a035479c735753b932305e6dfa03681528b6c952d02dc1d169a369b"
+   "file": "r/305/pc.json",
+   "sha256": "be7caa2e2a04cbd86fe12a2372a3740c33a8d8146e5fcafb4aa3bfe75ab2fce1"
   }
  }
 }
