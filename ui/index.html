@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="317">
+<meta name="ui-version" content="318">
 <script>window.oldPage=function(){var R="https://raw.githubusercontent.com/ofirharel2005/nagan/main/";return fetch(R+"version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){return fetch(R+j.back.file)}).then(function(r){if(!r.ok)throw 0;return r.text()})}</script>
 <script>/* a version that went wrong: the one before it, kept on the device by the "תקן בעיה" button, is opened in its place until a newer one comes.
    It stands by itself, so it works even when the rest of the code does not */
@@ -251,7 +251,8 @@ dialog.tplay>iframe{position:absolute;inset:0;width:100%;height:100%;border:0;po
 .sp .hero.open .hdesc{-webkit-line-clamp:none!important;display:block}
 /* the long explanation: four parts with a space between them, and the picture goes dark behind them */
 @media (min-width:760px){.sp .hero .back{transition:opacity .3s}.sp .hero.open:has(.rich) .back{opacity:.28}}
-.sp .hdesc.rich{white-space:pre-line}.aiw{display:block;align-self:flex-start;margin:8px 0 0;padding:3px 0;min-height:0;font-size:13px;color:#c9b6ff;text-align:right;text-shadow:0 1px 3px #000}.phone .sp .aiw{order:2}.aiby{display:block;margin-top:10px;font-size:.78em;color:#aab0c4}
+.sp .hdesc.rich{white-space:pre-line}.sp .hdesc.skel{display:block;max-width:640px}.hdesc.skel i{display:block;height:.8em;margin:.42em 0;border-radius:6px;background:rgba(255,255,255,.17);animation:skel 1.1s ease-in-out infinite alternate}.hdesc.skel i:nth-child(2){width:93%}.hdesc.skel i:nth-child(3){width:58%}@keyframes skel{from{opacity:.45}}.tv .hdesc.skel i:nth-child(3){display:none}
+.aiw{display:block;align-self:flex-start;margin:8px 0 0;padding:3px 0;min-height:0;font-size:13px;color:#c9b6ff;text-align:right;text-shadow:0 1px 3px #000}.phone .sp .aiw{order:2}.aiby{display:block;margin-top:10px;font-size:.78em;color:#aab0c4}
 @media (min-width:760px){.sp .hero.open .hdesc.rich{max-width:min(880px,100%)}.tv .sp .hero.open .hdesc.rich{max-width:760px;font-size:14px;line-height:20px}}
 @media (min-width:760px){.sp .hero.open{padding-top:80px}}
 .info h1 .hename{display:block;margin-top:5px;font-size:14px;line-height:1.3;font-weight:500;color:#e5e5e5;text-align:right}
@@ -1769,7 +1770,7 @@ const logoData=v=>{if(!v?.cors)return"";try{const c=document.createElement("canv
    that are being watched or were marked */
 let warmT=0;
 /* not on a phone: there every swipe begins with a touch on some card, and each would ask the provider for a whole page */
-const warmLogo=(i,wait=300)=>{if(PHONE)return;clearTimeout(warmT);warmT=setTimeout(()=>warmPage(i),wait)};
+const warmLogo=(i,wait=300)=>{if(PHONE)return;richNear(i);clearTimeout(warmT);warmT=setTimeout(()=>warmPage(i),wait)};
 async function warmLogos(){
  if(!acc||PHONE)return;
  const of=Object.values(hist).sort((a,b)=>b.at-a.at).map(h=>h.item).concat(Object.values(fav)).filter(i=>i&&i.kind!="live"&&i.id!=null),had=new Set();
@@ -3085,13 +3086,32 @@ async function airYears(i,tid){
 /* ---------- the long, clear explanation of a title, the same as in Watchlist ----------
    Written in four parts by an artificial intelligence (Groq, with the user's own key, which is sent only there), only from what TMDB and Wikipedia
    say. Kept on the device for half a year. Without a key, or when it does not succeed, the usual description stays */
-const groqKey=()=>String(store.get("groq","")||"").trim(),RICH=2;let richKept=null,richAsks={},richWhy="";
+const groqKey=()=>String(store.get("groq","")||"").trim(),RICH=2,richLive={};let richKept=null,richLast=0;
 const richAll=async()=>richKept??=await idbGet("rich").catch(()=>null)||{};
-async function groq(messages,max){
- const r=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",signal:AbortSignal.timeout(9e4),headers:{"content-type":"application/json",authorization:"Bearer "+groqKey()},body:JSON.stringify({model:"openai/gpt-oss-120b",max_tokens:max,temperature:.6,messages})});
+/* on: gets the text so far, again and again, while it is being written. json: a list is wanted and not a text */
+async function groq(messages,max,{on,json,model="openai/gpt-oss-120b"}={}){
+ const body={model,max_tokens:max,temperature:json?.2:.6,messages,reasoning_effort:"low"};if(on)body.stream=true;if(json)body.response_format={type:"json_object"};
+ const send=()=>fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",signal:AbortSignal.timeout(9e4),headers:{"content-type":"application/json",authorization:"Bearer "+groqKey()},body:JSON.stringify(body)}),clean=t=>String(t||"").replace(/\*\*/g,"").trim();
+ let r=await send();if(r.status==400){delete body.reasoning_effort;delete body.response_format;r=await send()}
  if(!r.ok)throw Object.assign(new Error("HTTP "+r.status),{status:r.status});
- return String((await r.json()).choices?.[0]?.message?.content||"").replace(/\*\*/g,"").trim();
+ if(!on||!r.body?.getReader||!/event-stream/.test(r.headers.get("content-type")||""))return clean((await r.json()).choices?.[0]?.message?.content);
+ const rd=r.body.getReader(),de=new TextDecoder;let rest="",out="",end=false,at=0;
+ while(!end){
+  const{done,value}=await rd.read();if(done)break;rest+=de.decode(value,{stream:true});const l=rest.split("\n");rest=l.pop();
+  for(const x of l){if(!x.startsWith("data:"))continue;const t=x.slice(5).trim();if(t=="[DONE]"){end=true;break}try{const c=JSON.parse(t).choices?.[0];out+=c?.delta?.content||"";if(c?.finish_reason=="stop")end=true}catch{}}
+  if(out&&Date.now()-at>90){at=Date.now();on(clean(out))}
+ }
+ if(!end)throw new Error("cut");return clean(out);
 }
+/* the explanations are shared between the user's own devices, and with Watchlist, through the private sync: what one of them wrote, the others show at once.
+   Only the texts are there (under r, by the IMDb number), never the key */
+const shareKey=i=>{const k=rateKey(i),tt=+String(rates[k]?.[3]||"").replace(/\D/g,"");return tt?"tt"+String(tt).padStart(7,"0"):"k_"+k.replace(/[^\w-]/g,"_")};
+const okRich=x=>x&&typeof x.x=="string"&&hasHe(x.x)&&x.x.length>=80&&x.x.length<=4500&&x.v>=RICH;
+async function keepRich(k,x){const all=await richAll();all[k]={x,v:RICH,t:Date.now()};const ks=Object.keys(all);if(ks.length>1500)for(const z of ks.sort((a,b)=>all[a].t-all[b].t).slice(0,200))delete all[z];idbSet("rich",all).catch(()=>{})}
+const sharedAsks={},sharedRich=i=>{
+ if(!track?.code)return Promise.resolve("");const k=rateKey(i);
+ return sharedAsks[k]??=(async()=>{const x=await fbReq(track.code,"/r/"+shareKey(i));if(!okRich(x)){setTimeout(()=>{delete sharedAsks[k]},3e5);return""}await keepRich(k,x.x);return x.x})().catch(()=>{delete sharedAsks[k];return""});
+};
 /* what the Hebrew and the English Wikipedia say of it: found by its IMDb number, or else by its TMDB number */
 async function wikiTexts(tt,tid,kind){
  const wd=async q=>(await fetch("https://www.wikidata.org/w/api.php?format=json&origin=*&"+q)).json();
@@ -3100,16 +3120,29 @@ async function wikiTexts(tt,tid,kind){
  return Promise.all([l.hewiki&&fetch("https://he.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(l.hewiki.title.replace(/ /g,"_"))).then(r=>r.json()).then(x=>String(x.extract||"").slice(0,1200)).catch(()=>""),
   l.enwiki&&fetch("https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&redirects=1&format=json&formatversion=2&origin=*&titles="+encodeURIComponent(l.enwiki.title)).then(r=>r.json()).then(x=>String(x.query?.pages?.[0]?.extract||"").slice(0,5000)).catch(()=>"")]);
 }
-function richStory(i,tid,he){
+/* what is known of a title, gathered from all the places at the same time. Asked for already when the remote or the mouse rests on a card */
+const srcAsks={};
+function richSources(i,tid,text){
  const b=rateBase(i),k=rateKey(i),kind=b.kind=="series"?"series":"movie";
- return richAsks[k]??=(async()=>{
-  const had=(await richAll())[k];if(had&&had.v>=RICH&&Date.now()-had.t<180*864e5)return had.x;if(!groqKey())return had?.x||"";
-  const key=String(store.get("tmdb","")||"").trim(),part=kind=="series"?"tv":"movie";let id=+tid||+b.tmdb||homeKnown(b)?.id||0,en="",tt=rates[k]?.[3]||"";
-  if(!tt){await rateOf(b).catch(()=>{});tt=rates[k]?.[3]||""}
-  if(key){if(!id&&tt)id=(await tmdb(key,"/find/tt"+tt,"external_source=imdb_id").catch(()=>({})))[part+"_results"]?.[0]?.id||0;if(!id)id=(await findTitle(b.kind,b).catch(()=>null))?.id||0;
-   if(id)en=String((await tmdb(key,`/${part}/${id}`,"language=en-US").catch(()=>({}))).overview||"")}
-  const wiki=tt||id?await wikiTexts(tt,id,kind).catch(()=>[]):[],src=[he,wiki[0],en,wiki[1]].filter(Boolean).join("\n\n");if(src.length<80){richWhy="לא נמצא עליו מספיק מידע ב‑TMDB ובוויקיפדיה";return had?.x||""}
-  const ask=[{role:"system",content:"אתה מסביר לחבר שלא שמע אף פעם על "+(kind=="series"?"הסדרה":"הסרט")+" על מה מדובר, כך שיבין הכול בקריאה אחת. "+
+ return srcAsks[k]??=(async()=>{
+  const key=String(store.get("tmdb","")||"").trim(),part=kind=="series"?"tv":"movie",soon=(p,t)=>Promise.race([p,new Promise(r=>setTimeout(r,t))]);let id=+tid||+b.tmdb||homeKnown(b)?.id||0,tt=rates[k]?.[3]||"";
+  if(!tt&&!id){await soon(rateOf(b).catch(()=>{}),4000);tt=rates[k]?.[3]||""}
+  if(key&&!id){if(tt)id=(await tmdb(key,"/find/tt"+tt,"external_source=imdb_id").catch(()=>({})))[part+"_results"]?.[0]?.id||0;if(!id)id=(await soon(findTitle(b.kind,b).catch(()=>null),6000))?.id||0}
+  const[he,en,wiki]=await Promise.all([id?soon(officialPlot(id,kind).catch(()=>""),5000):"",key&&id?soon(tmdb(key,`/${part}/${id}`,"language=en-US").then(j=>String(j.overview||"")).catch(()=>""),5000):"",tt||id?soon(wikiTexts(tt,id,kind).catch(()=>[]),6000):[]]);
+  return[he||text||"",wiki?.[0]!=he&&wiki?.[0],en,String(wiki?.[1]||"").slice(0,3600)].filter(Boolean).join("\n\n");
+ })().then(x=>{if(x.length<80)delete srcAsks[k];return x},e=>{delete srcAsks[k];throw e});
+}
+/* gives {x: the text, why: what went wrong}. on(text) is called while it is written, on("",1) when Groq asks to wait */
+function richStory(i,tid,text,on){
+ const b=rateBase(i),k=rateKey(i),kind=b.kind=="series"?"series":"movie";let a=richLive[k];
+ if(!a){
+  a=richLive[k]={text:"",subs:new Set};const all=(x,w)=>{a.text=x||a.text;for(const f of a.subs)try{f(x,w)}catch{}};
+  a.p=(async()=>{
+   const had=(await richAll())[k];if(had?.v>=RICH)return{x:had.x};
+   const there=await Promise.race([sharedRich(i),new Promise(r=>setTimeout(r,groqKey()?1500:5000))]);if(there)return{x:there};
+   if(!groqKey())return{x:had?.x||"",why:"KEY"};
+   const src=await richSources(i,tid,text);if(src.length<80)return{x:had?.x||"",why:"לא נמצא עליו מספיק מידע ב‑TMDB ובוויקיפדיה"};
+   const ask=[{role:"system",content:"אתה מסביר לחבר שלא שמע אף פעם על "+(kind=="series"?"הסדרה":"הסרט")+" על מה מדובר, כך שיבין הכול בקריאה אחת. "+
    "כתוב בעברית פשוטה, יומיומית ותקנית, כמו שמדברים. משפטים קצרים וברורים, רעיון אחד בכל משפט. "+
    'כל מושג, מקום או ארגון שמיוחד לסיפור: הסבר מיד במילים פשוטות מה הוא. אל תזכיר שם של דמות בלי להגיד מי היא. בלי מילים גבוהות כמו "חקירה של" או "קונפליקט מוסרי": תגיד במקומן מה באמת קורה. '+
    "השתמש אך ורק בעובדות שמופיעות במקורות. אל תמציא שמות או אירועים. בלי ספוילרים: רק נקודת הפתיחה, בלי תפניות, בלי סודות שמתגלים ובלי הסוף. "+
@@ -3120,24 +3153,53 @@ function richStory(i,tid,he){
    '"מי בסיפור:" (2 עד 4 דמויות, כל אחת בשורה נפרדת: השם, מי היא ומה היא רוצה), '+
    '"איזה סוג:" (2 עד 3 משפטים: מה הסגנון, איך זה מרגיש לצפות בזה, ולמי זה מתאים).'},
    {role:"user",content:`שם: ${noYear(mainName(b))} (${(String(b.name).match(/\((\d{4})\)/)||[])[1]||b.year||homeKnown(b)?.y||""})\n\nמקורות:\n${src}`}];
-  /* the limit is for a minute: once more after half of it */
-  const x=await groq(ask,3500).catch(async e=>{if(e.status!=429)throw e;await new Promise(go=>setTimeout(go,3e4));return groq(ask,3500)});
-  if(!hasHe(x)||x.length<80||x.length>4500){richWhy="התשובה של Groq לא הייתה תקינה. ננסה שוב בכניסה הבאה";return had?.x||""}richWhy="";
-  const all=await richAll();all[k]={x,v:RICH,t:Date.now()};const ks=Object.keys(all);if(ks.length>600)for(const z of ks.sort((a,b)=>all[a].t-all[b].t).slice(0,100))delete all[z];
-  idbSet("rich",all).catch(()=>{});return x;
- })().catch(async e=>{richWhy=e.status==401||e.status==403||e.status==400?"Groq לא מקבל את המפתח. בדוק אותו בהגדרות":e.status==429?"הגעת למגבלה החינמית של Groq. ננסה שוב בכניסה הבאה":"לא הצלחתי להתחבר ל‑Groq"+(e.status?" ("+e.status+")":"");return(await richAll())[k]?.x||""}).finally(()=>{delete richAsks[k]});
+   const day=new Date().toDateString(),n=store.get("richDay",{});store.set("richDay",{d:day,n:(n.d==day?n.n:0)+1});richLast=Date.now();
+   /* the limit is for a minute: once more after half of it */
+   const x=await groq(ask,2800,{on:t=>all(t)}).catch(async e=>{if(e.status!=429)throw e;all("",1);await new Promise(go=>setTimeout(go,3e4));return groq(ask,2800,{on:t=>all(t)})});
+   if(!hasHe(x)||x.length<80||x.length>4500)return{x:had?.x||"",why:"התשובה של Groq לא הייתה תקינה. ננסה שוב בכניסה הבאה"};
+   await keepRich(k,x);if(track?.code)fbReq(track.code,"",{["r/"+shareKey(i)]:{x,v:RICH,t:Date.now()}}).catch(()=>{});return{x};
+  })().catch(async e=>({x:(await richAll())[k]?.x||"",why:e.status==401||e.status==403||e.status==400?"Groq לא מקבל את המפתח. בדוק אותו בהגדרות":e.status==429?"הגעת למגבלה החינמית של Groq. ננסה שוב בכניסה הבאה":"לא הצלחתי להתחבר ל‑Groq"+(e.status?" ("+e.status+")":"")})).finally(()=>{delete richLive[k]});
+ }
+ if(on){a.subs.add(on);if(a.text)on(a.text)}
+ return a.p;
 }
-/* the description of a title's page: the usual one at once, and the long one in its place as soon as it is there */
+const toGroq=()=>{home("account");setTimeout(()=>{const x=main.querySelector(".groqbox");x?.scrollIntoView({block:"start"});x?.querySelector("input").focus({preventScroll:true})},400)};
+/* the description of a title's page. The long one is there at once when it is known; otherwise its first words come within a moment and it goes on
+   being written before the eyes. The short one is shown only when there is no long one to wait for */
 async function tellStory(page,i,d,on,wait){
- const box=page.querySelector(".hdesc"),text=d.plot||d.description||"",tid=d.tmdb_id||d.tmdb,kind=i.kind=="series"?"series":"movie",here=()=>on()&&box.isConnected;if(!box)return;
- const put=x=>{box.innerHTML=esc(x)+'<small class="aiby">הסבר שנכתב בבינה מלאכותית לפי TMDB וויקיפדיה</small>';box.classList.add("rich");fullStory(page)};
- const had=(await richAll())[rateKey(i)];if(had&&here())put(had.x);if(had?.v>=RICH||wait)return;
- const he=await descriptionFor(text,tid,kind).catch(()=>"");if(!here())return;if(!had){if(he)box.textContent=he;fullStory(page)}
+ const box=page.querySelector(".hdesc");if(!box)return;const text=d.plot||d.description||"",tid=d.tmdb_id||d.tmdb,kind=i.kind=="series"?"series":"movie",k=rateKey(i),here=()=>on()&&box.isConnected;
+ const put=(x,part)=>{box.classList.remove("skel");box.innerHTML=esc(x)+(part?"":'<small class="aiby">הסבר שנכתב בבינה מלאכותית לפי TMDB וויקיפדיה</small>');box.classList.add("rich");fullStory(page)},known=()=>richKept?.[k];
+ const plain=async()=>{const he=await descriptionFor(text,tid,kind).catch(()=>"");if(!here()||box.classList.contains("rich"))return;box.classList.remove("skel");box.textContent=he||text;fullStory(page)};
+ if(known())put(known().x);else if(groqKey()||track?.code){box.classList.add("skel");box.innerHTML="<i></i><i></i><i></i>"}
+ if(!richKept){await richAll();if(!here())return;if(known())put(known().x)}
+ if(known()?.v>=RICH)return;
+ const late=setTimeout(()=>{if(here())plain()},wait?12e3:groqKey()?7000:track?.code?1200:0);if(wait)return;
  /* it is always said why the long one is not there */
- const tell=t=>{page.querySelector(".aiw")?.remove();if(!t||!here())return;const b=el("button","aiw",esc(t));b.dataset.k="aiw";b.onclick=()=>{home("account");setTimeout(()=>{const x=main.querySelector(".groqbox");x?.scrollIntoView({block:"start"});x?.querySelector("input").focus({preventScroll:true})},400)};box.after(b)};
- if(!groqKey()){tell("לתיאור המפורט חסר מפתח Groq. לחץ כאן כדי להוסיף");return}
- if(!had)tell("כותב תיאור מפורט…");richWhy="";const x=await richStory(i,tid,he||text);if(!here())return;tell(x?"":"התיאור המפורט לא נכתב: "+(richWhy||"נסה שוב"));if(x)put(x);else fullStory(page);
+ const tell=t=>{page.querySelector(".aiw")?.remove();if(!t||!here())return;const w=el("button","aiw",esc(t));w.dataset.k="aiw";w.onclick=toGroq;box.after(w)};
+ const{x,why}=await richStory(i,tid,text,(t,busy)=>{if(!here())return;if(busy){plain();tell("Groq עמוס כרגע. התיאור המפורט יגיע בעוד חצי דקה");return}if(t.length>40){clearTimeout(late);tell("");put(t,true)}});
+ clearTimeout(late);if(!here())return;
+ if(x){tell("");put(x);return}
+ box.classList.remove("rich");await plain();tell(why=="KEY"?"לתיאור המפורט חסר מפתח Groq. לחץ כאן כדי להוסיף":"התיאור המפורט לא נכתב: "+(why||"נסה שוב"));
 }
+/* resting on a card: its explanation is taken from the other devices, and if there is none, what is needed for writing it is gathered */
+let nearT;const richNear=i=>{clearTimeout(nearT);if(!i||i.kind=="live"||i.id==null&&!i.parent)return;nearT=setTimeout(async()=>{const k=rateKey(i);if((await richAll())[k]?.v>=RICH||await sharedRich(i)||!groqKey())return;richSources(i,0,"").catch(()=>{})},900)};
+/* and the titles most likely to be opened are made ready ahead, slowly, while nothing else is going on: what is being watched, what is kept in
+   the library, and what the home screen shows. Not more than 20 a day, so that the free limit of Groq is left for what is opened */
+async function warmRich(){
+ const no=store.get("richNo",{}),seen=new Set;for(const k in no)if(Date.now()-no[k]>432e5)delete no[k];
+ const of=()=>[...Object.values(hist).sort((a,b)=>b.at-a.at).slice(0,25).map(h=>h.item),...Object.values(fav).slice(0,15),...[...main.querySelectorAll(".hp .hc")].slice(0,40).map(c=>c._home)].filter(i=>i&&i.kind!="live"&&(i.id!=null||i.parent));
+ for(;;){
+  while(!acc||document.hidden||askOpen||!idleFor(2500))await new Promise(r=>setTimeout(r,3000));
+  const all=await richAll(),i=of().find(i=>{const k=rateKey(i);return!seen.has(k)&&!(all[k]?.v>=RICH)});if(!i){await new Promise(r=>setTimeout(r,6e4));continue}
+  const k=rateKey(i);let got="";if(!no[k])got=await sharedRich(i);
+  if(got){seen.add(k);continue}no[k]=Date.now();store.set("richNo",no);
+  const n=store.get("richDay",{}),used=n.d==new Date().toDateString()?n.n:0;
+  if(!groqKey()||used>=20){seen.add(k);await new Promise(r=>setTimeout(r,400));continue}
+  if(Date.now()-richLast<9e4){await new Promise(r=>setTimeout(r,8000));continue}
+  seen.add(k);const x=await richStory(i,0,"");if(x.why&&/מגבלה|מפתח/.test(x.why))await new Promise(r=>setTimeout(r,18e5));
+ }
+}
+setTimeout(()=>warmRich().catch(()=>{}),12e3);
 /* a series or film description: the official Hebrew text when there is one, otherwise the provider's text, translated only if it has no Hebrew */
 async function descriptionFor(text,tid,kind){
  const off=await officialPlot(tid,kind).catch(()=>"");
@@ -4765,12 +4827,28 @@ function findFit(t,q,words){
  }
  return best;
 }
+/* ---------- a search by a description ("הסרט עם הטבעת", "משהו מצחיק וקצר") ----------
+   Groq names the titles it may be, and only those that the provider has are shown. What is sent there is the words that were typed, and nothing else */
+const brainKept=new Map;
+async function byStory(s){
+ if(brainKept.has(s))return brainKept.get(s);
+ const ask=[{role:"system",content:'You help find films and TV series. The user types, usually in Hebrew, a description, a detail of the plot, an actor, a mood, or a misspelled name. Name the real titles that fit, the best fit first. If it describes one certain title, put it first, then its sequels, then only titles that truly fit as well. If it is a mood, a genre or a wish, name 30 popular and well liked titles that fit everything that was asked (length, period, for children, film or series). Never invent a title. If the text means nothing, return an empty list. Answer only with JSON: {"one":true if a certain title is meant,"t":[{"he":"the official Hebrew title","en":"the English title","y":year of release,"k":"film" or "series"}]}'},{role:"user",content:s.slice(0,200)}];
+ const txt=await groq(ask,2400,{json:true}).catch(e=>{if(e.status!=429)throw e;return groq(ask,2400,{json:true,model:"openai/gpt-oss-20b"})}),j=JSON.parse(txt.slice(txt.indexOf("{"),txt.lastIndexOf("}")+1)),names=list(j.t).filter(x=>x&&(x.he||x.en)).slice(0,36);
+ const[V,S]=await Promise.all([shelf("vod"),shelf("series")]),key=String(store.get("tmdb","")||"").trim(),got=await Promise.all(names.map(async x=>{
+  const kind=x.k=="series"?"series":"vod",L=kind=="vod"?V:S,w={names:[x.he,x.en].filter(Boolean).map(String),year:+x.y||0};let i=onShelf(L,kind,w);
+  /* the provider may write the name in another way: TMDB knows its number and its other names */
+  if(!i&&key&&x.en){const r=(await tmdb(key,"/search/"+(kind=="vod"?"movie":"tv"),"language=he-IL&query="+encodeURIComponent(x.en)+(w.year?(kind=="vod"?"&primary_release_year=":"&first_air_date_year=")+w.year:"")).catch(()=>({}))).results?.[0];if(r)i=onShelf(L,kind,bothNames([r],[])[0])}
+  return i}));
+ /* the very one is not here: others of the same story are, maybe */
+ if(j.one===true&&names[0]&&!got[0]){const base=String(names[0].he||"").split(/:|\s[-–]\s/)[0].trim(),q=bare(base),w=base.split(/\s+/).map(bare).filter(Boolean);if(q.length>3)for(const[kind,L]of[["vod",V],["series",S]])for(const x of L.all)if(bare(x.name).includes(q)&&findFit(x.name,q,w)>=88&&got.length<60)got.push(norm(kind,x))}
+ const seen=new Set,l=got.filter(i=>i&&!seen.has(i.key)&&seen.add(i.key)),out={l,name:j.one===true&&!got[0]?String(names[0]?.he||names[0]?.en||""):""};brainKept.set(s,out);return out;
+}
 /* the search box and its results: the same on the search screen and at the top of the home screen */
 async function searchBox(parent,v,ok,focusIt,onActive,own){
   const q=own||el("input","");if(own)q.value=v.q||"";else{q.type="search";q.placeholder="חפש סרט, סדרה או אנימה";q.setAttribute("aria-label","חיפוש");q.value=v.q||"";q.dir="auto";parent.append(q)}
-  const out=el("div","");parent.append(out);let turn=0,timer;
+  const out=el("div",""),brain=el("div","brain");parent.append(out);let turn=0,timer;
   const run=async()=>{
-   const my=++turn,s=(v.q=q.value).trim().toLowerCase(),live=()=>my==turn&&ok();out.textContent="";if(onActive)onActive(s.length>=2);if(s.length<2)return;
+   const my=++turn,s=(v.q=q.value).trim().toLowerCase(),live=()=>my==turn&&ok();out.textContent="";brain.remove();brain.textContent="";let thinks=null;if(onActive)onActive(s.length>=2);if(s.length<2)return;
    out.append(note("מחפש…"));
    const kinds=Object.keys(KIND).filter(k=>k!="live"),key=String(store.get("tmdb","")||"").trim(),known={},en=/[a-z]{2}/.test(s);
    /* how much each title is watched in the world, from TMDB: of two that fit the same, the known one comes first. It may also know a title by another name */
@@ -4811,13 +4889,27 @@ async function searchBox(parent,v,ok,focusIt,onActive,own){
    /* nothing by these words: once more without the ones that only tell what it is */
    const less=()=>s.split(/\s+/).filter(w=>!/^(ה?סרט|ה?סרטים|סרטי|ה?סדרה|ה?סדרות|סדרת|של|מארוול|ממארוול|marvel|the|movie|movies|series)$/.test(w)).join(" "),any=async()=>{let l=await look(s);if(!l.length&&less()&&less()!=s)l=await look(less());return l};
    const quick=await any();if(!live())return;
-   const shown=draw(quick);
+   /* the words are not a name that is here: what was described is looked for as well, beside what was found as always */
+   const shown=draw(quick),sure=Math.max(0,...quick.map(x=>x.f))>=85;
+   if(!sure&&s.length>=4&&(groqKey()||s.split(/\s+/).length>2))thinks=think(s,quick,live);
    if(came)return shown||none();
    if(!shown)out.append(note("מחפש גם ברשת…"));
    await Promise.race([online,new Promise(r=>setTimeout(r,8000))]);if(!live())return;
    /* what came late takes its place only while nobody has gone into the results yet */
    if(!shown||!out.contains(document.activeElement)&&main.scrollTop<40){const l=await any();if(!live())return;if(!shown||l.map(x=>x.i.key).slice(0,40).join()!=quick.map(x=>x.i.key).slice(0,40).join())draw(l)||none()}
-   function none(){out.textContent="";const e=res.every(r=>r.status=="rejected")?note(res[0].reason.message,run):note("לא נמצא כלום בשם הזה. נסה מילה קצרה יותר, או את השם בשפה אחרת.");e.classList.add("none");out.append(e)}
+   function none(){if(thinks){out.textContent="";thinks.then(n=>{if(live()&&!n&&!out.firstChild)empty()});return}empty()}
+   function empty(){out.textContent="";const e=res.every(r=>r.status=="rejected")?note(res[0].reason.message,run):note("לא נמצא כלום בשם הזה. נסה מילה קצרה יותר, או את השם בשפה אחרת.");e.classList.add("none");out.append(e)}
+  };
+  /* asks only after the typing has stopped. Gives how many were found */
+  const think=async(s,quick,live)=>{
+   const over=!quick.length||s.split(/\s+/).length>2,put=()=>over&&!out.contains(document.activeElement)&&main.scrollTop<40?out.before(brain):out.after(brain);
+   if(!groqKey()){const w=el("button","aiw","אפשר לחפש גם לפי תיאור, כמו \"הסרט עם הטבעת\". צריך רק להוסיף מפתח Groq");w.onclick=toGroq;brain.append(w);out.after(brain);return 0}
+   await new Promise(r=>setTimeout(r,brainKept.has(s)?0:900));if(!live())return 0;
+   brain.append(note("מחפש גם לפי מה שתיארת…"));put();
+   const{l,name,bad}=await byStory(s).catch(e=>({l:[],bad:e}));if(!live())return 0;brain.textContent="";
+   const had=new Set(quick.filter(x=>x.f>=60).map(x=>x.i.key)),news=l.filter(i=>!had.has(i.key));
+   if(news.length){const b=el("div","");if(name)brain.append(note(`לפי התיאור זה כנראה "${name}". הוא לא נמצא אצלך, אבל אלה כן:`));brain.append(el("h2","","לפי מה שתיארת"),b);show("vod",news,b);put();return news.length}
+   if(bad||name)brain.append(note(bad?bad.status==429?"החיפוש לפי תיאור הגיע למגבלה של Groq. נסה שוב בעוד דקה.":"החיפוש לפי תיאור לא עובד כרגע.":`לפי התיאור זה כנראה "${name}", אבל הוא לא נמצא אצלך.`));else brain.remove();return bad||name?1:0;
   };
   q.oninput=()=>{clearTimeout(timer);timer=setTimeout(run,350)};
   if(v.q)await run();

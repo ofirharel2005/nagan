@@ -1,15 +1,15 @@
 {
- "version": 317,
- "notes": "בדף של סדרה או סרט כתוב מה חסר כדי לקבל תיאור מפורט",
+ "version": 318,
+ "notes": "חיפוש לפי תיאור, והתיאורים המפורטים מופיעים מיד",
  "back": {
-  "version": 316,
-  "file": "r/316/index.html",
-  "sha256": "e56c478e2fcb9c54e582168a87f3ff4ec0a69801d592f4aeb06a214b520ee3c7"
+  "version": 317,
+  "file": "r/317/index.html",
+  "sha256": "1de7f3c9aff962920e9c11fb2c97071aa03d5b9ddd67d05f5f88fd0fe6ccd45e"
  },
  "android": {
   "code": {
-   "file": "r/317/index.html",
-   "sha256": "1de7f3c9aff962920e9c11fb2c97071aa03d5b9ddd67d05f5f88fd0fe6ccd45e"
+   "file": "r/318/index.html",
+   "sha256": "f16065cf41425950f2667586c348c35a834c13b97fbf2736b1b916ad5bd797af"
   },
   "app": {
    "version": 58,
@@ -19,8 +19,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/317/pc.json",
-   "sha256": "9838e73f8dacc303db80731a546b9a3543a56c6aadac1e88b1947525348dfbd2"
+   "file": "r/318/pc.json",
+   "sha256": "84e25c17c436e8035a9584516dccfa415a1ff5ca95ff783504922f6586330291"
   }
  }
 }
