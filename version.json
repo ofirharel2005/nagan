@@ -1,15 +1,15 @@
 {
- "version": 310,
- "notes": "במחשב: התמונה של מה שעומדים עליו נשארת רק למעלה",
+ "version": 311,
+ "notes": "במחשב: חיפוש בסרגל במקום אנימה",
  "back": {
-  "version": 309,
-  "file": "r/309/index.html",
-  "sha256": "e2c0432b0df3c44f923ef7e0ec2ef555943a29c51f6990b88864a3fa47e67bd1"
+  "version": 310,
+  "file": "r/310/index.html",
+  "sha256": "a3cd2245b38d83ef0310ced9b25564bdf788771ab1dfd9aad20373304a99f21c"
  },
  "android": {
   "code": {
-   "file": "r/310/index.html",
-   "sha256": "a3cd2245b38d83ef0310ced9b25564bdf788771ab1dfd9aad20373304a99f21c"
+   "file": "r/311/index.html",
+   "sha256": "75b1e0329376fc38ee216f605760d14870ed885be22163a8ca32c4bf6b5ba6d4"
   },
   "app": {
    "version": 58,
@@ -19,8 +19,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/310/pc.json",
-   "sha256": "f619edae4036910489b5b6528877af9b702b1ca0271305c8323a357d7271cfd6"
+   "file": "r/311/pc.json",
+   "sha256": "62589a823b806929f3d01a97a575954754e4f78dc0f6b64490fab16d8f2ae782"
   }
  }
 }
