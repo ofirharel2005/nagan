@@ -1,15 +1,15 @@
 {
- "version": 319,
- "notes": "כפתור איכות בנגן: האיכות האמיתית, ומעבר לגרסה אחרת אם יש. שיפור התמונה ירד",
+ "version": 320,
+ "notes": "לחיצה על עוד בתיאור לא מזיזה את הדף",
  "back": {
-  "version": 318,
-  "file": "r/318/index.html",
-  "sha256": "f16065cf41425950f2667586c348c35a834c13b97fbf2736b1b916ad5bd797af"
+  "version": 319,
+  "file": "r/319/index.html",
+  "sha256": "9689af6076714eb2b34c1f3112ad399a69689c18df29dc42d1a70405dd7838d9"
  },
  "android": {
   "code": {
-   "file": "r/319/index.html",
-   "sha256": "9689af6076714eb2b34c1f3112ad399a69689c18df29dc42d1a70405dd7838d9"
+   "file": "r/320/index.html",
+   "sha256": "fd25a210d8934940b78028d7e5c42e78e91064e1d7723ac0315a5635b9b3ff55"
   },
   "app": {
    "version": 59,
@@ -19,8 +19,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/319/pc.json",
-   "sha256": "0de281b3857fbbe5c47d39d6560d4ec561c2a3dccb69164f36764404955b3a9b"
+   "file": "r/320/pc.json",
+   "sha256": "b85a0dc19652c0fe23c85d2e956b1fd6b66963586b26570c51aea77c6cfa9d4a"
   }
  }
 }

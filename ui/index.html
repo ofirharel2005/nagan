@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="319">
+<meta name="ui-version" content="320">
 <script>window.oldPage=function(){var R="https://raw.githubusercontent.com/ofirharel2005/nagan/main/";return fetch(R+"version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){return fetch(R+j.back.file)}).then(function(r){if(!r.ok)throw 0;return r.text()})}</script>
 <script>/* a version that went wrong: the one before it, kept on the device by the "תקן בעיה" button, is opened in its place until a newer one comes.
    It stands by itself, so it works even when the rest of the code does not */
@@ -753,6 +753,7 @@ dialog{border-radius:20px}
 .card .poster .imdb,.poster .imdb{border-radius:999px;padding:4px 8px;background:rgba(10,12,20,.72);border:1px solid rgba(255,255,255,.14)}
 .card>.bar,.sp .seen .bar{border-radius:99px;height:5px}
 .btn{border-radius:999px}
+.storybox{width:min(820px,88vw);max-height:90vh;box-sizing:border-box;padding:26px 30px 22px;overflow:hidden}.storybox[open]{display:flex;flex-direction:column}.storybox .sname{flex:none;font-size:22px;line-height:1.3;margin-bottom:12px}.stext{flex:1;min-height:0;overflow-y:auto;white-space:pre-line;font-size:17px;line-height:1.6;color:#eceaf4;padding-inline-end:10px}.askbox.storybox .btn{flex:none;align-self:center;width:auto;min-width:150px;margin-top:16px}.tv .storybox{width:720px;padding:20px 26px 16px}.tv .storybox .sname{font-size:19px;margin-bottom:8px}.tv .stext{font-size:14.5px;line-height:21px}.tv .askbox.storybox .btn{margin-top:12px}
 .askbox{border-radius:28px;box-shadow:0 24px 70px rgba(0,0,0,.6)}
 .askbox .apic{border-radius:14px}
 .railtop .all{border-radius:999px;padding:6px 14px;background:rgba(255,255,255,.08);font-size:13px;font-weight:700}
@@ -1795,10 +1796,20 @@ function fullStory(page){
  if(had)return;
  const b=el("button","btn quiet","עוד");b.dataset.k="more";b.setAttribute("aria-expanded","false");acts.append(b);
  b.onclick=()=>{
-  const on=!hero.classList.contains("open");
+  /* the place on the page stays as it was. With a remote or a mouse the whole text opens in a window over the page; on a phone it goes on under the button */
+  if(!PHONE){storyBox(t,page.querySelector(".tlogo")?.alt||page.querySelector(".info h1")?.textContent||"",b);return}
+  const on=!hero.classList.contains("open"),y=main.scrollTop;
   if(on){hero.style.minHeight=hero.offsetHeight+"px";hero.classList.add("open")}else{hero.classList.remove("open");hero.style.minHeight=""}
-  b.textContent=on?"פחות":"עוד";b.setAttribute("aria-expanded",on);if(on&&t.classList.contains("rich")&&!PHONE)main.scrollTop+=Math.max(0,t.getBoundingClientRect().top-main.getBoundingClientRect().top-24);else if(on)b.scrollIntoView({block:"nearest"});else main.scrollTop=0;
+  b.textContent=on?"פחות":"עוד";b.setAttribute("aria-expanded",on);main.scrollTop=y;
  };
+}
+function storyBox(t,name,from){
+ const d=el("dialog","askbox storybox",`<b class="sname" dir="auto">${esc(name)}</b><div class="stext" dir="auto"></div><button class="btn" data-k="story-x">סגור</button>`),x=d.querySelector(".stext"),fill=()=>{if(!t.classList.contains("skel"))x.innerHTML=t.innerHTML},see=new MutationObserver(fill);
+ fill();see.observe(t,{childList:true,characterData:true,subtree:true}); /* it may still be being written */
+ const keys=e=>{const D={ArrowDown:1,ArrowUp:-1,PageDown:3,PageUp:-3}[e.key];if(!D)return;e.preventDefault();e.stopImmediatePropagation();x.scrollBy({top:D*Math.max(60,x.clientHeight*.3),behavior:"smooth"})};
+ d.addEventListener("keydown",keys,true);d.onclick=e=>{if(e.target==d)d.close()};d.querySelector("button").onclick=()=>d.close();
+ d.addEventListener("close",()=>{see.disconnect();d.remove();askOpen=null;if(from.isConnected)from.focus({preventScroll:true})});
+ document.body.append(d);askOpen=d;d.showModal();d.querySelector("button").focus({preventScroll:true});
 }
 addEventListener("resize",()=>{const p=main.querySelector(".sp");if(p)fullStory(p)});
 /* puts the drawn name into a page's heading. The letters are hidden until it is known whether there is one, so that the name is
