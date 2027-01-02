@@ -1,15 +1,15 @@
 {
- "version": 322,
- "notes": "כפתור אחד שפותח את כל העונות",
+ "version": 323,
+ "notes": "הגדרות וכל דף נפתחים מלמעלה",
  "back": {
-  "version": 321,
-  "file": "r/321/index.html",
-  "sha256": "a29b921dbd81a685ce1351e664e641414428e6fe7309aff982a10e14e78610f8"
+  "version": 322,
+  "file": "r/322/index.html",
+  "sha256": "a668115d19ccabc191c8df29aacdf38c189c276bfe6bd040a9c04c7e62888383"
  },
  "android": {
   "code": {
-   "file": "r/322/index.html",
-   "sha256": "a668115d19ccabc191c8df29aacdf38c189c276bfe6bd040a9c04c7e62888383"
+   "file": "r/323/index.html",
+   "sha256": "ee1a9c86dba66c86762f3cf50ca9809f7d346514d50674070799f88f7d9aa01b"
   },
   "app": {
    "version": 59,
@@ -19,8 +19,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/322/pc.json",
-   "sha256": "d6377e38ec835fefa2cdc6e0c8afcdd3861f699960509a8deb9f4d25a749768b"
+   "file": "r/323/pc.json",
+   "sha256": "4d12aba7040802cba0dce6a249cb130668ab9912d5287abd90ae30eee039225b"
   }
  }
 }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="322">
+<meta name="ui-version" content="323">
 <script>window.oldPage=function(){var R="https://raw.githubusercontent.com/ofirharel2005/nagan/main/";return fetch(R+"version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){return fetch(R+j.back.file)}).then(function(r){if(!r.ok)throw 0;return r.text()})}</script>
 <script>/* a version that went wrong: the one before it, kept on the device by the "תקן בעיה" button, is opened in its place until a newer one comes.
    It stands by itself, so it works even when the rest of the code does not */
@@ -4871,6 +4871,8 @@ async function render(keep){
  window.appUp=true;
  const at=keep?document.activeElement?.dataset?.k:v.at,y=keep?main.scrollTop:v.y||0;
  waiting=[];main.textContent="";
+ /* a page that is opened anew begins at its top, and not at the height where the one before it was */
+ if(!y)main.scrollTop=0;
  document.documentElement.classList.toggle("hm",["home","marvel"].includes(v.name));document.documentElement.classList.toggle("hmh",v.name=="home");document.documentElement.classList.remove("hdown");
  nav.hidden=["login","who","prof","bgs","chars"].includes(v.name);
  const tab=stack[0].tab||stack[0].kind||stack[0].name;
