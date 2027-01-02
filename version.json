@@ -1,15 +1,15 @@
 {
- "version": 321,
- "notes": "תמונה לכל פרק, גם כשלספק אין",
+ "version": 322,
+ "notes": "כפתור אחד שפותח את כל העונות",
  "back": {
-  "version": 320,
-  "file": "r/320/index.html",
-  "sha256": "fd25a210d8934940b78028d7e5c42e78e91064e1d7723ac0315a5635b9b3ff55"
+  "version": 321,
+  "file": "r/321/index.html",
+  "sha256": "a29b921dbd81a685ce1351e664e641414428e6fe7309aff982a10e14e78610f8"
  },
  "android": {
   "code": {
-   "file": "r/321/index.html",
-   "sha256": "a29b921dbd81a685ce1351e664e641414428e6fe7309aff982a10e14e78610f8"
+   "file": "r/322/index.html",
+   "sha256": "a668115d19ccabc191c8df29aacdf38c189c276bfe6bd040a9c04c7e62888383"
   },
   "app": {
    "version": 59,
@@ -19,8 +19,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/321/pc.json",
-   "sha256": "9d0ab2a3225d4584dcec6e208b11c5953d1200f5baa9d3414c119484f3badb7e"
+   "file": "r/322/pc.json",
+   "sha256": "d6377e38ec835fefa2cdc6e0c8afcdd3861f699960509a8deb9f4d25a749768b"
   }
  }
 }

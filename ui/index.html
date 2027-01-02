@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="321">
+<meta name="ui-version" content="322">
 <script>window.oldPage=function(){var R="https://raw.githubusercontent.com/ofirharel2005/nagan/main/";return fetch(R+"version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){return fetch(R+j.back.file)}).then(function(r){if(!r.ok)throw 0;return r.text()})}</script>
 <script>/* a version that went wrong: the one before it, kept on the device by the "תקן בעיה" button, is opened in its place until a newer one comes.
    It stands by itself, so it works even when the rest of the code does not */
@@ -131,6 +131,11 @@ input::placeholder{color:#7f9796}
 .stabs::-webkit-scrollbar{display:none}
 .stab{flex:none;background:transparent;color:#e5e5e5;border:0;padding:10px 20px;border-radius:999px;font-size:16px}
 .stab.on{background:#2b3236;color:#fff;font-weight:600}
+.stab.pick{display:flex;align-items:center;gap:8px;padding-inline-end:14px}.stab.pick svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.seasonbox{width:min(680px,90vw);max-height:84vh;box-sizing:border-box;overflow:hidden}.seasonbox[open]{display:flex;flex-direction:column}.seasonbox .sname{flex:none;font-size:20px;margin-bottom:14px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:10px;overflow-y:auto;padding:5px;min-height:0}
+.sbtn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 8px;border-radius:14px;background:rgba(255,255,255,.08);color:#fff}.sbtn b{font-size:16px}.sbtn small{font-size:12.5px;color:#c3c6d2}.sbtn:hover{background:rgba(255,255,255,.16)}.sbtn.on{background:var(--hot);color:var(--ink)}.sbtn.on small{color:inherit;opacity:.8}
+.phone .seasonbox{padding:18px 14px}.phone .sgrid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}.phone .sbtn{padding:11px 4px}.tv .seasonbox{width:720px;max-height:92vh;padding:18px 20px}.tv .sgrid{grid-template-columns:repeat(6,1fr);gap:9px}.tv .sbtn{padding:10px 4px}
 .erail{display:flex;gap:12px;overflow-x:auto;padding:10px 4px 22px;scrollbar-width:none}
 .erail::-webkit-scrollbar{display:none}
 /* the episodes go down in rows, so they are all seen by scrolling down, not sideways */
@@ -1802,6 +1807,14 @@ function fullStory(page){
   if(on){hero.style.minHeight=hero.offsetHeight+"px";hero.classList.add("open")}else{hero.classList.remove("open");hero.style.minHeight=""}
   b.textContent=on?"פחות":"עוד";b.setAttribute("aria-expanded",on);main.scrollTop=y;
  };
+}
+const DOWN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+/* all the seasons in one window, so that there is nothing to scroll along */
+function seasonBox(list,now,from,done){
+ const d=el("dialog","askbox seasonbox",`<b class="sname">בחר עונה</b><div class="sgrid">${list.map(([s,n])=>`<button class="sbtn${s==now?" on":""}" data-s="${esc(s)}"><b>עונה ${esc(s)}</b><small>${n==1?"פרק אחד":n+" פרקים"}</small></button>`).join("")}</div>`);
+ d.onclick=e=>{const b=e.target.closest(".sbtn");if(e.target==d)d.close();else if(b){d.close();if(b.dataset.s!=now)done(b.dataset.s)}};
+ d.addEventListener("close",()=>{d.remove();askOpen=null;if(from.isConnected)from.focus({preventScroll:true})});
+ document.body.append(d);askOpen=d;d.showModal();const on=d.querySelector(".sbtn.on")||d.querySelector(".sbtn");on.focus({preventScroll:true});on.scrollIntoView({block:"center"});
 }
 function storyBox(t,name,from){
  const d=el("dialog","askbox storybox",`<b class="sname" dir="auto">${esc(name)}</b><div class="stext" dir="auto"></div><button class="btn" data-k="story-x">סגור</button>`),x=d.querySelector(".stext"),fill=()=>{if(!t.classList.contains("skel"))x.innerHTML=t.innerHTML},see=new MutationObserver(fill);
@@ -4299,7 +4312,7 @@ const S={
    ${castRow(d)}
    ${going?`<div class="seen"><div class="bar"><i style="width:${share(h)*100}%"></i></div><span>${Math.round(h.pos/6e4)} מתוך ${Math.round(h.dur/6e4)} דקות</span></div>`:""}
    <div class="acts"><button class="btn white" data-k="go">${svg("play")}${last?"המשך":"נגן"} S${esc(cur.s)} E${esc(cur.n)}</button>${last&&next>0&&store.get("tmdb","")?'<button class="btn quiet" data-k="rec">איפה הייתי?</button>':""}${last?'<button class="btn quiet" data-k="rmc">הסר מהמשך צפייה</button>':""}<button class="round" data-k="fav"></button></div></div></div>
-   <div class="stabs" role="tablist">${order.map(s=>`<button class="stab" data-s="${esc(s)}">עונה ${esc(s)}</button>`).join("")}${hasDL()?`<button class="stab dls" data-k="dls">${svg("down")}הורד עונה</button>`:""}</div>
+   <div class="stabs">${order.length>1?`<button class="stab on pick" data-k="season" aria-haspopup="dialog"><span>עונה ${esc(v.s)}</span>${DOWN}</button>`:`<span class="stab on">עונה ${esc(v.s)}</span>`}${hasDL()?`<button class="stab dls" data-k="dls">${svg("down")}הורד עונה</button>`:""}</div>
    <div class="erail"></div>`);
   if(title._letters)page._letters=true;clearTimeout(title._wait);samePic(title.querySelector(".hero img.back"),page);title.remove();main.append(page);fillCast(page,d,"series",i);putLogo(page,i);
   const rmc=page.querySelector("[data-k=rmc]");if(rmc)rmc.onclick=()=>{hideCont(i.key);rmc.remove()};
@@ -4316,11 +4329,11 @@ const S={
   lab();f.onclick=()=>{toggleFav(i);lab();toast(fav[i.key]?"נוסף ל״אראה״":"הוסר מ״אראה״")};
   if(marvelOn()&&marvelPos(i)>=0){const m=el("button","btn quiet"),ml=()=>m.textContent=inMarvel(i)?"✓ במארוול":"הוסף למארוול";m.dataset.k="mv";ml();f.after(m);m.onclick=()=>{toast(toggleMarvel(i)?"נוסף למארוול":"הוסר ממארוול");ml()}}
   showRow(page,i,d,ok).catch(()=>{});moreBox(page,"series",i,d,ok).catch(()=>{});
-  const box=page.querySelector(".erail"),tabs=page.querySelectorAll(".stab[data-s]"),dls=page.querySelector(".dls");
+  const box=page.querySelector(".erail"),pickS=page.querySelector("[data-k=season]"),dls=page.querySelector(".dls");
   if(dls)dls.onclick=()=>{readDL();const l=all.filter(e=>String(e.s)==String(v.s)&&!DL[e.key]);if(!l.length){toast("כל הפרקים של העונה כבר בהורדות");return}
    if(l.length>1&&dls.dataset.sure!=v.s){dls.dataset.sure=v.s;toast(`לחץ שוב כדי להוריד ${l.length} פרקים`);setTimeout(()=>{delete dls.dataset.sure},6000);return}delete dls.dataset.sure;startDL(l)};
   const draw=()=>{
-   tabs.forEach(b=>b.classList.toggle("on",b.dataset.s==v.s));
+   if(pickS)pickS.querySelector("span").textContent="עונה "+v.s;
    box.textContent="";
    box.append(...all.filter(e=>e.s==v.s).map(e=>{
     const h=hist[e.key],x=extra[e.key],o=el("button","ecard"+(e==cur?" now":""),`<span class="ethumb">${pic(pics.kept(e)||x.img||back||i.img,PHONE&&innerWidth<=600?150:300)}${(h&&done(h))||wlSeen[plain(String(i.name).replace(/\s*\(\d{4}\)\s*$/,""))+"|"+e.s+"x"+e.n]||(wlSt=="watched"||(wlEp[e.s+"x"+e.n]||{}).s)?'<span class="seen-tag">נצפה ✓</span>':""}<span class="eb">S${esc(e.s)} E${esc(e.n)}</span>${h?`<span class="bar"><i style="width:${done(h)?100:share(h)*100}%"></i></span>`:""}</span><b dir="auto">${esc(x.title)}</b><small dir="auto">${esc(x.plot)}</small>`);
@@ -4330,7 +4343,7 @@ const S={
   };
   const putPic=(e,u)=>{const o=ok()&&page.isConnected&&[...box.children].find(o=>o.dataset.k==e.key)?.querySelector(".ethumb"),old=o&&o.querySelector("img");if(!o||old&&(old.dataset.own||old.src)==u)return;o.insertAdjacentHTML("afterbegin",pic(u,PHONE&&innerWidth<=600?150:300));old?.remove()};
   let pics=epPictures(i,all,extra,d,d.tmdb||d.tmdb_id,()=>ok()&&page.isConnected,putPic),picsGo=false;
-  tabs.forEach(b=>b.onclick=()=>{v.s=b.dataset.s;draw();if(picsGo)pics.fill(v.s).catch(()=>{})});
+  if(pickS)pickS.onclick=()=>seasonBox(order.map(s=>[s,seasons[s].length]),v.s,pickS,s=>{v.s=s;draw();box.scrollTo({left:0});if(picsGo)pics.fill(v.s).catch(()=>{})});
   draw();epKeptAll().then(()=>{if(ok()&&page.isConnected)for(const e of all)if(e.s==v.s){const u=pics.kept(e);if(u)putPic(e,u)}});
   /* only after TMDB has given what it has, so that nothing is looked for twice */
   const picsFill=()=>{if(!ok()||!page.isConnected)return;picsGo=true;pics=epPictures(i,all,extra,d,d.tmdb||d.tmdb_id,()=>ok()&&page.isConnected,putPic);pics.fill(v.s).catch(()=>{})};
