@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="ui-version" content="320">
+<meta name="ui-version" content="321">
 <script>window.oldPage=function(){var R="https://raw.githubusercontent.com/ofirharel2005/nagan/main/";return fetch(R+"version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){return fetch(R+j.back.file)}).then(function(r){if(!r.ok)throw 0;return r.text()})}</script>
 <script>/* a version that went wrong: the one before it, kept on the device by the "תקן בעיה" button, is opened in its place until a newer one comes.
    It stands by itself, so it works even when the rest of the code does not */
@@ -1594,7 +1594,7 @@ const share=h=>h&&h.dur?h.pos/h.dur:0;
 const done=h=>share(h)>.94||h?.item?.kind=="vod"&&share(h)>.88&&h.dur-h.pos<=6e5;
 let playing={};
 /* the picture of an episode (TMDB's still), kept from the series page; the episodes panel shows it next to the episode */
-const epInfo=(p,s,n)=>store.get("stills3",{})[p.id]?.map?.[s]?.[String(n)]||{};
+const epInfo=(p,s,n)=>{const x=store.get("stills3",{})[p.id]?.map?.[s]?.[String(n)]||{};return x.img?x:{...x,img:epKept?.[p.id]?.m[s+"|"+n]?.[0]||""}};
 /* the player's list of a series' episodes, [season, number, id, extension], from the saved copy or else from the provider */
 async function fullEpisodes(p){
  const saved=store.get("epList",{});
@@ -1952,7 +1952,7 @@ const pic=(src,css=PHONE?124:innerWidth<760?150:200)=>{if(!/^https?:/i.test(src)
 function imgFail(e){
  if(e.dataset.own){const u=e.dataset.own;delete e.dataset.own;e.src=u;return}
  if(about?.platform=="android"&&about.app>=3&&!e.dataset.again){e.dataset.again=1;e.src="/img?u="+encodeURIComponent(e.src);return}
- const c=e.closest(".card"),bg=e.classList.contains("bgfill");e.remove();
+ const c=e.closest(".card"),bg=e.classList.contains("bgfill"),ep=e.closest(".ecard");e.remove();if(ep)ep._noPic?.();
  if(c&&!bg)nextArt(c);
 }
 /* a card whose picture is missing or broken: the provider's other pictures of the same title, one after the other */
@@ -3730,6 +3730,39 @@ async function episodeStills(series,seasons,name,year,hint,onSeason){
  store.set("stills3",all);
  return map;
 }
+/* ---------- a picture for every episode ----------
+   An episode with no picture of its own (or with the same one as all the others) gets one: from TMDB when the provider only counts the episodes in
+   another way, then from Metahub and TVmaze. When nobody has a picture of it, a different picture of the series for each episode, looked for again
+   after a few days. What was found is kept on the device, and only the season on the screen is looked for */
+let epKept=null;const epKeptAll=async()=>epKept??=await idbGet("epPics").catch(()=>null)||{};setTimeout(epKeptAll,3000);
+function epPictures(i,all,extra,d,tid,ok,put){
+ const k=rateKey(i),key=String(store.get("tmdb","")||"").trim(),broken=new Set,count={},inorder=all.filter(e=>+e.s>0),abs=new Map(inorder.map((e,n)=>[e.key,n+1])),covers=new Set([i.img,d.cover,d.cover_big,...[].concat(d.backdrop_path||[])].filter(Boolean));
+ for(const e of all){const u=extra[e.key].img;if(u)count[u]=(count[u]||0)+1}
+ const none=e=>{const u=extra[e.key].img;return!u||broken.has(e.key)||covers.has(u)||count[u]>2||count[u]>1&&count[u]==all.length},of=e=>epKept?.[i.id]?.m[e.s+"|"+e.n];
+ /* the episode in another list: by its season and number, or by its place from the beginning when the seasons are cut differently there */
+ const spot=(l,e)=>{const x=l.find(x=>x.s==e.s&&x.n==e.n);if(x)return x;const flat=l.filter(x=>x.s>0),at=abs.get(e.key);return at&&inorder.length<=flat.length+2?flat[at-1]:null};
+ const once=f=>{let p;return()=>p??=f().catch(()=>null)},tt=once(async()=>{const n=+String(rates[k]?.[3]||"").replace(/\D/g,"");return n?"tt"+String(n).padStart(7,"0"):await imdbOf("series",tid,i.name)||""});
+ const id=once(async()=>{if(+tid)return+tid;const t=await tt();if(key&&t){const x=(await tmdb(key,"/find/"+t,"external_source=imdb_id")).tv_results?.[0]?.id;if(x)return x}return key?(await findTitle("series",i))?.id||0:0});
+ const tm=once(async()=>{const t=key&&await id();if(!t)return[];const j=await tmdb(key,"/tv/"+t),ss=list(j.seasons).map(x=>+x.season_number).filter(x=>x>0).sort((a,b)=>a-b).slice(0,40);
+  return(await Promise.all(ss.map(n=>tmdb(key,`/tv/${t}/season/${n}`).then(j=>list(j.episodes)).catch(()=>[])))).flatMap((l,x)=>l.map(e=>({s:ss[x],n:+e.episode_number,u:e.still_path?"https://image.tmdb.org/t/p/original"+e.still_path:""})))});
+ const mz=once(async()=>{const t=await tt();if(!t)return[];const show=await readJson("https://api.tvmaze.com/lookup/shows?imdb="+t);if(!show?.id)return[];return list(await readJson(`https://api.tvmaze.com/shows/${show.id}/episodes`)).map(e=>({s:+e.season,n:+e.number,u:String(e.image?.original||"").replace(/^http:/,"https:")}))});
+ const wide=once(async()=>{const t=key&&await id(),l=t?list((await tmdb(key,`/tv/${t}/images`,"include_image_language=null").catch(()=>({}))).backdrops).filter(b=>!b.iso_639_1&&b.width>=1280).map(b=>"https://image.tmdb.org/t/p/original"+b.file_path):[];
+  const more=[].concat(d.backdrop_path||[]).filter(u=>/^https?:/.test(u));if(!l.length){const t=await tt();if(t)more.push(`https://images.metahub.space/background/medium/${t}/img`)}return l.length?(l.length>3?l.slice(1):l):more});
+ const good=async u=>{if(!/^https:\/\//.test(u||"")&&!/^http:/.test(u||""))return false;const im=await loadPic(sharp(u,300));return!!im&&im.naturalWidth>=300};
+ const find=async e=>{
+  const t=await tm()||[],here=spot(t,e);if(here?.u&&await good(here.u))return[here.u,1];
+  const im=await tt();if(im){const p=here||e;for(const[a,b]of here&&(here.s!=e.s||here.n!=e.n)?[[p.s,p.n]]:[[e.s,e.n]]){const u=`https://episodes.metahub.space/${im}/${a}/${b}/w780.jpg`;if(await good(u))return[u,1]}}
+  const m=spot(await mz()||[],e);if(m?.u&&await good(m.u))return[m.u,1];
+  const w=await wide()||[];if(w.length){const at=((abs.get(e.key)||+e.n||1)-1)%w.length;for(const u of[w[at],w[0]])if(await good(u))return[u,0]}
+  return null};
+ const busy=new Set,fill=async s=>{
+  await epKeptAll();const l=all.filter(e=>e.s==s&&none(e)&&!busy.has(e.key));for(const e of l){const h=of(e);if(h&&!broken.has(e.key))put(e,h[0])}
+  const todo=l.filter(e=>{const h=of(e);return broken.has(e.key)||!h||!h[1]&&Date.now()-h[2]>3*864e5});todo.forEach(e=>busy.add(e.key));let n=0;
+  await Promise.all([0,1,2,3].map(async()=>{for(let e;(e=todo.shift())&&ok();){const h=await find(e).catch(()=>null);if(!h)continue;const a=epKept[i.id]??={m:{}};a.t=Date.now();a.m[e.s+"|"+e.n]=[...h,Date.now()];n++;if(ok())put(e,h[0])}}));
+  if(n){const ks=Object.keys(epKept);if(ks.length>300)for(const z of ks.sort((a,b)=>epKept[a].t-epKept[b].t).slice(0,50))delete epKept[z];idbSet("epPics",epKept).catch(()=>{})}
+ };
+ return{fill,kept:e=>none(e)?of(e)?.[0]||"":"",fail:e=>{if(busy.has(e.key)&&broken.has(e.key))return;broken.add(e.key);busy.delete(e.key);clearTimeout(epPictures.t);epPictures.t=setTimeout(()=>{if(ok())fill(e.s)},400)}};
+}
 function continuing(){
  const shows=new Set();
  /* what was watched before this moment is hidden from the row (the history itself stays) */
@@ -4290,18 +4323,22 @@ const S={
    tabs.forEach(b=>b.classList.toggle("on",b.dataset.s==v.s));
    box.textContent="";
    box.append(...all.filter(e=>e.s==v.s).map(e=>{
-    const h=hist[e.key],x=extra[e.key],o=el("button","ecard"+(e==cur?" now":""),`<span class="ethumb">${pic(x.img||back||i.img,PHONE&&innerWidth<=600?150:300)}${(h&&done(h))||wlSeen[plain(String(i.name).replace(/\s*\(\d{4}\)\s*$/,""))+"|"+e.s+"x"+e.n]||(wlSt=="watched"||(wlEp[e.s+"x"+e.n]||{}).s)?'<span class="seen-tag">נצפה ✓</span>':""}<span class="eb">S${esc(e.s)} E${esc(e.n)}</span>${h?`<span class="bar"><i style="width:${done(h)?100:share(h)*100}%"></i></span>`:""}</span><b dir="auto">${esc(x.title)}</b><small dir="auto">${esc(x.plot)}</small>`);
-    o.dataset.k=e.key;o.onclick=()=>play(all,all.indexOf(e));
+    const h=hist[e.key],x=extra[e.key],o=el("button","ecard"+(e==cur?" now":""),`<span class="ethumb">${pic(pics.kept(e)||x.img||back||i.img,PHONE&&innerWidth<=600?150:300)}${(h&&done(h))||wlSeen[plain(String(i.name).replace(/\s*\(\d{4}\)\s*$/,""))+"|"+e.s+"x"+e.n]||(wlSt=="watched"||(wlEp[e.s+"x"+e.n]||{}).s)?'<span class="seen-tag">נצפה ✓</span>':""}<span class="eb">S${esc(e.s)} E${esc(e.n)}</span>${h?`<span class="bar"><i style="width:${done(h)?100:share(h)*100}%"></i></span>`:""}</span><b dir="auto">${esc(x.title)}</b><small dir="auto">${esc(x.plot)}</small>`);
+    o.dataset.k=e.key;o.onclick=()=>play(all,all.indexOf(e));o._noPic=()=>pics.fail(e);
     if(hasDL()){o.classList.add("can");const b=el("span","dl");b.setAttribute("role","button");b.dataset.dl=e.key;b.onclick=ev=>{ev.stopPropagation();tapDL(e)};o.append(b)}
     return o}));if(hasDL()){readDL();paintDL()}
   };
-  tabs.forEach(b=>b.onclick=()=>{v.s=b.dataset.s;draw()});
-  draw();
+  const putPic=(e,u)=>{const o=ok()&&page.isConnected&&[...box.children].find(o=>o.dataset.k==e.key)?.querySelector(".ethumb"),old=o&&o.querySelector("img");if(!o||old&&(old.dataset.own||old.src)==u)return;o.insertAdjacentHTML("afterbegin",pic(u,PHONE&&innerWidth<=600?150:300));old?.remove()};
+  let pics=epPictures(i,all,extra,d,d.tmdb||d.tmdb_id,()=>ok()&&page.isConnected,putPic),picsGo=false;
+  tabs.forEach(b=>b.onclick=()=>{v.s=b.dataset.s;draw();if(picsGo)pics.fill(v.s).catch(()=>{})});
+  draw();epKeptAll().then(()=>{if(ok()&&page.isConnected)for(const e of all)if(e.s==v.s){const u=pics.kept(e);if(u)putPic(e,u)}});
+  /* only after TMDB has given what it has, so that nothing is looked for twice */
+  const picsFill=()=>{if(!ok()||!page.isConnected)return;picsGo=true;pics=epPictures(i,all,extra,d,d.tmdb||d.tmdb_id,()=>ok()&&page.isConnected,putPic);pics.fill(v.s).catch(()=>{})};
   const putPics=m=>{if(!ok()||!page.isConnected)return;for(const e of all){const p=m[e.s]?.[String(e.n)];if(!p)continue;if(p.img)extra[e.key].img=p.img;if(p.name)extra[e.key].title=p.name;if(p.plot)extra[e.key].plot=p.plot}draw()};
   if(String(store.get("tmdb","")||"").trim())episodeStills(i,seasons,i.name,year,d.tmdb||d.tmdb_id,putPics).then(map=>{
    if(!map||!ok()||!page.isConnected)return;
    putPics(map);
-  }).catch(err=>{if(String(err.message)=="BAD_KEY"&&ok())toast("מפתח TMDB לא תקין. אפשר לתקן בהגדרות")});
+  }).catch(err=>{if(String(err.message)=="BAD_KEY"&&ok())toast("מפתח TMDB לא תקין. אפשר לתקן בהגדרות")}).finally(picsFill);else picsFill();
  },
  /* every episode's IMDb rating, season by season, the same page as in Watchlist */
  async ratings(v,ok){

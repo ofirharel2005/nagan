@@ -1,15 +1,15 @@
 {
- "version": 320,
- "notes": "לחיצה על עוד בתיאור לא מזיזה את הדף",
+ "version": 321,
+ "notes": "תמונה לכל פרק, גם כשלספק אין",
  "back": {
-  "version": 319,
-  "file": "r/319/index.html",
-  "sha256": "9689af6076714eb2b34c1f3112ad399a69689c18df29dc42d1a70405dd7838d9"
+  "version": 320,
+  "file": "r/320/index.html",
+  "sha256": "fd25a210d8934940b78028d7e5c42e78e91064e1d7723ac0315a5635b9b3ff55"
  },
  "android": {
   "code": {
-   "file": "r/320/index.html",
-   "sha256": "fd25a210d8934940b78028d7e5c42e78e91064e1d7723ac0315a5635b9b3ff55"
+   "file": "r/321/index.html",
+   "sha256": "a29b921dbd81a685ce1351e664e641414428e6fe7309aff982a10e14e78610f8"
   },
   "app": {
    "version": 59,
@@ -19,8 +19,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/320/pc.json",
-   "sha256": "b85a0dc19652c0fe23c85d2e956b1fd6b66963586b26570c51aea77c6cfa9d4a"
+   "file": "r/321/pc.json",
+   "sha256": "9d0ab2a3225d4584dcec6e208b11c5953d1200f5baa9d3414c119484f3badb7e"
   }
  }
 }
