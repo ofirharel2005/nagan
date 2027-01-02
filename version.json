@@ -1,15 +1,15 @@
 {
- "version": 323,
- "notes": "הגדרות וכל דף נפתחים מלמעלה",
+ "version": 324,
+ "notes": "המחשב חזר לעיצוב של הטלוויזיה, קטן יותר, ועם העכבר",
  "back": {
-  "version": 322,
-  "file": "r/322/index.html",
-  "sha256": "a668115d19ccabc191c8df29aacdf38c189c276bfe6bd040a9c04c7e62888383"
+  "version": 323,
+  "file": "r/323/index.html",
+  "sha256": "ee1a9c86dba66c86762f3cf50ca9809f7d346514d50674070799f88f7d9aa01b"
  },
  "android": {
   "code": {
-   "file": "r/323/index.html",
-   "sha256": "ee1a9c86dba66c86762f3cf50ca9809f7d346514d50674070799f88f7d9aa01b"
+   "file": "r/324/index.html",
+   "sha256": "6aa5653833948d02e023568d07445c0d405e9d3e2fb031182369d662d67107b9"
   },
   "app": {
    "version": 59,
@@ -19,8 +19,8 @@
  },
  "windows": {
   "code": {
-   "file": "r/323/pc.json",
-   "sha256": "4d12aba7040802cba0dce6a249cb130668ab9912d5287abd90ae30eee039225b"
+   "file": "r/324/pc.json",
+   "sha256": "a697052fc84c6317f81dbbee5bb41ce651557c723674d2fa37d9df00f8970da3"
   }
  }
 }
